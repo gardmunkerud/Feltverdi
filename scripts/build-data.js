@@ -171,6 +171,8 @@ async function main() {
   require('./build-discoveries').build();
   // Transport pipelines for the map on the Futures page.
   await require('./build-pipelines').build({ useCache });
+  // World energy use by source for the Futures page.
+  await require('./build-energy').build({ useCache });
 }
 
 // ---------- Historical prices, exchange rates and inflation (for the "Historisk" page) ----------

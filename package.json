@@ -14,7 +14,8 @@
     "test": "node --test \"tests/**/*.test.js\"",
     "validate:deals": "node scripts/validate-deals.js",
     "build:discoveries": "node scripts/build-discoveries.js",
-    "build:pipelines": "node scripts/build-pipelines.js"
+    "build:pipelines": "node scripts/build-pipelines.js",
+    "build:energy": "node scripts/build-energy.js"
   },
   "engines": {
     "node": ">=20"

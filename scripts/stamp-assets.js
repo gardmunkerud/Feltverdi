@@ -17,7 +17,7 @@ html = html.replace(/(<(?:script|link)\b[^>]*?\s(?:src|href)=")(\/(?:js|css|vend
 });
 // Data version: one hash over the data files the app loads. app.js adds it as ?v= to every /data request, so a deploy
 // never mixes new code with cached old data (or deals.json with an older deal-metrics.json).
-const DATA = ['fields.json', 'coast.json', 'history.json', 'deals.json', 'deal-metrics.json', 'discoveries.json', 'futures.json', 'pipelines.json'];
+const DATA = ['fields.json', 'coast.json', 'history.json', 'deals.json', 'deal-metrics.json', 'discoveries.json', 'futures.json', 'pipelines.json', 'energy.json'];
 const dh = crypto.createHash('sha1');
 for (const f of DATA) { const p = path.join(pub, 'data', f); if (fs.existsSync(p)) dh.update(fs.readFileSync(p)); }
 const dataVersion = dh.digest('hex').slice(0, 10);

@@ -707,3 +707,8 @@ body.kb-open .mnav { display: none; }
 .pipe-label.pl-l { transform: translate(calc(-100% - 7px), -50%); }
 .pipe-label.pl-r { transform: translate(7px, -50%); }
 .pipe-label.pl-t { transform: translate(-50%, calc(-100% - 5px)); }
+
+/* Futures: peak oil text and energy table */
+.fut-peak p { margin: 0 0 10px; line-height: 1.55; }
+.energy-tbl td, .energy-tbl th { white-space: nowrap; }
+.fut-energy-kpis { margin-bottom: 14px; }

@@ -78,6 +78,7 @@
     try { const m = await fetch(dataUrl('deal-metrics.json')); if (m.ok) state.dealMetrics = await m.json(); } catch { /* deal metrics unavailable */ }
     try { const n = await fetch(dataUrl('discoveries.json')); if (n.ok) state.finds = await n.json(); } catch { /* discoveries page unavailable */ }
     try { const u = await fetch(dataUrl('futures.json')); if (u.ok) state.futures = await u.json(); } catch { /* futures page unavailable */ }
+    try { const e = await fetch(dataUrl('energy.json')); if (e.ok) state.energy = await e.json(); } catch { /* energy history unavailable */ }
     renderTicker();
     state.companies = V.companies(state.data.fields).map((c) => ({ ...c, slug: slugify(c.name) }));
     for (const d of state.finds ? state.finds.discoveries : []) for (const [c] of d.owners) {
@@ -1048,10 +1049,12 @@
       </tbody></table></div>`;
     };
     const dem = F.demand;
-    const demRows = dem.rows.flatMap((r) => r.points.filter((p) => p[0] === 2050).map((p) => ({ name: `${r.org} – ${r.scenario[state.lang] || r.scenario.nb}`, v: p[1], opec: r.org === 'OPEC' })));
-    const demMax = Math.max(...demRows.map((r) => r.v));
-    const opec2050 = demRows.find((r) => r.opec).v;
-    const ieaDem = demRows.filter((r) => !r.opec).map((r) => r.v);
+    const opecD = dem.rows.find((r) => r.org === 'OPEC'); const ieaD = dem.rows.find((r) => r.org === 'IEA');
+    const dAt = (r, y) => (r.points.find((p) => p[0] === y) || [])[1];
+    const opec2050 = dAt(opecD, 2050);
+    const ieaDem = [dAt(ieaD, 2050)];
+    const C = dem.context || {};
+    const E = state.energy;
 
     el.innerHTML = `<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
       <div class="kpis">
@@ -1074,12 +1077,18 @@
         </tbody></table></div>
       </div>
       <div class="grid g-2 section-gap">
-        <div class="card"><div class="card-head"><h2>${t('futDemand')}</h2><span class="muted">${t('futDemandSub')} · 2050</span></div>
-          <div class="fut-demand">${demRows.map((r) => `<div class="row"><span>${esc(r.name)}</span><div class="bar${r.opec ? ' opec' : ''}" style="width:${(r.v / demMax * 100).toFixed(1)}%"></div><span class="r">${r1(r.v)}</span></div>`).join('')}</div>
-          <p class="muted small" style="margin-top:12px">${t('futDemandNow', dem.base.value)}</p></div>
+        <div class="card"><div class="card-head"><h2>${t('futDemand')}</h2><span class="muted">${t('futDemandSub')}</span></div>
+          <div class="chart-box" style="height:320px"><canvas id="c-fut-dem"></canvas></div>
+          <p class="muted small" style="margin-top:10px">${t('futDemandDef', r1(dAt(opecD, 2025)), r0(dAt(ieaD, 2025)))}</p></div>
+        <div class="card"><div class="card-head"><h2>${t('futPeak')}</h2></div>
+          <div class="fut-peak">${t('futPeakText', { iea30: r0(dAt(ieaD, 2030)), iea35: r0(dAt(ieaD, 2035)), iea50: r0(dAt(ieaD, 2050)), opec30: r1(dAt(opecD, 2030)), opec40: r1(dAt(opecD, 2040)), opec50: r1(opec2050), cps35: C.ieaCps2035, cps50: C.ieaCps2050, ev: nf(C.evDisplaced2035, 1), cn25: C.china2025, cn35: nf(C.china2035, 1), in35: nf(C.india2035, 1), av: C.aviationPct, pc: C.petchemPct })}</div></div>
+      </div>
+      ${E ? energyCard(E) : ''}
+      <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('futSources')}</h2></div>
           <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows].map((s) => [s.url, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
           <p class="muted small">${t('futNote')}</p></div>
+        <div class="card"><div class="card-head"><h2>${t('futEnergySrcTitle')}</h2></div><p class="muted small">${t('futEnergySrc')}</p></div>
       </div>
       <div class="card section-gap"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div>${table(oil, (v) => r0(v))}</div>
       <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gas, (v, s) => `${r0(toUsdBoe(v, s.unit))}<div class="muted small">${s.unit === 'USD/MBtu' ? `$${r1(v)}/MBtu` : `€${r1(v)}/MWh`}</div>`)}</div>
@@ -1117,7 +1126,70 @@
       store.set('a', state.a); recompute(); applyChrome(); route({ keepScroll: true });
     }));
 
+    drawDemandChart(F.demand);
+    if (E) drawEnergyChart(E);
     drawPipelineMap();
+  }
+
+  // Oil demand to 2050: OPEC and the IEA's main scenario (points are the years the sources give).
+  function drawDemandChart(dem) {
+    const cv = $('#c-fut-dem');
+    if (!cv || !window.Chart) return;
+    const years = []; for (let y = 2025; y <= 2050; y++) years.push(y);
+    const col = { OPEC: COLORS.oil, IEA: COLORS.accent };
+    charts.push(new Chart(cv, {
+      type: 'line',
+      data: { labels: years, datasets: dem.rows.map((r) => ({ label: `${r.org} – ${r.scenario[state.lang] || r.scenario.nb}`, data: years.map((y) => (r.points.find((p) => p[0] === y) || [])[1] ?? null), borderColor: col[r.org] || COLORS.text, backgroundColor: col[r.org] || COLORS.text, spanGaps: true, borderWidth: 2.4, pointRadius: 4, tension: 0 })) },
+      options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+        scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } }, y: { suggestedMin: 80, suggestedMax: 130, ticks: { callback: (x) => nf(x) } } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 1)} ${t('futDemandUnit')}`) } } } },
+    }));
+  }
+
+  // The world's primary energy use by source (Energy Institute): stacked bars, fossil fuels below the rest, and a table.
+  const ENERGY_KEYS = ['coal', 'oil', 'gas', 'nuclear', 'hydro', 'wind', 'solar', 'bio', 'otherRen'];
+  const energyColors = () => ({ coal: '#5b5f66', oil: COLORS.oil, gas: COLORS.gas, nuclear: '#8b6fc9', hydro: '#2a9d8f', wind: '#7cc8a0', solar: '#f2c14e', bio: '#9bbf4c', otherRen: '#4f8f5b' });
+  const energyTotal = (y) => ENERGY_KEYS.reduce((s, k) => s + (y[k] || 0), 0);
+  const energyFossil = (y) => (y.coal || 0) + (y.oil || 0) + (y.gas || 0);
+  function energyCard(E) {
+    const last = E.years[E.years.length - 1];
+    const pick = E.years.filter((y) => y.year % 10 === 5 || y.year === last.year || y.year >= last.year - 4).filter((y, i, a) => a.findIndex((z) => z.year === y.year) === i);
+    const tot = energyTotal(last);
+    const head = ENERGY_KEYS.map((k) => `<th class="r">${t('en_' + k)}</th>`).join('');
+    return `<div class="card section-gap">
+      <div class="card-head"><h2>${t('futEnergy')}</h2><span class="muted">${t('futEnergySub', E.years[0].year, last.year)}</span></div>
+      <div class="kpis k4 fut-energy-kpis">
+        <div class="kpi"><div class="l">${t('futEnergyTotal', last.year)}</div><div class="v">${nf(tot, 0)} EJ</div><div class="s">${t('futEnergyGrowth', pct((tot / energyTotal(E.years[E.years.length - 2]) - 1) * 100, 1))}</div></div>
+        <div class="kpi hl"><div class="l">${t('futEnergyFossil')}</div><div class="v">${pct(energyFossil(last) / tot * 100, 1)}</div><div class="s">${t('futEnergyFossilSub', pct(energyFossil(E.years[0]) / energyTotal(E.years[0]) * 100, 0), E.years[0].year)}</div></div>
+        <div class="kpi"><div class="l">${t('en_oil')}</div><div class="v">${pct(last.oil / tot * 100, 1)}</div><div class="s">${nf(last.oil, 0)} EJ</div></div>
+        <div class="kpi"><div class="l">${t('futEnergyLow')}</div><div class="v">${pct((tot - energyFossil(last)) / tot * 100, 1)}</div><div class="s">${t('futEnergyLowSub')}</div></div>
+      </div>
+      <div class="chart-box" style="height:380px"><canvas id="c-fut-energy"></canvas></div>
+      <details class="cf section-gap"><summary>${t('futEnergyTable')}</summary>
+        <div class="tbl-wrap"><table class="fut-tbl energy-tbl"><thead><tr><th>${t('year')}</th>${head}<th class="r">${t('futEnergyTot')}</th><th class="r">${t('futEnergyFossilCol')}</th></tr></thead><tbody>
+        ${pick.map((y) => `<tr><td>${y.year}</td>${ENERGY_KEYS.map((k) => `<td class="r">${nf(y[k] || 0, (y[k] || 0) < 10 ? 1 : 0)}</td>`).join('')}<td class="r"><strong>${nf(energyTotal(y), 0)}</strong></td><td class="r">${pct(energyFossil(y) / energyTotal(y) * 100, 1)}</td></tr>`).join('')}
+        </tbody></table></div></details>
+      <p class="muted small" style="margin-top:10px">${t('futEnergyNote')}</p>
+    </div>`;
+  }
+  function drawEnergyChart(E) {
+    const cv = $('#c-fut-energy');
+    if (!cv || !window.Chart) return;
+    const col = energyColors();
+    const labels = E.years.map((y) => y.year);
+    const ds = ENERGY_KEYS.map((k) => ({ type: 'bar', label: t('en_' + k), data: E.years.map((y) => y[k] || 0), backgroundColor: col[k], stack: 'e', yAxisID: 'y', order: 2,
+      borderWidth: 0, categoryPercentage: 0.9, barPercentage: 1 }));
+    ds.push({ type: 'line', label: t('futEnergyFossilCol'), data: E.years.map((y) => energyFossil(y) / energyTotal(y) * 100), borderColor: COLORS.ink, borderWidth: 2, pointRadius: 0, yAxisID: 'y1', order: 1, tension: 0.2 });
+    charts.push(new Chart(cv, {
+      data: { labels, datasets: ds },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 13 } },
+          y: { stacked: true, beginAtZero: true, title: { display: true, text: 'EJ' }, ticks: { callback: (x) => nf(x) } },
+          y1: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: (x) => `${x} %` } },
+        },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.dataset.yAxisID === 'y1' ? `${c.dataset.label}: ${nf(c.raw, 1)} %` : `${c.dataset.label}: ${nf(c.raw, 1)} EJ`) } } } },
+    }));
   }
 
   // Map of the gas transport system (Sodir): the export trunk lines to the UK and the continent are drawn bold and

@@ -95,6 +95,13 @@ The Futures page shows the outlook for oil and European gas prices (the market w
 - **Updating:** refresh futures.json when a new edition is published. That is the IEA in November, the EIA in spring, the World Bank in April and October, the ECB quarterly, the National Budget in October and OPEC in summer. A test checks that every series has a source, a date and a known price basis.
 - **Gas units:** USD/MBtu is converted to EUR/MWh with 1 MBtu = 0.293071 MWh and the model's EURUSD rate.
 - **What it means for the shelf:** the value of every field is computed with a flat price equal to each scenario's level (IEA in 2035; futures and the budget in 2028). "Bruk" (Use) sets that price as the model's assumption.
+- **Oil demand and peak oil:**
+  - `futures.json` → `demand` holds OPEC's World Oil Outlook 2026 (105.1 / 113.3 / 121.7 / 124.1 mb/d in 2025 / 2030 / 2040 / 2050) and IEA STEPS (102 / 103 / 102 / 96 in 2025 / 2030 / 2035 / 2050).
+  - It also holds context figures from WEO 2026 used by the peak oil text: CPS 106 / 114 mb/d; EVs displace 5.5 mb/d by 2035; China falls from 17 to 15.5 mb/d.
+  - The chart notes that OPEC and the IEA define oil demand slightly differently, which is why their 2025 values differ.
+- **World energy use:** [scripts/build-energy.js](scripts/build-energy.js) fetches the Energy Institute's Statistical Review (2026 edition, data to 2025) via Our World in Data (chart `energy-consumption-by-source-and-country`, CC BY 4.0) and writes public/data/energy.json, covering 1965 onwards, in EJ, by source. build-data runs it at the end, or you can run `npm run build:energy`.
+  - The page shows key figures, stacked bars (fossil fuels at the bottom) with a fossil-share line, and a table.
+  - From 2026 the Review uses physical energy content: nuclear by the heat used, and hydro, wind and solar by the electricity produced.
 - **Pipeline map layout:**
   - **Lines:** the export trunk lines to the UK and the continent are bold and labelled (labels placed at sea, snapped to each line). Trunk lines in Norway are blue; other gas lines are thin.
   - **Plants and terminals:** processing plants in Norway are squares and receiving terminals abroad are circles, with the country named.

@@ -56,6 +56,11 @@
   }
   const perBoe = (usdMM, boe) => (boe > 0 ? `${state.cur === 'NOK' ? 'NOK' : 'USD'} ${nf(toCur(usdMM) / boe, state.cur === 'NOK' ? 0 : 1)}` : '–');
   const kboed = (mmboe) => mmboe * 1000 / 365;
+  // Gas is shown in USD per barrel of oil equivalent, comparable with Brent; the model keeps €/MWh (how European gas
+  // is traded): 1 boe of gas = 1.75 MWh, converted at the model's EURUSD.
+  const gasUsd = (eurMwh) => eurMwh * V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd;
+  const gasEurOf = (usdBoe) => usdBoe / (V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd);
+  const fmtGas = (eurMwh) => `$${nf(gasUsd(eurMwh))}`;
   const pct = (v, d = 1) => `${nf(v, d)} %`; // non-breaking space: "8 %" never splits over two lines
 
   // ---------- data ----------
@@ -96,8 +101,10 @@
   }
   const ASSUMPTIONS = [
     { k: 'brent', label: 'brent', min: 40, max: 130, step: 1, fmt: (v) => `$${nf(v)}`, hint: 'brentHint' },
-    { k: 'gasEur', label: 'gas', min: 10, max: 100, step: 1, fmt: (v) => `€${nf(v)}/MWh`, hint: 'gasHint',
-      note: (v) => { const eurusd = V.DEFAULTS.eurusd; return t('gasConv', nf(eurusd, 2), nf(V.MWH_PER_BOE_GAS * eurusd, 2), nf(v), nf(v * V.MWH_PER_BOE_GAS * eurusd, 1), nf(v * eurusd / 3.412, 1), nf(Math.max(0, v * V.MWH_PER_BOE_GAS * eurusd - V.GAS_TARIFF), 1)); } },
+    { k: 'gasEur', label: 'gas', min: 20, max: 200, step: 1, fmt: (v) => `$${nf(gasUsd(v))}`, hint: 'gasHint',
+      // the slider works in USD/boe; the model stores €/MWh
+      toUi: (v) => Math.round(gasUsd(v)), fromUi: (u) => gasEurOf(u),
+      note: (v) => { const eurusd = V.DEFAULTS.eurusd; return t('gasConv', nf(eurusd, 2), nf(V.MWH_PER_BOE_GAS * eurusd, 2), nf(v, 1), nf(gasUsd(v), 0), nf(v * eurusd / 3.412, 1), nf(Math.max(0, gasUsd(v) - V.GAS_TARIFF), 0)); } },
     { k: 'usdnok', label: 'usdnok', min: 7, max: 13, step: 0.1, fmt: (v) => nf(v, 1), hint: 'usdnokHint' },
     { k: 'discount', label: 'discount', min: 0.04, max: 0.14, step: 0.005, fmt: (v) => pct(v * 100, 1), hint: 'discountHint' },
     { k: 'reserveGrowth', label: 'growth', min: 1, max: 2, step: 0.1, fmt: (v) => `×${nf(v, 1)}`, hint: 'growthHint' },
@@ -121,7 +128,7 @@
     const pop = document.createElement('div');
     pop.className = 'pop'; pop.setAttribute('role', 'dialog');
     pop.innerHTML = `<label><span>${t(x.label)}</span><strong class="num">${x.fmt(state.a[x.k])}</strong></label>
-      <input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${state.a[x.k]}" aria-label="${t(x.label)}">
+      <input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${x.toUi ? x.toUi(state.a[x.k]) : state.a[x.k]}" aria-label="${t(x.label)}">
       <p class="hint">${t(x.hint)}</p>${x.note ? `<p class="hint conv">${x.note(state.a[x.k])}</p>` : ''}`;
     pop.addEventListener('click', (e) => e.stopPropagation());
     // On phones the chips sit in a horizontally scrolling row, which would clip the popover – open it under the whole bar instead
@@ -132,7 +139,7 @@
     range.focus();
     let timer;
     range.addEventListener('input', () => {
-      state.a[x.k] = parseFloat(range.value);
+      state.a[x.k] = x.fromUi ? x.fromUi(parseFloat(range.value)) : parseFloat(range.value);
       $('strong', pop).textContent = x.fmt(state.a[x.k]);
       $('.v', chip).textContent = x.fmt(state.a[x.k]);
       if (x.note) $('.conv', pop).innerHTML = x.note(state.a[x.k]);
@@ -569,7 +576,7 @@
   function downloadCsv(f, v, k) {
     const head = ['year', 'production_mmboe', 'revenue', 'opex', 'capex', 'decommissioning', 'tax', 'cash_flow', 'present_value'];
     const rows = v.years.map((r) => [r.year, (r.q * k).toFixed(3), ...[r.rev, r.opex, r.capex, r.decom || 0, r.tax, r.fcf, r.pv].map((x) => (toCur(x * k)).toFixed(1))]);
-    const meta = `# Feltverdi.no – ${f.name} – ${state.cur} million (real) – share ${(k * 100).toFixed(2)}% – Brent ${state.a.brent}, gas EUR ${state.a.gasEur}/MWh, USDNOK ${state.a.usdnok}, discount ${(state.a.discount * 100).toFixed(1)}%`;
+    const meta = `# Feltverdi.no – ${f.name} – ${state.cur} million (real) – share ${(k * 100).toFixed(2)}% – Brent ${state.a.brent}, gas USD ${gasUsd(state.a.gasEur).toFixed(1)}/boe (EUR ${state.a.gasEur.toFixed(1)}/MWh), USDNOK ${state.a.usdnok}, discount ${(state.a.discount * 100).toFixed(1)}%`;
     const csv = [meta, head.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -840,17 +847,17 @@
   }
 
   // ----- Futures: price outlooks for oil and European gas, their effect on the shelf, and the gas pipelines -----
-  const MWH_PER_MBTU = 0.293071;
   function viewFutures(el) {
     const F = state.futures;
     if (!F) { el.innerHTML = `<div class="empty">${t('loadError')}</div>`; return; }
     const eurusd = V.DEFAULTS.eurusd;
-    const toEurMwh = (v, unit) => (unit === 'USD/MBtu' ? v / MWH_PER_MBTU / eurusd : v);
+    // Gas in USD per boe: USD/MBtu × 5.97 MBtu per boe; EUR/MWh × 1.75 MWh per boe × EURUSD.
+    const toUsdBoe = (v, unit) => (unit === 'USD/MBtu' ? v * V.MMBTU_PER_BOE_GAS : gasUsd(v));
     const label = (s) => `${state.lang === 'en' && s.orgEn ? s.orgEn : s.org} – ${s.scenario[state.lang] || s.scenario.nb}`;
     const at = (s, y) => { const p = s.points.find((q) => q[0] === y); return p ? p[1] : null; };
     const byId = (list, id) => list.find((s) => s.id === id);
     const oil = F.oil.series; const gas = F.gas.series;
-    const gasEur = (s, y) => { const v = at(s, y); return v == null ? null : toEurMwh(v, s.unit); };
+    const gasBoe = (s, y) => { const v = at(s, y); return v == null ? null : toUsdBoe(v, s.unit); };
     const ecbO = byId(oil, 'ecb'); const ecbG = byId(gas, 'ecb'); const wb = byId(oil, 'wb'); const nbG = byId(gas, 'nb');
     const r0 = (v) => nf(v, 0); const r1 = (v) => nf(v, 1);
 
@@ -861,12 +868,12 @@
       return s;
     };
     const cases = [
-      ...['iea-cps', 'iea-steps', 'iea-arc', 'iea-nze'].map((id) => ({ name: label(byId(oil, id)), brent: at(byId(oil, id), 2035), gasE: gasEur(byId(gas, id), 2035), y: 2035 })),
+      ...['iea-cps', 'iea-steps', 'iea-arc', 'iea-nze'].map((id) => ({ name: label(byId(oil, id)), brent: at(byId(oil, id), 2035), gasE: gasEurOf(gasBoe(byId(gas, id), 2035)), y: 2035 })),
       { name: label(ecbO), brent: at(ecbO, 2028), gasE: at(ecbG, 2028), y: 2028 },
-      { name: label(byId(oil, 'nb')), brent: at(byId(oil, 'nb'), 2028), gasE: gasEur(nbG, 2028), y: 2028 },
-    ].map((c) => ({ ...c, gasE: Math.round(c.gasE * 10) / 10, npv: shelf(c.brent, Math.round(c.gasE * 10) / 10) }));
+      { name: label(byId(oil, 'nb')), brent: at(byId(oil, 'nb'), 2028), gasE: gasEurOf(gasBoe(nbG, 2028)), y: 2028 },
+    ].map((c) => ({ ...c, gasE: gasEurOf(Math.round(gasUsd(c.gasE))), npv: shelf(c.brent, gasEurOf(Math.round(gasUsd(c.gasE)))) }));
     const nowNpv = [...state.vals.values()].reduce((s, v) => s + v.npv, 0);
-    const inUse = (c) => Math.abs(state.a.brent - c.brent) < 0.01 && Math.abs(state.a.gasEur - c.gasE) < 0.05;
+    const inUse = (c) => Math.abs(state.a.brent - c.brent) < 0.01 && Math.abs(gasUsd(state.a.gasEur) - gasUsd(c.gasE)) < 0.5;
 
     const table = (list, conv) => {
       const years = [...new Set(list.flatMap((s) => s.points.map((p) => p[0])))].sort((a, b) => a - b);
@@ -883,21 +890,21 @@
     el.innerHTML = `<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
       <div class="kpis">
         <div class="kpi"><div class="l">${t('futKpiOil', 2028)}</div><div class="v">$${r1(at(ecbO, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r1(at(ecbO, 2026))}</div></div>
-        <div class="kpi"><div class="l">${t('futKpiGas', 2028)}</div><div class="v">€${r1(at(ecbG, 2028))}/MWh</div><div class="s">${t('futKpiSub')} · 2026: €${r1(at(ecbG, 2026))}</div></div>
+        <div class="kpi"><div class="l">${t('futKpiGas', 2028)}</div><div class="v">$${r0(gasBoe(ecbG, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r0(gasBoe(ecbG, 2026))}</div></div>
         <div class="kpi hl"><div class="l">${t('futKpiRange')}</div><div class="v">$${r0(at(byId(oil, 'iea-nze'), 2050))}–${r0(at(byId(oil, 'iea-cps'), 2050))}</div><div class="s">${t('futKpiRangeSub')}</div></div>
       </div>
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-oil"></canvas></div>
           <ul class="fut-points">${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(byId(oil, 'iea-cps'), 2050)), r0(at(byId(oil, 'iea-steps'), 2050)), r0(at(byId(oil, 'iea-arc'), 2050)), r0(at(byId(oil, 'iea-nze'), 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(Math.max(...ieaDem)), r0(Math.min(...ieaDem)))}</ul></div>
         <div class="card"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-gas"></canvas></div>
-          <ul class="fut-points">${t('futGasPoints', [r0(at(ecbG, 2026)), r0(at(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasEur(byId(gas, 'iea-cps'), 2035)), r0(gasEur(byId(gas, 'iea-steps'), 2035)), r0(gasEur(byId(gas, 'iea-nze'), 2035)))}</ul></div>
+          <ul class="fut-points">${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-cps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-nze'), 2035)))}</ul></div>
       </div>
       <p class="muted small">${t('futPoints')}</p>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('futValue')}</h2><span class="muted">${t('futValueSub')}</span></div>
         <div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColScen')}</th><th class="r">${t('futColOilP')}</th><th class="r">${t('futColGasP')}</th><th class="r">${t('futColShelf')}</th><th class="r">${t('futColVsNow')}</th><th></th></tr></thead><tbody>
-          <tr><td><strong>${t('futYours')}</strong></td><td class="r">${r0(state.a.brent)}</td><td class="r">${r1(state.a.gasEur)}</td><td class="r"><strong>${money(nowNpv)}</strong></td><td class="r">–</td><td></td></tr>
-          ${cases.map((c, i) => `<tr><td>${esc(c.name)} <span class="muted small">(${c.y})</span></td><td class="r">${r0(c.brent)}</td><td class="r">${r1(c.gasE)}</td><td class="r">${money(c.npv)}</td><td class="r ${c.npv < nowNpv ? 'neg' : ''}">${c.npv >= nowNpv ? '+' : ''}${pct((c.npv / nowNpv - 1) * 100, 0)}</td><td class="r"><button type="button" class="btn fut-use${inUse(c) ? ' on' : ''}" data-case="${i}">${inUse(c) ? t('futUsed') : t('futUse')}</button></td></tr>`).join('')}
+          <tr><td><strong>${t('futYours')}</strong></td><td class="r">${r0(state.a.brent)}</td><td class="r">${r0(gasUsd(state.a.gasEur))}</td><td class="r"><strong>${money(nowNpv)}</strong></td><td class="r">–</td><td></td></tr>
+          ${cases.map((c, i) => `<tr><td>${esc(c.name)} <span class="muted small">(${c.y})</span></td><td class="r">${r0(c.brent)}</td><td class="r">${r0(gasUsd(c.gasE))}</td><td class="r">${money(c.npv)}</td><td class="r ${c.npv < nowNpv ? 'neg' : ''}">${c.npv >= nowNpv ? '+' : ''}${pct((c.npv / nowNpv - 1) * 100, 0)}</td><td class="r"><button type="button" class="btn fut-use${inUse(c) ? ' on' : ''}" data-case="${i}">${inUse(c) ? t('futUsed') : t('futUse')}</button></td></tr>`).join('')}
         </tbody></table></div>
       </div>
       <div class="grid g-2 section-gap">
@@ -909,7 +916,7 @@
           <p class="muted small">${t('futNote')}</p></div>
       </div>
       <div class="card section-gap"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div>${table(oil, (v) => r0(v))}</div>
-      <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gas, (v, s) => `${r1(toEurMwh(v, s.unit))}${s.unit === 'USD/MBtu' ? `<div class="muted small">$${r1(v)}</div>` : ''}`)}</div>
+      <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gas, (v, s) => `${r0(toUsdBoe(v, s.unit))}<div class="muted small">${s.unit === 'USD/MBtu' ? `$${r1(v)}/MBtu` : `€${r1(v)}/MWh`}</div>`)}</div>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('futMap')}</h2><span class="muted">${t('futMapSub')}</span></div>
         <div id="fut-map" role="img" aria-label="${esc(t('futMap'))}"></div>
@@ -933,7 +940,7 @@
     });
     if (window.Chart) {
       charts.push(new Chart($('#c-fut-oil'), { data: { labels: years, datasets: [...oil.map((s) => line(s, (v) => v)), yours(state.a.brent)] }, options: opts('USD/bbl', 0) }));
-      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [...gas.map((s) => line(s, (v, x) => toEurMwh(v, x.unit))), yours(state.a.gasEur)] }, options: opts('EUR/MWh', 1) }));
+      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [...gas.map((s) => line(s, (v, x) => toUsdBoe(v, x.unit))), yours(gasUsd(state.a.gasEur))] }, options: opts('USD/boe', 0) }));
     }
 
     // Use a scenario as the model's price assumptions.
@@ -1801,8 +1808,8 @@
     const buyer = m.buyer || d.parties[0], seller = m.seller || d.parties[1] || '–';
     const pctTxt = (v) => (v == null ? '–' : v >= 1.5 ? '> 150 %' : pct(v * 100, 1));
     // scenarios
-    const decks = [['low', DD_DECKS.low, `${t('ddDeckLow')} ($${DD_DECKS.low.brent} / €${DD_DECKS.low.gasEur})`], ['base', null, `${t('ddDeckBase')} ($${nf(state.a.brent)} / €${nf(state.a.gasEur)})`], ['high', DD_DECKS.high, `${t('ddDeckHigh')} ($${DD_DECKS.high.brent} / €${DD_DECKS.high.gasEur})`]];
-    if (thenDeck) decks.push(['then', thenDeck, `${t('ddDeckThen', m.year)} ($${nf(thenDeck.brent)} / €${nf(thenDeck.gasEur)})`]);
+    const decks = [['low', DD_DECKS.low, `${t('ddDeckLow')} ($${DD_DECKS.low.brent} / ${fmtGas(DD_DECKS.low.gasEur)})`], ['base', null, `${t('ddDeckBase')} ($${nf(state.a.brent)} / ${fmtGas(state.a.gasEur)})`], ['high', DD_DECKS.high, `${t('ddDeckHigh')} ($${DD_DECKS.high.brent} / ${fmtGas(DD_DECKS.high.gasEur)})`]];
+    if (thenDeck) decks.push(['then', thenDeck, `${t('ddDeckThen', m.year)} ($${nf(thenDeck.brent)} / ${fmtGas(thenDeck.gasEur)})`]);
     const scen = decks.map(([k, deck, label]) => ({ k, label, rows: k === 'base' ? base.rows : ddPackage(items, year, deck).rows }));
     if (up) scen.push({ k: 'up', label: t('ddDeckUp'), rows: up.rows });
     const amb = d.ambitious ? ddAmbitious(d.ambitious, base, year) : null;
@@ -1976,8 +1983,8 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const netFor = (legs, party, rate = r) => legs.reduce((s, x) => { const v = ddPv(x.rows, year, rate) + x.cash; return s + (x.l.to === party ? v : 0) - (x.l.from === party ? v : 0); }, 0);
     const base = legCalc(null);
     const thenDeck = ddDeckThen(year);
-    const decks = [['low', DD_DECKS.low, `${t('ddDeckLow')} ($${DD_DECKS.low.brent} / €${DD_DECKS.low.gasEur})`], ['base', null, `${t('ddDeckBase')} ($${nf(state.a.brent)} / €${nf(state.a.gasEur)})`], ['high', DD_DECKS.high, `${t('ddDeckHigh')} ($${DD_DECKS.high.brent} / €${DD_DECKS.high.gasEur})`]];
-    if (thenDeck) decks.push(['then', thenDeck, `${t('ddDeckThen', year)} ($${nf(thenDeck.brent)} / €${nf(thenDeck.gasEur)})`]);
+    const decks = [['low', DD_DECKS.low, `${t('ddDeckLow')} ($${DD_DECKS.low.brent} / ${fmtGas(DD_DECKS.low.gasEur)})`], ['base', null, `${t('ddDeckBase')} ($${nf(state.a.brent)} / ${fmtGas(state.a.gasEur)})`], ['high', DD_DECKS.high, `${t('ddDeckHigh')} ($${DD_DECKS.high.brent} / ${fmtGas(DD_DECKS.high.gasEur)})`]];
+    if (thenDeck) decks.push(['then', thenDeck, `${t('ddDeckThen', year)} ($${nf(thenDeck.brent)} / ${fmtGas(thenDeck.gasEur)})`]);
     const scen = decks.map(([k, deck, label]) => ({ k, label, legs: k === 'base' ? base : legCalc(deck) }));
     if (upOv) scen.push({ k: 'up', label: t('ddDeckUp'), legs: legCalc(null, upOv) });
     const [A, B] = parties;

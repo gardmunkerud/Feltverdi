@@ -91,6 +91,14 @@ function build() {
   const model = calibrate(fields, hist);
 
   const reserves = new Map(read('discovery_reserves').map((r) => [r.dscNpdidDiscovery, r]));
+  // Current licensees of each production licence (no end date): [[company, share %]], largest first.
+  const licensees = new Map();
+  for (const r of read('licence_licensee_hst')) {
+    if (r.prlLicenseeDateValidTo) continue;
+    if (!licensees.has(r.prlName)) licensees.set(r.prlName, []);
+    licensees.get(r.prlName).push([r.cmpLongName, num(r.prlLicenseeInterest)]);
+  }
+  for (const l of licensees.values()) l.sort((x, y) => y[1] - x[1]);
   const wells = new Map(read('wellbore_exploration_all').map((w) => [w.wlbNpdidWellbore, w]));
   const hosts = fields.filter((f) => (isStandalone(f) || SHORE_HUBS.has(f.slug)) && ['Producing', 'Approved for production'].includes(f.status) && Number.isFinite(f.lat))
     .map((f) => ({ name: f.name, slug: f.slug, lat: f.lat, lon: f.lon, gas: f.hc !== 'OIL' }));
@@ -123,6 +131,8 @@ function build() {
       id: d.dscNpdidDiscovery, name: label, wellName: d.dscName, slugName: d.dscName,
       status: d.dscCurrentActivityStatus, hc: d.dscHcType || null, area: d.nmaName, operator: d.cmpLongName || null,
       year: num(d.dscDiscoveryYear) || null, licence: d.dscOwnerName || null,
+      // Owners: the licensees of the production licence that holds the discovery (unit areas are not split out).
+      owners: /^PRODUCTION LICEN[CS]E$/.test(d.dscOwnerKind) ? licensees.get(d.dscOwnerName) || [] : [],
       lat: lat ? +lat.toFixed(4) : null, lon: lon ? +lon.toFixed(4) : null, waterDepth: w ? num(w.wlbWaterDepth) || null : null,
       resClass: res?.dscReservesRC || null,
       rec: res ? { oil: num(res.dscRecoverableOil), gas: num(res.dscRecoverableGas), ngl: num(res.dscRecoverableNGL), cond: num(res.dscRecoverableCondensate), oe } : null,

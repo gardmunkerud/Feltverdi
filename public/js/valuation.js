@@ -296,7 +296,12 @@
     if (kind === 'none') { /* nothing */ }
     // New: approved fields start the year after the start year; fields Sodir lists as producing but without production
     // last year started this year.
-    else if (field.status === 'Approved for production' || q0 <= 0) { kind = 'new'; startIndex = ov.startIndex ?? (field.status === 'Producing' ? 0 : 1); plateau = remBoe / 9; plateauYears = 3; }
+    else if (field.status === 'Approved for production' || q0 <= 0) {
+      kind = 'new'; startIndex = ov.startIndex ?? (field.status === 'Producing' ? 0 : 1);
+      // Plateau rate and length: 1/9 of reserves for 3 years unless given (discoveries scale both with size).
+      plateau = remBoe * (ov.plateauShare ?? 1 / 9); plateauYears = ov.plateauYears != null ? Math.max(0, Math.round(ov.plateauYears)) : ov.newPlateauYears ?? 3;
+      if (ov.plateauYears != null) plateauSource = 'user';
+    }
     else if (first && first >= lastFullYear - 1) { kind = 'ramp'; plateau = Math.max(q0, remBoe / 9); plateauYears = 3; }
     else if ((field.outlook && field.outlook.plateau === 'plateau') || ov.plateauYears > 0) {
       // Plateau: hold the typical recent rate (median of the last three years), then decline at a normal tail rate.
@@ -640,6 +645,11 @@
   const DISCOVERY_LEAD = {
     'Production in clarification phase': 1, 'Production likely but unclarified': 2, 'Production not evaluated': 3,
   };
+  // Production profile by size, as on the shelf: small tie-backs produce a large share of their volume early and fall
+  // from the first year; larger developments hold a plateau – about 4 years for a Wisting-size field.
+  //   [upper size in million boe, plateau years, plateau rate as share of the volume per year]
+  const DISCOVERY_PROFILE = [[20, 0, 0.25], [50, 1, 0.2], [100, 2, 0.16], [250, 3, 0.13], [600, 4, 0.11], [Infinity, 5, 0.1]];
+  const discoveryProfile = (mmboe) => { const p = DISCOVERY_PROFILE.find((x) => mmboe < x[0]); return { years: p[1], share: p[2] }; };
   function discoveryAsField(d, a) {
     const mmboe = d.mmboe || 0;
     const wells = Math.max(2, Math.round(mmboe / 8));
@@ -651,13 +661,19 @@
       fac: { own: { gbs: 0, steelLarge: 0, steelSmall: 0, floater: tie ? 0 : 1, onshore: 0, template: Math.max(1, Math.ceil(wells / 4)) }, wells: { platform: 0, subsea: wells }, tieback: tie, host: tie && d.host ? d.host.name : null },
     };
   }
-  function valueDiscovery(d, assumptions = {}, lastFullYear) {
+  // ov (user overrides on the discovery page): { devCostUsdM, plateauYears, decline }
+  function valueDiscovery(d, assumptions = {}, lastFullYear, ov = {}) {
     if (!d || !(d.mmboe > 0) || !d.rec || !d.concept) return null;
     const a = { ...DEFAULTS, ...assumptions, reserveGrowth: 1 };
     const lead = (DISCOVERY_LEAD[d.status] ?? 2) + (d.concept === 'tieback' ? 3 : 5);
-    const v = valueField(discoveryAsField(d, a), a, lastFullYear, { startIndex: lead, devYears: d.concept === 'tieback' ? 3 : 5 });
-    return { ...v, firstYear: a.startYear + lead };
+    const prof = discoveryProfile(d.mmboe);
+    const dd = ov.devCostUsdM != null && d.capex ? { ...d, capex: { ...d.capex, usdM: ov.devCostUsdM } } : d;
+    const v = valueField(discoveryAsField(dd, a), a, lastFullYear, {
+      startIndex: lead, devYears: d.concept === 'tieback' ? 3 : 5, newPlateauYears: prof.years, plateauShare: prof.share,
+      ...(ov.plateauYears != null ? { plateauYears: ov.plateauYears } : {}), ...(ov.decline != null ? { decline: ov.decline } : {}),
+    });
+    return { ...v, firstYear: a.startYear + lead, profile: prof, devCostUsdM: dd.capex ? dd.capex.usdM : null };
   }
 
-  return { DEFAULTS, MARGINAL, valueDiscovery, DISCOVERY_LEAD, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
+  return { DEFAULTS, MARGINAL, valueDiscovery, DISCOVERY_LEAD, DISCOVERY_PROFILE, discoveryProfile, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
 });

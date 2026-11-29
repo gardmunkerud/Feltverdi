@@ -62,6 +62,15 @@ The page lists every discovery that has no plan for development and operation (P
   - Gas discoveries only tie back to fields that handle gas.
   - Snøhvit and Ormen Lange count as gas hubs, even though their plants are on land.
 - **Net present value:** each discovery is valued in the browser with `V.valueDiscovery`, using the same model as the fields and the user's assumptions. It is treated as a field that has not started. Volumes are Sodir's estimate with no reserve growth. Investment is the estimate above: 80 % spread over the build years (3 for a tie-back, 5 for a standalone development, set with the `devYears` override), the rest as drilling per barrel. Opex and removal cost come from seabed templates and subsea wells (about one well per 8 million boe), plus an FPSO for a standalone development; tie-backs pay the host's tariff. First production is 1–3 years to a PDO (by Sodir status) plus the build time, set with the `startIndex` override. The value is for 100 % of the discovery and is shown as a column and as a total next to the development cost.
+- **Discovery pages:** each discovery has its own page at `#/funn/<npdid>`, set up like a field page.
+  - **Top of the page:** tags (status, area, type, operator, well, licence, concept, a link to Sodir) and a value-for picker (100 % or a licensee's share).
+  - **Key figures:** net present value, resources, plateau or peak rate, first and last production year, tax, development cost.
+  - **Charts:** production profile and after-tax cash flow.
+  - **Licensees:** from `licence_licensee_hst`, the current licensees of the production licence. Unit areas are not split, so they have none.
+  - **Overrides:** development cost, plateau years and decline, saved in localStorage `fv:fov`.
+  - **Cash flow table:** year by year.
+  - The Nye funn list links to these pages instead of Sodir's.
+- **Production profile by size:** discoveries under 20 MMboe have no plateau and a plateau rate of 25 % of the volume per year. The steps are 20–50: 1 year at 20 %; 50–100: 2 years at 16 %; 100–250: 3 years at 13 %; 250–600: 4 years at 11 %; larger: 5 years at 10 % (`DISCOVERY_PROFILE`). The decline after the plateau is fitted so the discovery produces Sodir's estimate. Wisting gets 4 years at about 141 kboe/d.
 - **Checks:** Wisting comes out as a standalone development at about USD 11 bn (NOK 114 bn), close to public estimates of around NOK 100 bn. Tie-backs land at USD 13–22 per boe, like Tyrving, Symra and Ørn.
 
 ## Futures

@@ -688,3 +688,7 @@ body.kb-open .mnav { display: none; }
 .leaflet-tooltip.term-label::before { display: none; }
 .finds-tbl td.col-npv { white-space: nowrap; }
 @media (max-width: 1440px) { .finds-tbl .col-concept { display: none; } }
+
+/* Discovery page */
+.back-link { display: inline-block; margin: 4px 0 10px; font-size: 14px; color: var(--text-2); text-decoration: none; }
+.back-link:hover { color: var(--accent); }

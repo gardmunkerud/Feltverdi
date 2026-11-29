@@ -387,3 +387,22 @@ test('discoveries: net present value with a realistic start, build-year spending
   // No estimate, no value.
   assert.equal(V.valueDiscovery(D.find((d) => d.mmboe == null), {}, LAST), null);
 });
+
+// Discovery production profiles: plateau length and rate scale with size (Wisting ~4 years, small ones decline at once).
+test('discoveries: plateau 0–5 years by size; user overrides; profile still produces the Sodir estimate', () => {
+  const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'discoveries.json'), 'utf8')).discoveries;
+  const w = D.find((d) => d.name === 'Wisting');
+  const vw = V.valueDiscovery(w, {}, LAST);
+  assert.ok(vw.plateauYears >= 3 && vw.plateauYears <= 4, `Wisting plateau ${vw.plateauYears}`);
+  const small = D.find((d) => d.mmboe > 3 && d.mmboe < 15 && d.capex);
+  const vs = V.valueDiscovery(small, {}, LAST);
+  assert.equal(vs.plateauYears, 0, `${small.name} declines from the first year`);
+  const prod = vs.years.filter((r) => r.q > 0).map((r) => r.q);
+  assert.ok(prod.every((q, i) => i === 0 || q <= prod[i - 1]), 'never rises');
+  assert.ok(Math.abs(vs.cum - small.mmboe) < 0.2, 'produces the Sodir estimate');
+  // Overrides: a cheaper development is worth more; a longer plateau is honoured.
+  assert.ok(V.valueDiscovery(w, {}, LAST, { devCostUsdM: w.capex.usdM * 0.7 }).npv > vw.npv);
+  assert.equal(V.valueDiscovery(w, {}, LAST, { plateauYears: 6 }).plateauYears, 6);
+  // Owners from the licence register add up to 100 %.
+  for (const d of D.filter((x) => x.owners.length)) assert.ok(Math.abs(d.owners.reduce((s, o) => s + o[1], 0) - 100) < 0.01, d.name);
+});

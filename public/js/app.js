@@ -33,7 +33,7 @@
     lang: store.get('lang', (navigator.language || 'nb').startsWith('en') ? 'en' : 'nb'),
     cur: store.get('cur', 'NOK'),
     a: { ...DEFAULT_A, ...store.get('a', {}) },
-    overrides: store.get('ov', {}), dealViews: store.get('dv', {}),
+    overrides: store.get('ov', {}), dealViews: store.get('dv', {}), findOv: store.get('fov', {}), findShares: {},
     shares: {}, lastField: store.get('lastField', 'johan-sverdrup'), lastCompany: store.get('lastCompany', 'var-energi-asa'),
     rank: { tab: 'fields', sort: 'npv', asc: false, q: '', area: '', status: '' },
   };
@@ -790,7 +790,7 @@
     const R = state.frank || (state.frank = { sort: 'res', asc: false, q: '', area: '', status: '' });
     const all = state.finds.discoveries;
     // Net present value of each discovery with the current assumptions (valued as a field that has not started yet).
-    const vals = new Map(all.map((d) => [d.id, V.valueDiscovery(d, state.a, state.data.lastFullYear)]).filter(([, v]) => v));
+    const vals = new Map(all.map((d) => [d.id, V.valueDiscovery(d, state.a, state.data.lastFullYear, findOv(d.id))]).filter(([, v]) => v));
     const rows = all.map((d) => ({
       // Under the name: only the well code ("7324/8-1"), without the name Sodir repeats in brackets.
       d, name: d.name, well: (() => { const w = d.wellName.replace(/\s*\(.*\)$/, ''); return w !== d.name ? w.replace(` ${d.name}`, '') : ''; })(),
@@ -805,7 +805,7 @@
     const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : 'res';
     rows.sort((a, b) => { const x = a[sortKey], z = b[sortKey]; const c = typeof x === 'string' ? x.localeCompare(z, 'nb') : x - z; return R.asc ? c : -c; });
     const cell = (r, k) => {
-      if (k === 'name') return `<a href="${esc(r.d.url)}" target="_blank" rel="noopener">${esc(r.name)}</a><span class="muted small find-well">${[r.well, r.year ? `${t('colFound').toLowerCase()} ${r.year}` : ''].filter(Boolean).map(esc).join(' · ')}</span>`;
+      if (k === 'name') return `<a href="#/funn/${esc(r.d.id)}">${esc(r.name)}</a><span class="muted small find-well">${[r.well, r.year ? `${t('colFound').toLowerCase()} ${r.year}` : ''].filter(Boolean).map(esc).join(' · ')}</span>`;
       if (k === 'status') return `<span title="${esc((t('findStatusLong') || {})[r.statusKey] || '')}">${esc(r.status)}</span>`;
       if (k === 'concept' && r.d.concept === 'tieback') return `<span title="${esc(t('conceptTieLong'))}">${esc(r.concept)}</span>`;
       if (k === 'year') return r.year || '–';
@@ -836,7 +836,7 @@
           <span class="muted" style="align-self:center;margin-left:auto">${rows.length} · ${state.cur} ${t('mn')}/${t('bn')}</span>
         </div>
         <div class="tbl-wrap"><table class="rank-tbl finds-tbl"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map((r) => `<tr>${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>
+        <tbody>${rows.map((r) => `<tr class="link" data-href="#/funn/${esc(r.d.id)}">${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>
       </div>
       <p class="muted small section-gap finds-method">${t('findsMethod', m.tieback, m.standalone)}</p>`;
     $$('th[data-sort]', el).forEach((th) => th.addEventListener('click', () => { const k = th.dataset.sort; if (R.sort === k) R.asc = !R.asc; else { R.sort = k; R.asc = ['name', 'area', 'status', 'operator', 'concept'].includes(k); } route({ keepScroll: true }); }));
@@ -844,7 +844,125 @@
     q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { R.q = q.value; route({ keepScroll: true, refocus: '#fq' }); }, 150); });
     $('#fa', el).addEventListener('change', (e) => { R.area = e.target.value; route({ keepScroll: true }); });
     $('#fs', el).addEventListener('change', (e) => { R.status = e.target.value; route({ keepScroll: true }); });
+    $$('tr.link', el).forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = tr.dataset.href; }));
   }
+
+  // ----- one discovery: set up like a field page (value, profile, cash flow, owners, own assumptions) -----
+  function findOv(id) { return state.findOv[id] || {}; }
+  function viewFind(el, id) {
+    const d = state.finds && state.finds.discoveries.find((x) => String(x.id) === String(id));
+    if (!d) return viewNotFound(el);
+    const ov = findOv(d.id);
+    const v = V.valueDiscovery(d, state.a, state.data.lastFullYear, ov);
+    const sel = state.findShares[d.id] || { type: 'gross' };
+    const own = sel.type === 'owner' ? d.owners.find((o) => o[0] === sel.company) : null;
+    const k = own ? own[1] / 100 : 1;
+    const statusLong = (t('findStatusLong') || {})[d.status] || d.status;
+    const concept = d.concept === 'tieback' ? t('conceptTieFull', d.host.name, d.host.km) : d.concept === 'standalone' ? t('conceptAlone') : '';
+    const companyHref = (c) => { const s = slugify(c); return state.companies.some((x) => x.slug === s) ? `#/selskap/${s}` : null; };
+    const shareOptions = [`<option value="gross"${sel.type === 'gross' ? ' selected' : ''}>${t('findGross')}</option>`]
+      .concat(d.owners.map(([c, s]) => `<option value="owner:${esc(c)}"${own && own[0] === c ? ' selected' : ''}>${esc(c)} – ${pct(s, 2)}</option>`)).join('');
+    const tags = `<div class="tags">
+        <span class="tag appr">${esc(statusLong)}</span>
+        <span class="tag">${esc(tmap('area', d.area))}</span>
+        ${d.hc ? `<span class="tag">${esc(tmap('hc', d.hc))}</span>` : ''}
+        ${d.operator ? `<span class="tag">${t('operator')}: ${esc(d.operator)}</span>` : ''}
+        ${d.year ? `<span class="tag">${t('discovered')} ${d.year}</span>` : ''}
+        <span class="tag">${esc(d.wellName)}${d.licence ? ` · ${t('licenceShort')} ${esc(d.licence)}` : ''}</span>
+        ${concept ? `<span class="tag plat">${esc(concept)}</span>` : ''}
+        <a class="tag" href="${esc(d.url)}" target="_blank" rel="noopener">${t('sodirLink')}</a>
+      </div>`;
+    const head = `<a class="back-link" href="#/funn">← ${t('findsTitle')}</a>
+      <div class="title-row"><div><h1>${esc(d.name)}</h1>${tags}</div>
+      ${d.owners.length ? `<label class="share-pick">${t('valueFor')} <select id="fshare">${shareOptions}</select></label>` : ''}</div>`;
+    if (!v) {
+      el.innerHTML = head + `<p class="model-note">${t('findNoEstimate')}</p>`;
+      wireShare();
+      return;
+    }
+    const prodYears = v.years.filter((r) => r.q > 0);
+    // Peak production: the plateau rate, or the first year's rate when the discovery declines from the start.
+    const plateauRate = prodYears.length ? Math.max(...prodYears.map((r) => kboed(r.q))) : 0;
+    const lastYear = prodYears.length ? prodYears[prodYears.length - 1].year : null;
+    const dev = v.devCostUsdM ?? (d.capex ? d.capex.usdM : 0);
+    el.innerHTML = head + `
+      <div class="kpis k6">
+        <div class="kpi hl"><div class="l">${t('colNpv')}${k < 1 ? ` (${pct(k * 100, 1)})` : ''}</div><div class="v ${v.npv < 0 ? 'neg' : ''}">${money(v.npv * k)}</div><div class="s">${perBoe(v.npv, d.mmboe)} ${t('perBoe')}</div></div>
+        <div class="kpi"><div class="l">${t('findKpiRes')}</div><div class="v">${nf(d.mmboe * k, d.mmboe * k < 10 ? 1 : 0)}</div><div class="s">${t('mmboe')} · Sodir${d.resClass ? ` ${esc(d.resClass)}` : ''}</div></div>
+        <div class="kpi"><div class="l">${v.plateauYears ? t('findKpiPlateau') : t('findKpiPeak')}</div><div class="v">${nf(plateauRate * k, 1)}</div><div class="s">${t('kboed')} · ${v.plateauYears ? t('findPlateauYears', v.plateauYears) : t('findNoPlateau')}</div></div>
+        <div class="kpi"><div class="l">${t('findKpiStart')}</div><div class="v">${v.firstYear}</div><div class="s">${lastYear ? t('findLastYear', lastYear) : '–'}</div></div>
+        <div class="kpi"><div class="l">${t('taxState')}</div><div class="v">${money(v.taxPv * k)}</div><div class="s">${t('taxSub')}</div></div>
+        <div class="kpi"><div class="l">${t('findKpiCost')}</div><div class="v">${money(dev * k)}</div><div class="s">${perBoe(dev, d.mmboe)} ${t('perBoe')}${ov.devCostUsdM != null ? ` · ${t('findYours')}` : ''}</div></div>
+      </div>
+      <p class="model-note">${t('findNote', v.firstYear, v.firstYear - (d.concept === 'tieback' ? 3 : 5), d.concept === 'tieback' ? 3 : 5, v.plateauYears, nf(v.decline * 100, 1), nf(d.mmboe, 0))}</p>
+      <div class="grid g-2 section-gap">
+        <div class="card"><div class="card-head"><h2>${t('findProdChart')}</h2><span class="muted">${t('kboed')}</span></div><div class="chart-box"><canvas id="c-fprod"></canvas></div></div>
+        <div class="card"><div class="card-head"><h2>${t('cfChart')}</h2><span class="muted">${t('cfChartSub', state.cur)}</span></div><div class="chart-box"><canvas id="c-fcf"></canvas></div></div>
+      </div>
+      <div class="grid g-2 section-gap">
+        <div class="card">
+          <div class="card-head"><h2>${t('owners')}</h2><span class="muted">${d.licence ? `${t('licenceShort')} ${esc(d.licence)}` : ''}</span></div>
+          ${d.owners.length ? `<div class="tbl-wrap"><table><thead><tr><th>${t('company')}</th><th class="r">${t('share')}</th><th class="r">${t('value')}</th></tr></thead><tbody>
+          ${d.owners.map(([c, s]) => { const h = companyHref(c); return `<tr${h ? ` class="link" data-href="${h}"` : ''}><td>${h ? `<a href="${h}">${esc(c)}</a>` : esc(c)}${c === d.operator ? ` <span class="tag">${t('operator')}</span>` : ''}</td><td class="r">${pct(s, 2)}</td><td class="r">${money(v.npv * s / 100)}</td></tr>`; }).join('')}
+          </tbody></table></div>` : `<p class="muted">${t('findNoOwners')}</p>`}
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>${t('findAssumptions')}</h2><button type="button" class="reset" id="fov-reset">${t('resetField')}</button></div>
+          <div class="ov">
+            <div><label for="fov-cost">${t('findOvCost')}</label><input id="fov-cost" type="number" min="0" step="10" value="${ov.devCostUsdM ?? ''}" placeholder="${Math.round(d.capex.usdM)}"><div class="auto">${t('auto')}: ${nf(d.capex.usdM, 0)} (${t('findOvCostRange', nf(d.capex.low, 0), nf(d.capex.high, 0))})</div></div>
+            <div><label for="fov-plat">${t('plateauYearsLbl')}</label><input id="fov-plat" type="number" min="0" max="15" step="1" value="${ov.plateauYears ?? ''}" placeholder="${v.profile.years}"><div class="auto">${t('auto')}: ${v.profile.years}</div></div>
+            <div><label for="fov-dec">${t('declineRate')}</label><input id="fov-dec" type="number" min="0" max="60" step="0.5" value="${ov.decline != null ? nf(ov.decline * 100, 1).replace(',', '.') : ''}" placeholder="${nf(v.decline * 100, 1)}"><div class="auto">${t('findAutoDecl')}</div></div>
+          </div>
+          <details class="cf section-gap"><summary>${t('cashflowTable')}</summary><div class="tbl-wrap">${cashflowTable(v, k)}</div></details>
+        </div>
+      </div>`;
+    wireShare();
+    $$('tr.link', el).forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = tr.dataset.href; }));
+    const setOv = (key, raw, scale = 1) => {
+      const o = { ...findOv(d.id) };
+      const n = parseFloat(String(raw).replace(',', '.'));
+      if (raw === '' || !Number.isFinite(n)) delete o[key]; else o[key] = n * scale;
+      if (Object.keys(o).length) state.findOv[d.id] = o; else delete state.findOv[d.id];
+      store.set('fov', state.findOv); route({ keepScroll: true });
+    };
+    $('#fov-cost', el).addEventListener('change', (e) => setOv('devCostUsdM', e.target.value));
+    $('#fov-plat', el).addEventListener('change', (e) => setOv('plateauYears', e.target.value));
+    $('#fov-dec', el).addEventListener('change', (e) => setOv('decline', e.target.value, 0.01));
+    $('#fov-reset', el).addEventListener('click', () => { delete state.findOv[d.id]; store.set('fov', state.findOv); route({ keepScroll: true }); });
+
+    if (!window.Chart) return;
+    const yrs = v.years.filter((r) => r.year <= (lastYear || v.firstYear) + 2);
+    charts.push(new Chart($('#c-fprod'), {
+      type: 'bar',
+      data: { labels: yrs.map((r) => r.year), datasets: [{ label: t('forecast'), data: yrs.map((r) => kboed(r.q * k)), backgroundColor: COLORS.accentSoft, borderColor: COLORS.accent, borderWidth: 1, borderRadius: 2 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${nf(c.raw, 1)} ${t('kboed')}` } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { beginAtZero: true, ticks: { callback: (x) => nf(x, Number.isInteger(x) ? 0 : 1) } } } },
+    }));
+    let cum = 0;
+    const cumPv = v.years.map((r) => { cum += r.pv * k; return toCur(cum); });
+    charts.push(new Chart($('#c-fcf'), {
+      data: {
+        labels: v.years.map((r) => r.year),
+        datasets: [
+          { type: 'bar', label: t('fcf'), data: v.years.map((r) => toCur(r.fcf * k)), backgroundColor: v.years.map((r) => (r.fcf < 0 ? COLORS.neg : COLORS.accent)), borderRadius: 2 },
+          { type: 'line', label: t('cumPv'), data: cumPv, borderColor: COLORS.ink, borderWidth: 2, pointRadius: 0, tension: 0.2 },
+        ],
+      },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { ticks: { callback: (x) => nf(x) } } },
+        plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${nf(c.raw, 0)}` } } } },
+    }));
+
+    function wireShare() {
+      const s = $('#fshare', el);
+      if (!s) return;
+      s.addEventListener('change', (e) => {
+        const val = e.target.value;
+        state.findShares[d.id] = val === 'gross' ? { type: 'gross' } : { type: 'owner', company: val.slice(6) };
+        route({ keepScroll: true });
+      });
+    }
+  }
+
+
 
   // ----- Futures: price outlooks for oil and European gas, their effect on the shelf, and the gas pipelines -----
   function viewFutures(el) {
@@ -2113,6 +2231,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     if (page === 'felt') { nav = 'rank'; viewField(view, arg ? decodeURIComponent(arg) : state.lastField); }
     else if (page === 'selskap') { nav = 'rank'; viewCompany(view, arg ? decodeURIComponent(arg) : state.lastCompany); }
     else if (page === 'rangering') { nav = 'rank'; viewRank(view); }
+    else if (page === 'funn' && arg) { nav = 'finds'; viewFind(view, decodeURIComponent(arg)); }
     else if (page === 'funn') { nav = 'finds'; viewFinds(view); }
     else if (page === 'futures') { nav = 'futures'; viewFutures(view); }
     else if (page === 'metode') { nav = 'method'; viewMethod(view); }

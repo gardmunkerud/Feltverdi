@@ -72,6 +72,7 @@
     try { const d = await fetch(dataUrl('deals.json')); if (d.ok) { state.deals = await d.json(); state.deals.deals.sort((a, b) => b.date.localeCompare(a.date)); } } catch { /* deals unavailable */ }
     try { const m = await fetch(dataUrl('deal-metrics.json')); if (m.ok) state.dealMetrics = await m.json(); } catch { /* deal metrics unavailable */ }
     try { const n = await fetch(dataUrl('discoveries.json')); if (n.ok) state.finds = await n.json(); } catch { /* discoveries page unavailable */ }
+    try { const u = await fetch(dataUrl('futures.json')); if (u.ok) state.futures = await u.json(); } catch { /* futures page unavailable */ }
     renderTicker();
     state.companies = V.companies(state.data.fields).map((c) => ({ ...c, slug: slugify(c.name) }));
     $('#snapshot').textContent = state.data.generated;
@@ -829,6 +830,147 @@
     q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { R.q = q.value; route({ keepScroll: true, refocus: '#fq' }); }, 150); });
     $('#fa', el).addEventListener('change', (e) => { R.area = e.target.value; route({ keepScroll: true }); });
     $('#fs', el).addEventListener('change', (e) => { R.status = e.target.value; route({ keepScroll: true }); });
+  }
+
+  // ----- Futures: price outlooks for oil and European gas, their effect on the shelf, and the gas pipelines -----
+  const MWH_PER_MBTU = 0.293071;
+  function viewFutures(el) {
+    const F = state.futures;
+    if (!F) { el.innerHTML = `<div class="empty">${t('loadError')}</div>`; return; }
+    const eurusd = V.DEFAULTS.eurusd;
+    const toEurMwh = (v, unit) => (unit === 'USD/MBtu' ? v / MWH_PER_MBTU / eurusd : v);
+    const label = (s) => `${state.lang === 'en' && s.orgEn ? s.orgEn : s.org} – ${s.scenario[state.lang] || s.scenario.nb}`;
+    const at = (s, y) => { const p = s.points.find((q) => q[0] === y); return p ? p[1] : null; };
+    const byId = (list, id) => list.find((s) => s.id === id);
+    const oil = F.oil.series; const gas = F.gas.series;
+    const gasEur = (s, y) => { const v = at(s, y); return v == null ? null : toEurMwh(v, s.unit); };
+    const ecbO = byId(oil, 'ecb'); const ecbG = byId(gas, 'ecb'); const wb = byId(oil, 'wb'); const nbG = byId(gas, 'nb');
+    const r0 = (v) => nf(v, 0); const r1 = (v) => nf(v, 1);
+
+    // Shelf value at a flat price (the model uses one real price for all years).
+    const shelf = (brent, gasE) => {
+      const a = { ...state.a, brent, gasEur: gasE };
+      let s = 0; for (const v of V.valueAll(state.data.fields, a, state.data.lastFullYear, state.overrides).values()) s += v.npv;
+      return s;
+    };
+    const cases = [
+      ...['iea-cps', 'iea-steps', 'iea-arc', 'iea-nze'].map((id) => ({ name: label(byId(oil, id)), brent: at(byId(oil, id), 2035), gasE: gasEur(byId(gas, id), 2035), y: 2035 })),
+      { name: label(ecbO), brent: at(ecbO, 2028), gasE: at(ecbG, 2028), y: 2028 },
+      { name: label(byId(oil, 'nb')), brent: at(byId(oil, 'nb'), 2028), gasE: gasEur(nbG, 2028), y: 2028 },
+    ].map((c) => ({ ...c, gasE: Math.round(c.gasE * 10) / 10, npv: shelf(c.brent, Math.round(c.gasE * 10) / 10) }));
+    const nowNpv = [...state.vals.values()].reduce((s, v) => s + v.npv, 0);
+    const inUse = (c) => Math.abs(state.a.brent - c.brent) < 0.01 && Math.abs(state.a.gasEur - c.gasE) < 0.05;
+
+    const table = (list, conv) => {
+      const years = [...new Set(list.flatMap((s) => s.points.map((p) => p[0])))].sort((a, b) => a - b);
+      return `<div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColSource')}</th><th>${t('futColBasis')}</th>${years.map((y) => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>
+        ${list.map((s) => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(label(s))}</a><div class="muted small">${esc(t('futKind')[s.kind])} · ${esc(s.pub)}${s.note ? ` · ${esc(s.note[state.lang] || s.note.nb)}` : ''}${s.extra ? ` · ${esc(s.extra[state.lang] || s.extra.nb)}` : ''}</div></td><td class="small">${esc(t('futBasis')[s.basis])}</td>${years.map((y) => { const v = at(s, y); return `<td class="r">${v == null ? '' : conv(v, s)}</td>`; }).join('')}</tr>`).join('')}
+      </tbody></table></div>`;
+    };
+    const dem = F.demand;
+    const demRows = dem.rows.flatMap((r) => r.points.filter((p) => p[0] === 2050).map((p) => ({ name: `${r.org} – ${r.scenario[state.lang] || r.scenario.nb}`, v: p[1], opec: r.org === 'OPEC' })));
+    const demMax = Math.max(...demRows.map((r) => r.v));
+    const opec2050 = demRows.find((r) => r.opec).v;
+    const ieaDem = demRows.filter((r) => !r.opec).map((r) => r.v);
+
+    el.innerHTML = `<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">${t('futKpiOil', 2028)}</div><div class="v">$${r1(at(ecbO, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r1(at(ecbO, 2026))}</div></div>
+        <div class="kpi"><div class="l">${t('futKpiGas', 2028)}</div><div class="v">€${r1(at(ecbG, 2028))}/MWh</div><div class="s">${t('futKpiSub')} · 2026: €${r1(at(ecbG, 2026))}</div></div>
+        <div class="kpi hl"><div class="l">${t('futKpiRange')}</div><div class="v">$${r0(at(byId(oil, 'iea-nze'), 2050))}–${r0(at(byId(oil, 'iea-cps'), 2050))}</div><div class="s">${t('futKpiRangeSub')}</div></div>
+      </div>
+      <div class="grid g-2 section-gap">
+        <div class="card"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-oil"></canvas></div>
+          <ul class="fut-points">${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(byId(oil, 'iea-cps'), 2050)), r0(at(byId(oil, 'iea-steps'), 2050)), r0(at(byId(oil, 'iea-arc'), 2050)), r0(at(byId(oil, 'iea-nze'), 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(Math.max(...ieaDem)), r0(Math.min(...ieaDem)))}</ul></div>
+        <div class="card"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-gas"></canvas></div>
+          <ul class="fut-points">${t('futGasPoints', [r0(at(ecbG, 2026)), r0(at(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasEur(byId(gas, 'iea-cps'), 2035)), r0(gasEur(byId(gas, 'iea-steps'), 2035)), r0(gasEur(byId(gas, 'iea-nze'), 2035)))}</ul></div>
+      </div>
+      <p class="muted small">${t('futPoints')}</p>
+      <div class="card section-gap">
+        <div class="card-head"><h2>${t('futValue')}</h2><span class="muted">${t('futValueSub')}</span></div>
+        <div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColScen')}</th><th class="r">${t('futColOilP')}</th><th class="r">${t('futColGasP')}</th><th class="r">${t('futColShelf')}</th><th class="r">${t('futColVsNow')}</th><th></th></tr></thead><tbody>
+          <tr><td><strong>${t('futYours')}</strong></td><td class="r">${r0(state.a.brent)}</td><td class="r">${r1(state.a.gasEur)}</td><td class="r"><strong>${money(nowNpv)}</strong></td><td class="r">–</td><td></td></tr>
+          ${cases.map((c, i) => `<tr><td>${esc(c.name)} <span class="muted small">(${c.y})</span></td><td class="r">${r0(c.brent)}</td><td class="r">${r1(c.gasE)}</td><td class="r">${money(c.npv)}</td><td class="r ${c.npv < nowNpv ? 'neg' : ''}">${c.npv >= nowNpv ? '+' : ''}${pct((c.npv / nowNpv - 1) * 100, 0)}</td><td class="r"><button type="button" class="btn fut-use${inUse(c) ? ' on' : ''}" data-case="${i}">${inUse(c) ? t('futUsed') : t('futUse')}</button></td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <div class="grid g-2 section-gap">
+        <div class="card"><div class="card-head"><h2>${t('futDemand')}</h2><span class="muted">${t('futDemandSub')} · 2050</span></div>
+          <div class="fut-demand">${demRows.map((r) => `<div class="row"><span>${esc(r.name)}</span><div class="bar${r.opec ? ' opec' : ''}" style="width:${(r.v / demMax * 100).toFixed(1)}%"></div><span class="r">${r1(r.v)}</span></div>`).join('')}</div>
+          <p class="muted small" style="margin-top:12px">${t('futDemandNow', dem.base.value)}</p></div>
+        <div class="card"><div class="card-head"><h2>${t('futSources')}</h2></div>
+          <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows].map((s) => [s.url, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
+          <p class="muted small">${t('futNote')}</p></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div>${table(oil, (v) => r0(v))}</div>
+      <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gas, (v, s) => `${r1(toEurMwh(v, s.unit))}${s.unit === 'USD/MBtu' ? `<div class="muted small">$${r1(v)}</div>` : ''}`)}</div>
+      <div class="card section-gap">
+        <div class="card-head"><h2>${t('futMap')}</h2><span class="muted">${t('futMapSub')}</span></div>
+        <div id="fut-map" role="img" aria-label="${esc(t('futMap'))}"></div>
+        <div class="fut-legend"><span><i style="border-color:${COLORS.gas}"></i>${t('futMapGas')}</span><span><i style="border-color:${COLORS.oil}"></i>${t('futMapOil')}</span><span><i style="border-color:${COLORS.ngl}"></i>${t('futMapCond')}</span><span><i class="dot" style="border-color:${COLORS.ink}"></i>${t('futMapTerm')}</span></div>
+        <p class="muted small" id="fut-map-text" style="margin-top:10px"></p>
+      </div>`;
+
+    // Charts: one line per source; years where a source gives no value are bridged (the points are the data).
+    const years = []; for (let y = 2025; y <= 2050; y++) years.push(y);
+    const palette = { 'iea-cps': COLORS.oil, 'iea-steps': COLORS.accent, 'iea-arc': COLORS.mixed, 'iea-nze': COLORS.gas, 'eia-cb': COLORS.ngl, wb: COLORS.text, ecb: COLORS.ink, nb: COLORS.neg };
+    const line = (s, val) => ({
+      type: 'line', label: label(s), data: years.map((y) => { const v = at(s, y); return v == null ? null : val(v, s); }),
+      borderColor: palette[s.id] || COLORS.text, backgroundColor: palette[s.id] || COLORS.text, spanGaps: true, tension: 0,
+      borderWidth: s.kind === 'futures' ? 2.6 : 2, borderDash: s.kind === 'scenario' ? [6, 4] : s.kind === 'forecast' ? [2, 3] : [], pointRadius: 3.5, pointHoverRadius: 5,
+    });
+    const yours = (v) => ({ type: 'line', label: t('futYours'), data: years.map(() => v), borderColor: COLORS.text, borderWidth: 1.5, borderDash: [2, 5], pointRadius: 0 });
+    const opts = (unit, d) => ({
+      maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 9 } }, y: { beginAtZero: true, ticks: { callback: (x) => nf(x) } } },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, d)} ${unit}`) } } },
+    });
+    if (window.Chart) {
+      charts.push(new Chart($('#c-fut-oil'), { data: { labels: years, datasets: [...oil.map((s) => line(s, (v) => v)), yours(state.a.brent)] }, options: opts('USD/bbl', 0) }));
+      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [...gas.map((s) => line(s, (v, x) => toEurMwh(v, x.unit))), yours(state.a.gasEur)] }, options: opts('EUR/MWh', 1) }));
+    }
+
+    // Use a scenario as the model's price assumptions.
+    $$('.fut-use', el).forEach((b) => b.addEventListener('click', () => {
+      const c = cases[Number(b.dataset.case)];
+      state.a = { ...state.a, brent: c.brent, gasEur: c.gasE };
+      store.set('a', state.a); recompute(); applyChrome(); route({ keepScroll: true });
+    }));
+
+    drawPipelineMap();
+  }
+
+  // Map of the transport pipelines (Sodir) from the fields to the terminals in Norway and Europe.
+  async function drawPipelineMap() {
+    const box = $('#fut-map');
+    if (!box || !window.L) return;
+    if (!state.pipelines) {
+      try { const r = await fetch(dataUrl('pipelines.json')); if (r.ok) state.pipelines = await r.json(); } catch { /* map without pipelines */ }
+      if (!$('#fut-map')) return; // the user left the page meanwhile
+    }
+    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 9, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> · Sodir');
+    if (state.coast) L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map);
+    const P = state.pipelines;
+    if (!P) return;
+    const col = { gas: COLORS.gas, oil: COLORS.oil, condensate: COLORS.ngl };
+    const feats = [...P.features].sort((a, b) => (a.properties.medium === 'gas') - (b.properties.medium === 'gas')); // gas on top
+    const layer = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+      style: (f) => { const p = f.properties; const gasL = p.medium === 'gas'; return { color: col[p.medium] || COLORS.text, weight: gasL ? Math.max(1.6, (p.dim || 20) / 12) : 1.4, opacity: gasL ? 0.95 : 0.6, dashArray: p.building ? '4 4' : null }; },
+      onEachFeature: (f, l) => {
+        const p = f.properties;
+        l.bindTooltip(`<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${esc([p.from, p.to].filter(Boolean).join(' → '))}`, { className: 'fv-tip', sticky: true });
+        if (p.url) l.on('click', () => window.open(p.url, '_blank', 'noopener'));
+      },
+    }).addTo(map);
+    for (const tm of P.terminals) {
+      L.circleMarker([tm.lat, tm.lon], { radius: 5, color: COLORS.ink, weight: 2, fillColor: COLORS.surface, fillOpacity: 1 }).addTo(map)
+        .bindTooltip(esc(tm.name), { permanent: true, direction: 'right', offset: [6, 0], className: 'term-label' });
+    }
+    map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+    const gasLines = new Set(P.features.filter((f) => f.properties.medium === 'gas').map((f) => f.properties.name)).size;
+    const abroad = P.terminals.filter((x) => x.country !== 'NO' && x.media.includes('gas')).length;
+    const txt = $('#fut-map-text'); if (txt) txt.textContent = t('futMapText', gasLines, abroad);
   }
 
   // ----- historical (whole-life) view -----
@@ -1958,6 +2100,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     else if (page === 'selskap') { nav = 'rank'; viewCompany(view, arg ? decodeURIComponent(arg) : state.lastCompany); }
     else if (page === 'rangering') { nav = 'rank'; viewRank(view); }
     else if (page === 'funn') { nav = 'finds'; viewFinds(view); }
+    else if (page === 'futures') { nav = 'futures'; viewFutures(view); }
     else if (page === 'metode') { nav = 'method'; viewMethod(view); }
     else if (page === 'historisk') { nav = 'hist'; viewHistory(view); }
     else if (page === 'wiki') { nav = 'wiki'; viewWiki(view, arg ? decodeURIComponent(arg) : null); }
@@ -1966,7 +2109,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     else if (!page) viewHome(view);
     else viewNotFound(view);
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
-    $('.mnav-more').classList.toggle('active', ['finds', 'method', 'hist'].includes(nav)); // Rangering is in the bar itself
+    $('.mnav-more').classList.toggle('active', ['finds', 'futures', 'method', 'hist'].includes(nav)); // Rangering is in the bar itself
     setSheet(false);
     if (opts.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
     if (focusSel) { const i = $(focusSel); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }

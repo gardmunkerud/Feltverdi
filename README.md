@@ -63,6 +63,22 @@ The page lists every discovery that has no plan for development and operation (P
   - Snøhvit and Ormen Lange count as gas hubs, even though their plants are on land.
 - **Checks:** Wisting comes out as a standalone development at about USD 11 bn (NOK 114 bn), close to public estimates of around NOK 100 bn. Tie-backs land at USD 13–22 per boe, like Tyrving, Symra and Ørn.
 
+## Futures
+
+The Futures page shows the outlook for oil and European gas prices (the market where Norwegian gas is sold) and what the outlook means for the shelf.
+
+- **Data:** [public/data/futures.json](public/data/futures.json), curated by hand. Every series carries its publication, date, link, price basis (real 2025 USD, real 2027 USD or nominal) and type (scenario, forecast or futures). The numbers are quoted as published.
+  - **IEA, World Energy Outlook 2026, table 2.2:** IEA crude oil and EU gas import prices for 2025, 2035 and 2050 in the CPS, STEPS, ARC and NZE scenarios (CC BY 4.0).
+  - **EIA, AEO2026:** the baseline Brent path. It was run in January 2026, before the crisis.
+  - **World Bank, CMO October 2026:** Brent for 2026–27. Its European gas forecast table was not yet available, so it is left out.
+  - **ECB, September 2026 projections:** oil and gas prices implied by futures markets on 19 August 2026.
+  - **Ministry of Finance, Meld. St. 1 (2026–2027), table 2.1:** oil and the gas price for Norwegian exports, in real 2027 prices.
+  - **Demand:** OPEC's World Oil Outlook 2026 publishes demand only (124.1 mb/d in 2050), which is compared with the IEA scenarios.
+- **Updating:** refresh futures.json when a new edition is published. That is the IEA in November, the EIA in spring, the World Bank in April and October, the ECB quarterly, the National Budget in October and OPEC in summer. A test checks that every series has a source, a date and a known price basis.
+- **Gas units:** USD/MBtu is converted to EUR/MWh with 1 MBtu = 0.293071 MWh and the model's EURUSD rate.
+- **What it means for the shelf:** the value of every field is computed with a flat price equal to each scenario's level (IEA in 2035; futures and the budget in 2028). "Bruk" (Use) sets that price as the model's assumption.
+- **Pipeline map:** [scripts/build-pipelines.js](scripts/build-pipelines.js) fetches Sodir FactMaps' Pipelines layer (layer 311, GeoJSON, NLOD) and writes public/data/pipelines.json, with export pipelines that are in service or being installed and the landing terminals. Terminal positions come from a fixed list, because Sodir draws some pipelines starting at the terminal. build-data runs it at the end, or you can run `npm run build:pipelines`.
+
 ## History ("Historisk")
 
 The history page calculates each field's value over its whole life. It combines actual production and investments (Sodir) from the first year with historical prices, exchange rates and inflation, plus the model forecast for the remaining years. Every figure is in real terms at the latest CPI year. The page shows three measures:

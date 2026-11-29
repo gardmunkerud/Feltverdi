@@ -346,3 +346,25 @@ test('new discoveries: cost model calibrated on real developments, sensible conc
   // Gas discoveries are never tied back to an oil-only host (Lupa goes to Snøhvit, not Goliat).
   assert.equal(list.find((d) => d.name === 'Lupa').host.name, 'Snøhvit');
 });
+
+// Futures page: every price series is sourced, dated and has a known price basis; the pipeline map has the main export routes.
+test('futures: scenario data is sourced and consistent, pipelines include the export routes', () => {
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', f), 'utf8'));
+  const F = read('futures.json');
+  for (const s of [...F.oil.series, ...F.gas.series]) {
+    assert.ok(/^https:\/\//.test(s.url) && s.date && s.pub, `${s.id} needs url, date and publication`);
+    assert.ok(['real2025', 'real2027', 'nominal'].includes(s.basis), s.id);
+    assert.ok(['scenario', 'forecast', 'futures'].includes(s.kind), s.id);
+    const ys = s.points.map((p) => p[0]);
+    assert.deepEqual(ys, [...ys].sort((a, b) => a - b), `${s.id} years in order`);
+    assert.ok(s.points.every(([y, v]) => y >= 2025 && y <= 2050 && v > 0), s.id);
+  }
+  // IEA WEO 2026 table 2.2: crude 2050 by scenario (CPS > STEPS > ARC > NZE), EU gas 2025 = 11.1 USD/MBtu.
+  const oil2050 = (id) => F.oil.series.find((s) => s.id === id).points.find((p) => p[0] === 2050)[1];
+  assert.deepEqual(['iea-cps', 'iea-steps', 'iea-arc', 'iea-nze'].map(oil2050), [106, 70, 62, 26]);
+  assert.equal(F.gas.series.find((s) => s.id === 'iea-steps').points[0][1], 11.1);
+  const P = read('pipelines.json');
+  const names = new Set(P.features.map((f) => f.properties.name));
+  for (const n of ['Langeled', 'Europipe I', 'Europipe II', 'Franpipe', 'Zeepipe I', 'Vesterled', 'Polarled', 'Baltic Pipe']) assert.ok(names.has(n), n);
+  assert.ok(P.terminals.some((x) => x.name === 'Kårstø' && Math.abs(x.lat - 59.27) < 0.1));
+});

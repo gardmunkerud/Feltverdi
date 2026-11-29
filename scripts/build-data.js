@@ -169,6 +169,8 @@ async function main() {
   await buildHistory(useCache, lastFullYear);
   // Discoveries without a PDO (the "Nye funn" page); needs fields.json and history.json, written above.
   require('./build-discoveries').build();
+  // Transport pipelines for the map on the Futures page.
+  await require('./build-pipelines').build({ useCache });
 }
 
 // ---------- Historical prices, exchange rates and inflation (for the "Historisk" page) ----------

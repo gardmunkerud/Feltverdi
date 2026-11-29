@@ -667,3 +667,22 @@ body.kb-open .mnav { display: none; }
 .finds-tbl td.col-cost, .finds-tbl td.col-costBoe, .finds-tbl td.col-concept { white-space: nowrap; }
 @media (max-width: 1240px) { .finds-tbl .col-concept { display: none; } }
 @media (max-width: 560px) { .finds-tbl .col-costBoe { display: none; } }
+
+/* Futures */
+.fut-points { margin: 10px 0 0; padding-left: 18px; line-height: 1.55; }
+.fut-points li { margin: 6px 0; }
+.fut-tbl td, .fut-tbl th { white-space: normal; }
+.fut-tbl td.r { white-space: nowrap; }
+.fut-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; font-size: 13px; color: var(--text-2); }
+.fut-legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.fut-legend i.dot { width: 9px; height: 9px; border: 2px solid; border-radius: 50%; }
+#fut-map { height: 560px; border-radius: 14px; overflow: hidden; }
+@media (max-width: 700px) { #fut-map { height: 420px; } }
+.term-label { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; text-shadow: 0 0 3px var(--surface-solid), 0 0 3px var(--surface-solid); }
+.fut-demand { display: grid; gap: 8px; margin-top: 12px; }
+.fut-demand .row { display: grid; grid-template-columns: minmax(140px, 220px) 1fr 64px; gap: 10px; align-items: center; font-size: 13px; }
+.fut-demand .bar { height: 12px; border-radius: 6px; background: var(--accent); opacity: 0.85; }
+.fut-demand .bar.opec { background: var(--oil); }
+.fut-use.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.leaflet-tooltip.term-label { background: none; border: 0; box-shadow: none; padding: 0; }
+.leaflet-tooltip.term-label::before { display: none; }

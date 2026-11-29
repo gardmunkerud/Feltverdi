@@ -45,7 +45,7 @@
   const GAS_TARIFF = 2.0; // USD per boe
 
   const DEFAULTS = {
-    brent: 75,        // USD/bbl, real
+    brent: 65,        // USD/bbl, real
     gasEur: 35,       // EUR/MWh (TTF/NBP-type), real
     eurusd: 1.15,
     usdnok: 10.0,

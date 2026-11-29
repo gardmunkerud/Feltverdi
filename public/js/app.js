@@ -27,7 +27,7 @@
     get(k, d) { try { const v = localStorage.getItem('fv:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem('fv:' + k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
   };
-  const DEFAULT_A = { brent: V.DEFAULTS.brent, gasEur: V.DEFAULTS.gasEur, usdnok: V.DEFAULTS.usdnok, discount: V.DEFAULTS.discount, reserveGrowth: V.DEFAULTS.reserveGrowth };
+  const DEFAULT_A = { brent: V.DEFAULTS.brent, gasEur: V.DEFAULTS.gasEur, gasDecline: V.DEFAULTS.gasDecline, usdnok: V.DEFAULTS.usdnok, discount: V.DEFAULTS.discount, reserveGrowth: V.DEFAULTS.reserveGrowth };
   const state = {
     data: null, vals: null, companies: [],
     lang: store.get('lang', (navigator.language || 'nb').startsWith('en') ? 'en' : 'nb'),
@@ -127,7 +127,8 @@
   }
   const ASSUMPTIONS = [
     { k: 'brent', label: 'brent', min: 40, max: 130, step: 1, fmt: (v) => `$${nf(v)}`, hint: 'brentHint' },
-    { k: 'gasEur', label: 'gas', min: 20, max: 200, step: 1, fmt: (v) => `$${nf(gasUsd(v))}`, hint: 'gasHint',
+    { k: 'gasEur', label: 'gas', min: 20, max: 200, step: 1, fmt: (v) => (state.a.gasDecline ? `$${nf(gasUsd(v))} → $${nf(V.DEFAULTS.gasEndUsdBoe)}` : `$${nf(gasUsd(v))}`), hint: 'gasHint',
+      extra: () => `<label class="pop-check"><input type="checkbox" id="gas-decline"${state.a.gasDecline ? ' checked' : ''}> ${t('gasDeclineLbl', V.DEFAULTS.gasHoldUntil, nf(V.DEFAULTS.gasEndUsdBoe), V.DEFAULTS.gasEndYear)}</label>`,
       // the slider works in USD/boe; the model stores €/MWh
       toUi: (v) => Math.round(gasUsd(v)), fromUi: (u) => gasEurOf(u),
       note: (v) => { const eurusd = V.DEFAULTS.eurusd; return t('gasConv', nf(eurusd, 2), nf(V.MWH_PER_BOE_GAS * eurusd, 2), nf(v, 1), nf(gasUsd(v), 0), nf(v * eurusd / 3.412, 1), nf(Math.max(0, gasUsd(v) - V.GAS_TARIFF), 0)); } },
@@ -155,14 +156,16 @@
     pop.className = 'pop'; pop.setAttribute('role', 'dialog');
     pop.innerHTML = `<label><span>${t(x.label)}</span><strong class="num">${x.fmt(state.a[x.k])}</strong></label>
       <input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${x.toUi ? x.toUi(state.a[x.k]) : state.a[x.k]}" aria-label="${t(x.label)}">
-      <p class="hint">${t(x.hint)}</p>${x.note ? `<p class="hint conv">${x.note(state.a[x.k])}</p>` : ''}`;
+      <p class="hint">${t(x.hint)}</p>${x.extra ? x.extra() : ''}${x.note ? `<p class="hint conv">${x.note(state.a[x.k])}</p>` : ''}`;
     pop.addEventListener('click', (e) => e.stopPropagation());
     // On phones the chips sit in a horizontally scrolling row, which would clip the popover – open it under the whole bar instead
     if (window.matchMedia('(max-width: 560px)').matches) { pop.classList.add('pop-bar'); $('.assume').appendChild(pop); }
     else chip.appendChild(pop);
     $('button', chip).setAttribute('aria-expanded', 'true');
-    const range = $('input', pop);
+    const range = $('input[type=range]', pop);
     range.focus();
+    const dec = $('#gas-decline', pop);
+    if (dec) dec.addEventListener('change', () => { state.a.gasDecline = dec.checked; $('.v', chip).textContent = x.fmt(state.a[x.k]); store.set('a', state.a); recompute(); route({ keepScroll: true }); });
     let timer;
     range.addEventListener('input', () => {
       state.a[x.k] = x.fromUi ? x.fromUi(parseFloat(range.value)) : parseFloat(range.value);
@@ -1030,7 +1033,7 @@
 
     // Shelf value at a flat price (the model uses one real price for all years).
     const shelf = (brent, gasE) => {
-      const a = { ...state.a, brent, gasEur: gasE };
+      const a = { ...state.a, brent, gasEur: gasE, gasDecline: false }; // scenario cases: flat price at the scenario's level
       let s = 0; for (const v of V.valueAll(state.data.fields, a, state.data.lastFullYear, state.overrides).values()) s += v.npv;
       return s;
     };
@@ -1040,7 +1043,7 @@
       { name: label(byId(oil, 'nb')), brent: at(byId(oil, 'nb'), 2028), gasE: gasEurOf(gasBoe(nbG, 2028)), y: 2028 },
     ].map((c) => ({ ...c, gasE: gasEurOf(Math.round(gasUsd(c.gasE))), npv: shelf(c.brent, gasEurOf(Math.round(gasUsd(c.gasE)))) }));
     const nowNpv = [...state.vals.values()].reduce((s, v) => s + v.npv, 0);
-    const inUse = (c) => Math.abs(state.a.brent - c.brent) < 0.01 && Math.abs(gasUsd(state.a.gasEur) - gasUsd(c.gasE)) < 0.5;
+    const inUse = (c) => !state.a.gasDecline && Math.abs(state.a.brent - c.brent) < 0.01 && Math.abs(gasUsd(state.a.gasEur) - gasUsd(c.gasE)) < 0.5;
 
     const table = (list, conv) => {
       const years = [...new Set(list.flatMap((s) => s.points.map((p) => p[0])))].sort((a, b) => a - b);
@@ -1072,7 +1075,7 @@
       <div class="card section-gap">
         <div class="card-head"><h2>${t('futValue')}</h2><span class="muted">${t('futValueSub')}</span></div>
         <div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColScen')}</th><th class="r">${t('futColOilP')}</th><th class="r">${t('futColGasP')}</th><th class="r">${t('futColShelf')}</th><th class="r">${t('futColVsNow')}</th><th></th></tr></thead><tbody>
-          <tr><td><strong>${t('futYours')}</strong></td><td class="r">${r0(state.a.brent)}</td><td class="r">${r0(gasUsd(state.a.gasEur))}</td><td class="r"><strong>${money(nowNpv)}</strong></td><td class="r">–</td><td></td></tr>
+          <tr><td><strong>${t('futYours')}</strong>${state.a.gasDecline ? `<div class="muted small">${t('futYoursPath', nf(V.DEFAULTS.gasEndUsdBoe), V.DEFAULTS.gasEndYear)}</div>` : ''}</td><td class="r">${r0(state.a.brent)}</td><td class="r">${r0(gasUsd(state.a.gasEur))}</td><td class="r"><strong>${money(nowNpv)}</strong></td><td class="r">–</td><td></td></tr>
           ${cases.map((c, i) => `<tr><td>${esc(c.name)} <span class="muted small">(${c.y})</span></td><td class="r">${r0(c.brent)}</td><td class="r">${r0(gasUsd(c.gasE))}</td><td class="r">${money(c.npv)}</td><td class="r ${c.npv < nowNpv ? 'neg' : ''}">${c.npv >= nowNpv ? '+' : ''}${pct((c.npv / nowNpv - 1) * 100, 0)}</td><td class="r"><button type="button" class="btn fut-use${inUse(c) ? ' on' : ''}" data-case="${i}">${inUse(c) ? t('futUsed') : t('futUse')}</button></td></tr>`).join('')}
         </tbody></table></div>
       </div>
@@ -1117,13 +1120,13 @@
     });
     if (window.Chart) {
       charts.push(new Chart($('#c-fut-oil'), { data: { labels: years, datasets: [...oil.map((s) => line(s, (v) => v)), yours(state.a.brent)] }, options: opts('USD/bbl', 0) }));
-      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [...gas.map((s) => line(s, (v, x) => toUsdBoe(v, x.unit))), yours(gasUsd(state.a.gasEur))] }, options: opts('USD/boe', 0) }));
+      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [...gas.map((s) => line(s, (v, x) => toUsdBoe(v, x.unit))), { ...yours(0), data: years.map((y) => gasUsd(V.gasEurAt({ ...V.DEFAULTS, ...state.a }, y))) }] }, options: opts('USD/boe', 0) }));
     }
 
     // Use a scenario as the model's price assumptions.
     $$('.fut-use', el).forEach((b) => b.addEventListener('click', () => {
       const c = cases[Number(b.dataset.case)];
-      state.a = { ...state.a, brent: c.brent, gasEur: c.gasE };
+      state.a = { ...state.a, brent: c.brent, gasEur: c.gasE, gasDecline: false };
       store.set('a', state.a); recompute(); applyChrome(); route({ keepScroll: true });
     }));
 
@@ -1755,7 +1758,7 @@
   }
   // Aggregated yearly cash flow for a package of stakes [{slug, share}] from `year`
   function ddPackage(items, year, deck, extraOv) {
-    const a = { ...state.a, ...(deck ? { brent: deck.brent, gasEur: deck.gasEur } : {}) };
+    const a = { ...state.a, ...(deck ? { brent: deck.brent, gasEur: deck.gasEur, gasDecline: false } : {}) }; // fixed price decks are flat
     const byYear = new Map(), per = [];
     for (const it of items) {
       const f = fieldBySlug(it.slug); if (!f) continue;

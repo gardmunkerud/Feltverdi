@@ -46,7 +46,10 @@
 
   const DEFAULTS = {
     brent: 65,        // USD/bbl, real
-    gasEur: 35,       // EUR/MWh (TTF/NBP-type), real
+    gasEur: 35,       // EUR/MWh (TTF/NBP-type), real – the price through gasHoldUntil
+    // Gas price path: gasEur through gasHoldUntil, then a straight line to gasEndUsdBoe (USD per boe) in gasEndYear,
+    // flat after. gasDecline = false gives a flat price (used for fixed price decks and scenarios).
+    gasDecline: true, gasHoldUntil: 2027, gasEndYear: 2050, gasEndUsdBoe: 35,
     eurusd: 1.15,
     usdnok: 10.0,
     discount: 0.08,   // real, after tax
@@ -219,6 +222,25 @@
     const m = mix(field), p = prices(a);
     return m.liquids * p.oil + m.ngl * p.ngl + m.gas * p.gas;
   }
+  // Gas price (EUR/MWh) in a given year on the assumed path.
+  function gasEurAt(a, year) {
+    if (!a.gasDecline) return a.gasEur;
+    const hold = a.gasHoldUntil ?? 2027, end = a.gasEndYear ?? 2050;
+    const endEur = (a.gasEndUsdBoe ?? 35) / (MWH_PER_BOE_GAS * a.eurusd);
+    if (year <= hold) return a.gasEur;
+    if (year >= end) return endEur;
+    return a.gasEur + (endEur - a.gasEur) * (year - hold) / (end - hold);
+  }
+  // The field's realised price (USD/boe) per year: oil and NGL flat, gas on the path.
+  function priceByYear(field, a) {
+    const m = mix(field);
+    const fixed = m.liquids * (a.brent - 1) + m.ngl * 0.6 * a.brent;
+    const cache = new Map();
+    return (year) => {
+      if (!cache.has(year)) cache.set(year, fixed + m.gas * Math.max(0, gasEurAt(a, year) * MWH_PER_BOE_GAS * a.eurusd - GAS_TARIFF));
+      return cache.get(year);
+    };
+  }
 
   function lastProduction(field, lastFullYear) {
     const row = field.prod.find((p) => p[0] === lastFullYear);
@@ -354,6 +376,7 @@
 
   function simulate(field, a, s, d, record) {
     const price = realisedPrice(field, a);
+    const priceAt = priceByYear(field, a);
     const fixed = s.fixedOpex, varc = s.varOpex;
     const horizon = 45;
     const years = [];
@@ -374,7 +397,7 @@
         else q = k < plateauYears ? s.plateau : s.plateau * Math.pow(1 - d, k - plateauYears + 1);
       }
       const tariff = q > 0 && s.tariff ? s.tariff[i] || 0 : 0; // processing tariffs received from tie-backs
-      const rev = q * price + tariff;
+      const rev = q * priceAt(y) + tariff;
       const opex = q > 0 ? Math.min(fixed + varc * q, s.opexCap) : 0; // never above NOK 5 bn a year
       if (q > 0) capex = s.capexBoe * q;
       if (q > 0 && rev - opex - 0.3 * capex <= 0) break; // economic limit
@@ -675,5 +698,5 @@
     return { ...v, firstYear: a.startYear + lead, profile: prof, devCostUsdM: dd.capex ? dd.capex.usdM : null };
   }
 
-  return { DEFAULTS, MARGINAL, valueDiscovery, DISCOVERY_LEAD, DISCOVERY_PROFILE, discoveryProfile, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
+  return { DEFAULTS, MARGINAL, gasEurAt, valueDiscovery, DISCOVERY_LEAD, DISCOVERY_PROFILE, discoveryProfile, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
 });

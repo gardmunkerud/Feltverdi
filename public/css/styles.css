@@ -712,3 +712,5 @@ body.kb-open .mnav { display: none; }
 .fut-peak p { margin: 0 0 10px; line-height: 1.55; }
 .energy-tbl td, .energy-tbl th { white-space: nowrap; }
 .fut-energy-kpis { margin-bottom: 14px; }
+.pop-check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.pop-check input { margin-top: 2px; }

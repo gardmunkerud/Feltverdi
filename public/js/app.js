@@ -80,11 +80,36 @@
     try { const u = await fetch(dataUrl('futures.json')); if (u.ok) state.futures = await u.json(); } catch { /* futures page unavailable */ }
     renderTicker();
     state.companies = V.companies(state.data.fields).map((c) => ({ ...c, slug: slugify(c.name) }));
+    for (const d of state.finds ? state.finds.discoveries : []) for (const [c] of d.owners) {
+      if (!state.companies.some((x) => x.name === c)) state.companies.push({ name: c, fields: 0, slug: slugify(c) });
+    }
+    state.companies.sort((a, b) => a.name.localeCompare(b.name, 'nb'));
     $('#snapshot').textContent = state.data.generated;
     recompute();
   }
   function recompute() {
     state.vals = V.valueAll(state.data.fields, state.a, state.data.lastFullYear, state.overrides);
+    // Discoveries without a PDO (Nye funn), with the same assumptions and the user's own discovery overrides.
+    state.findVals = new Map((state.finds ? state.finds.discoveries : []).map((d) => [d.id, V.valueDiscovery(d, state.a, state.data.lastFullYear, (state.findOv || {})[d.id] || {})]).filter(([, v]) => v));
+  }
+  // A company's shares in discoveries (licensees of the production licence), valued as on the Nye funn page.
+  function companyFinds(name) {
+    if (!state.finds) return [];
+    const rows = [];
+    for (const d of state.finds.discoveries) {
+      const own = d.owners.find((o) => o[0] === name);
+      const v = state.findVals.get(d.id);
+      if (!own || !v) continue;
+      rows.push({ d, share: own[1], npv: v.npv * own[1] / 100, mmboe: d.mmboe * own[1] / 100, operator: d.operator === name, v });
+    }
+    return rows.sort((a, b) => b.npv - a.npv);
+  }
+  // Company value: fields (producing and approved) plus discoveries without a PDO.
+  function companyValue(name) {
+    const fields = V.valueCompany(name, state.data.fields, state.vals);
+    const finds = companyFinds(name);
+    const findsNpv = finds.reduce((s, r) => s + r.npv, 0);
+    return { ...fields, fieldsNpv: fields.npv, finds, findsNpv, total: fields.npv + findsNpv };
   }
   const fieldBySlug = (s) => state.data.fields.find((f) => f.slug === s);
   const companyBySlug = (s) => state.companies.find((c) => c.slug === s);
@@ -231,7 +256,7 @@
     const fields = state.data.fields;
     const valued = fields.filter((f) => state.vals.get(f.slug).kind !== 'none').length;
     const top = [...fields].sort((a, b) => state.vals.get(b.slug).npv - state.vals.get(a.slug).npv).slice(0, 10);
-    const comps = state.companies.map((c) => ({ c, v: V.valueCompany(c.name, fields, state.vals) })).sort((a, b) => b.v.npv - a.v.npv).slice(0, 18);
+    const comps = state.companies.map((c) => ({ c, v: companyValue(c.name) })).sort((a, b) => b.v.total - a.v.total).slice(0, 18);
     el.innerHTML = `
       <section class="hero hero-grid">
         <div>
@@ -274,8 +299,8 @@
           <p style="margin:14px 0 0"><a href="#/rangering">${t('allRankings')}</a></p>
         </div>
         <div class="card owners-card">
-          <div class="card-head"><h2>${t('topCompanies')}</h2></div>
-          ${barsHtml(comps.map(({ c, v }) => ({ name: shortCompany(c.name), href: `#/selskap/${c.slug}`, value: v.npv, label: money(v.npv, { bare: true }) })))}
+          <div class="card-head"><h2>${t('topCompanies')}</h2><span class="muted">${t('topCompaniesSub')}</span></div>
+          ${barsHtml(comps.map(({ c, v }) => ({ name: shortCompany(c.name), href: `#/selskap/${c.slug}`, value: v.total, label: money(v.total, { bare: true }) })))}
           <p style="margin:14px 0 0"><a href="#/rangering" id="all-companies">${t('allCompanies')}</a></p>
         </div>
       </div>
@@ -287,7 +312,7 @@
     const items = fields.map((f) => ({ name: f.name, sub: `${t('modeField')} · ${tmap('area', f.area)}`, href: `#/felt/${f.slug}` }))
       .concat(state.companies.map((c) => ({ name: c.name, sub: `${t('modeCompany')} · ${c.fields} ${t('nFields').toLowerCase()}`, href: `#/selskap/${c.slug}` })));
     picker($('#hero-picker', el), items, t('heroSearchPh'), (i) => { location.hash = i.href; }, 'hero-list');
-    $('#all-companies', el).addEventListener('click', () => { state.rank.tab = 'companies'; state.rank.sort = 'npv'; state.rank.asc = false; });
+    $('#all-companies', el).addEventListener('click', () => { state.rank.tab = 'companies'; state.rank.sort = 'total'; state.rank.asc = false; });
     drawMap();
     drawHomeProd();
   }
@@ -699,14 +724,14 @@
     const c = companyBySlug(slug);
     if (!c) return viewNotFound(el);
     state.lastCompany = slug; store.set('lastCompany', slug);
-    const r = V.valueCompany(c.name, state.data.fields, state.vals);
+    const r = companyValue(c.name);
     const shelf = totals().npv;
     const y = state.data.lastFullYear;
     el.innerHTML = explorerHead('company') + `
       <div class="title-row"><div><h1>${esc(c.name)}</h1>
         <div class="tags"><span class="tag">${r.rows.length} ${t('nFields').toLowerCase()}</span>${r.operated ? `<span class="tag prod">${t('operated', r.operated)}</span>` : ''}</div></div></div>
       <div class="kpis k6">
-        <div class="kpi hl"><div class="l">${t('companyValue')}</div><div class="v">${money(r.npv)}</div><div class="s">${pct(r.npv / shelf * 100, 1)} ${state.lang === 'nb' ? 'av sokkelen' : 'of the shelf'}</div></div>
+        <div class="kpi hl"><div class="l">${t('companyValue')}</div><div class="v">${money(r.total)}</div><div class="s">${r.finds.length && Math.abs(r.fieldsNpv) < 0.5 ? t('compOnlyFinds', money(r.findsNpv)) : r.finds.length ? t('compValueSplit', money(r.fieldsNpv), money(r.findsNpv)) : `${pct(r.npv / shelf * 100, 1)} ${state.lang === 'nb' ? 'av sokkelen' : 'of the shelf'}`}</div></div>
         <div class="kpi"><div class="l">${t('netProd', y)}</div><div class="v">${nf(kboed(r.q0), 0)}</div><div class="s">${t('kboed')}</div></div>
         <div class="kpi"><div class="l">${t('netRem')}</div><div class="v">${nf(r.remBoe, 0)}</div><div class="s">${t('mmboe')}</div></div>
         <div class="kpi"><div class="l">${t('perBoeNet')}</div><div class="v">${perBoe(r.npv, r.remBoe)}</div><div class="s">${t('net')}</div></div>
@@ -719,6 +744,12 @@
         <div class="card"><div class="card-head"><h2>${t('byArea')}</h2></div>${barsHtml(groupBy(r.rows, (x) => x.field.area, (x) => x.npv).map(([k, v]) => ({ name: tmap('area', k), value: v })))}
           <div class="card-head section-gap"><h2>${t('byHc')}</h2></div>${barsHtml(hcSplit(r.rows))}</div>
       </div>
+      ${r.finds.length ? `<div class="card section-gap">
+        <div class="card-head"><h2>${t('findsOwned')}</h2><span class="muted">${t('findsOwnedSub', r.finds.length, money(r.findsNpv))}</span></div>
+        <div class="tbl-wrap"><table class="rank-tbl"><thead><tr><th class="col-name">${t('colFind')}</th><th class="col-area">${t('colArea')}</th><th class="col-status">${t('colStatus')}</th><th class="col-operator">${t('colOperator')}</th><th class="r">${t('share')}</th><th class="r col-rem">${t('colRes')}</th><th class="r">${t('colNpv')}</th></tr></thead><tbody>
+        ${r.finds.map((x) => `<tr class="link" data-href="#/funn/${x.d.id}"><td class="col-name"><a href="#/funn/${x.d.id}">${esc(x.d.name)}</a></td><td class="col-area">${esc(tmap('area', x.d.area))}</td><td class="col-status">${esc((t('findStatus') || {})[x.d.status] || '')}</td><td class="col-operator">${x.operator ? `<span class="tag prod">${t('operator')}</span>` : esc(shortCompany(x.d.operator || '–'))}</td><td class="r">${pct(x.share, 2)}</td><td class="r col-rem">${nf(x.mmboe, 1)}</td><td class="r ${x.npv < 0 ? 'neg' : ''}">${money(x.npv, { bare: true })}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>` : ''}
       <div class="card section-gap">
         <div class="card-head"><h2>${t('fieldsOwned')}</h2></div>
         <div class="tbl-wrap"><table class="rank-tbl"><thead><tr><th class="col-name">${t('colField')}</th><th class="col-area">${t('colArea')}</th><th class="col-operator">${t('colOperator')}</th><th class="r">${t('share')}</th><th class="r col-rem">${t('colRem')}</th><th class="r col-prod">${t('colProd', y)}</th><th class="r">${t('colValue')}</th><th class="r col-hperboe">${t('colPerBoe')}</th></tr></thead><tbody>
@@ -757,14 +788,16 @@
         .filter((r) => (!R.q || r.name.toLowerCase().includes(R.q.toLowerCase())) && (!R.area || r.areaKey === R.area) && (!R.status || r.statusKey === R.status));
       cols = [['name', t('colField')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValue'), 'r'], ['perBoe', t('colPerBoe'), 'r'], ['end', t('colEnd'), 'r']];
     } else {
-      rows = state.companies.map((c) => { const v = V.valueCompany(c.name, state.data.fields, state.vals); return { href: `#/selskap/${c.slug}`, name: c.name, fields: v.rows.length, operated: v.operated, rem: v.remBoe, prod: kboed(v.q0), npv: v.npv, perBoe: v.remBoe > 0 ? v.npv / v.remBoe : -Infinity }; })
-        .filter((r) => r.fields && (!R.q || r.name.toLowerCase().includes(R.q.toLowerCase())));
-      cols = [['name', t('company')], ['fields', t('colFields'), 'r'], ['operated', t('operator'), 'r'], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValue'), 'r'], ['perBoe', t('colPerBoe'), 'r']];
+      rows = state.companies.map((c) => { const v = companyValue(c.name); return { href: `#/selskap/${c.slug}`, name: c.name, fields: v.rows.length, operated: v.operated, finds: v.findsNpv, nFinds: v.finds.length, total: v.total, rem: v.remBoe, prod: kboed(v.q0), npv: v.npv, perBoe: v.remBoe > 0 ? v.npv / v.remBoe : -Infinity }; })
+        .filter((r) => (r.fields || r.nFinds) && (!R.q || r.name.toLowerCase().includes(R.q.toLowerCase())));
+      cols = [['name', t('company')], ['fields', t('colFields'), 'r'], ['operated', t('operator'), 'r'], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValueFields'), 'r'], ['finds', t('colFinds'), 'r'], ['total', t('colTotal'), 'r'], ['perBoe', t('colPerBoe'), 'r']];
     }
-    const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : 'npv';
+    const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : R.tab === 'companies' ? 'total' : 'npv';
     rows.sort((a, b) => { const x = a[sortKey], z = b[sortKey]; const c = typeof x === 'string' ? x.localeCompare(z, 'nb') : x - z; return R.asc ? c : -c; });
     const cell = (r, k) => {
       if (k === 'name') return `<a href="${r.href}">${esc(r.name)}</a>`;
+      if (k === 'finds') return r.nFinds ? `<span class="${r.finds < 0 ? 'neg' : ''}" title="${esc(t('nFindsTip', r.nFinds))}">${money(r.finds, { bare: true })}</span>` : '–';
+      if (k === 'total') return `<strong class="${r.total < 0 ? 'neg' : ''}">${money(r.total, { bare: true })}</strong>`;
       if (k === 'npv') return `<span class="${r.npv < 0 ? 'neg' : ''}">${money(r.npv, { bare: true })}</span>`;
       if (k === 'perBoe') return Number.isFinite(r.perBoe) ? nf(toCur(r.perBoe), state.cur === 'NOK' ? 0 : 1) : '–';
       if (k === 'rem') return nf(r.rem, 1);
@@ -783,7 +816,7 @@
         <div class="tbl-wrap"><table class="rank-tbl"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map((r) => `<tr class="link" data-href="${r.href}">${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>
       </div>`;
-    $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { R.tab = b.dataset.tab; R.sort = 'npv'; R.asc = false; route(); }));
+    $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { R.tab = b.dataset.tab; R.sort = R.tab === 'companies' ? 'total' : 'npv'; R.asc = false; route(); }));
     $$('th[data-sort]', el).forEach((th) => th.addEventListener('click', () => { const k = th.dataset.sort; if (R.sort === k) R.asc = !R.asc; else { R.sort = k; R.asc = ['name', 'area', 'status', 'operator'].includes(k); } route({ keepScroll: true }); }));
     const q = $('#rq', el); let tm;
     q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { R.q = q.value; route({ keepScroll: true, refocus: '#rq' }); }, 150); });
@@ -798,7 +831,7 @@
     const R = state.frank || (state.frank = { sort: 'res', asc: false, q: '', area: '', status: '' });
     const all = state.finds.discoveries;
     // Net present value of each discovery with the current assumptions (valued as a field that has not started yet).
-    const vals = new Map(all.map((d) => [d.id, V.valueDiscovery(d, state.a, state.data.lastFullYear, findOv(d.id))]).filter(([, v]) => v));
+    const vals = state.findVals;
     const rows = all.map((d) => ({
       // Under the name: only the well code ("7324/8-1"), without the name Sodir repeats in brackets.
       d, name: d.name, well: (() => { const w = d.wellName.replace(/\s*\(.*\)$/, ''); return w !== d.name ? w.replace(` ${d.name}`, '') : ''; })(),
@@ -837,6 +870,11 @@
         <div class="kpi hl"><div class="l">${t('findsKpiNpv')}</div><div class="v">${money(sumNpv)}</div><div class="s">${t('findsKpiNpvSub', nPos, vals.size, pct(state.a.discount * 100, 0), state.a.brent)}</div></div>
       </div>
       <div class="card section-gap">
+        <div class="card-head"><h2>${t('findsMap')}</h2><span class="muted">${t('findsMapSub')}</span></div>
+        <div id="finds-map" class="map finds-map" role="img" aria-label="${esc(t('findsMap'))}"></div>
+        <div class="legend"><span><i class="dot" style="background:${COLORS.oil}"></i>${t('legOil')}</span><span><i class="dot" style="background:${COLORS.gas}"></i>${t('legGas')}</span><span><i class="dot" style="background:${COLORS.mixed}"></i>${t('legMixed')}</span><span><i class="dot" style="background:transparent;border:1px solid ${COLORS.text};opacity:.6"></i>${t('findsMapFields')}</span></div>
+      </div>
+      <div class="card section-gap">
         <div class="filters">
           <input type="search" id="fq" placeholder="${t('search')}" value="${esc(R.q)}" aria-label="${t('search')}">
           <select id="fa" aria-label="${t('filterArea')}"><option value="">${t('filterArea')}</option>${['North sea', 'Norwegian sea', 'Barents sea'].map((a) => `<option value="${a}"${R.area === a ? ' selected' : ''}>${tmap('area', a)}</option>`).join('')}</select>
@@ -852,6 +890,7 @@
     q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { R.q = q.value; route({ keepScroll: true, refocus: '#fq' }); }, 150); });
     $('#fa', el).addEventListener('change', (e) => { R.area = e.target.value; route({ keepScroll: true }); });
     $('#fs', el).addEventListener('change', (e) => { R.status = e.target.value; route({ keepScroll: true }); });
+    drawFindsMap(rows);
     $$('tr.link', el).forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = tr.dataset.href; }));
   }
 
@@ -931,12 +970,12 @@
       const n = parseFloat(String(raw).replace(',', '.'));
       if (raw === '' || !Number.isFinite(n)) delete o[key]; else o[key] = n * scale;
       if (Object.keys(o).length) state.findOv[d.id] = o; else delete state.findOv[d.id];
-      store.set('fov', state.findOv); route({ keepScroll: true });
+      store.set('fov', state.findOv); recompute(); route({ keepScroll: true });
     };
     $('#fov-cost', el).addEventListener('change', (e) => setOv('devCostUsdM', e.target.value));
     $('#fov-plat', el).addEventListener('change', (e) => setOv('plateauYears', e.target.value));
     $('#fov-dec', el).addEventListener('change', (e) => setOv('decline', e.target.value, 0.01));
-    $('#fov-reset', el).addEventListener('click', () => { delete state.findOv[d.id]; store.set('fov', state.findOv); route({ keepScroll: true }); });
+    $('#fov-reset', el).addEventListener('click', () => { delete state.findOv[d.id]; store.set('fov', state.findOv); recompute(); route({ keepScroll: true }); });
 
     if (!window.Chart) return;
     const yrs = v.years.filter((r) => r.year <= (lastYear || v.firstYear) + 2);
@@ -1047,7 +1086,8 @@
       <div class="card section-gap">
         <div class="card-head"><h2>${t('futMap')}</h2><span class="muted">${t('futMapSub')}</span></div>
         <div id="fut-map" role="img" aria-label="${esc(t('futMap'))}"></div>
-        <div class="fut-legend"><span><i style="border-color:${COLORS.gas}"></i>${t('futMapGas')}</span><span><i style="border-color:${COLORS.oil}"></i>${t('futMapOil')}</span><span><i style="border-color:${COLORS.ngl}"></i>${t('futMapCond')}</span><span><i class="dot" style="border-color:${COLORS.ink}"></i>${t('futMapTerm')}</span></div>
+        <div class="fut-legend"><span><i style="border-color:${COLORS.accent};border-top-width:4px"></i>${t('futMapExport')}</span><span><i style="border-color:${COLORS.gas};border-top-width:4px"></i>${t('futMapTrunk')}</span><span><i style="border-color:${COLORS.gas};opacity:.6"></i>${t('futMapFeeder')}</span><span><i class="sq"></i>${t('futMapPlant')}</span><span><i class="dot" style="border-color:${COLORS.ink}"></i>${t('futMapTerm')}</span><span><i class="dot" style="border-color:${COLORS.gas};background:${COLORS.gas}33"></i>${t('futMapFields')}</span>
+          <label class="fut-toggle"><input type="checkbox" id="fut-liquids"> ${t('futMapLiquids')}</label></div>
         <p class="muted small" id="fut-map-text" style="margin-top:10px"></p>
       </div>`;
 
@@ -1080,7 +1120,12 @@
     drawPipelineMap();
   }
 
-  // Map of the transport pipelines (Sodir) from the fields to the terminals in Norway and Europe.
+  // Map of the gas transport system (Sodir): the export trunk lines to the UK and the continent are drawn bold and
+  // labelled; feeder lines between fields and plants thinner. Processing plants in Norway (squares) are told apart from
+  // receiving terminals abroad (circles). Gas-producing fields are the sources (sized by last year's gas output).
+  // Oil and condensate lines are shown on request.
+  const TRUNK_LINES = new Set(['Langeled', 'Europipe I', 'Europipe II', 'Franpipe', 'Zeepipe I', 'Norpipe Gassledning', 'Vesterled', 'Baltic Pipe', 'Polarled', 'Åsgard Transport', 'Statpipe', 'Zeepipe II A', 'Zeepipe II B', 'Haltenpipe', 'Snøhvit Gassrør']);
+  const EXPORT_LINES = new Set(['Langeled', 'Europipe I', 'Europipe II', 'Franpipe', 'Zeepipe I', 'Norpipe Gassledning', 'Vesterled', 'Baltic Pipe']);
   async function drawPipelineMap() {
     const box = $('#fut-map');
     if (!box || !window.L) return;
@@ -1094,24 +1139,83 @@
     if (state.coast) L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map);
     const P = state.pipelines;
     if (!P) return;
-    const col = { gas: COLORS.gas, oil: COLORS.oil, condensate: COLORS.ngl };
-    const feats = [...P.features].sort((a, b) => (a.properties.medium === 'gas') - (b.properties.medium === 'gas')); // gas on top
-    const layer = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-      style: (f) => { const p = f.properties; const gasL = p.medium === 'gas'; return { color: col[p.medium] || COLORS.text, weight: gasL ? Math.max(1.6, (p.dim || 20) / 12) : 1.4, opacity: gasL ? 0.95 : 0.6, dashArray: p.building ? '4 4' : null }; },
-      onEachFeature: (f, l) => {
-        const p = f.properties;
-        l.bindTooltip(`<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${esc([p.from, p.to].filter(Boolean).join(' → '))}`, { className: 'fv-tip', sticky: true });
-        if (p.url) l.on('click', () => window.open(p.url, '_blank', 'noopener'));
-      },
-    }).addTo(map);
-    for (const tm of P.terminals) {
-      L.circleMarker([tm.lat, tm.lon], { radius: 5, color: COLORS.ink, weight: 2, fillColor: COLORS.surface, fillOpacity: 1 }).addTo(map)
-        .bindTooltip(esc(tm.name), { permanent: true, direction: 'right', offset: [6, 0], className: 'term-label' });
+    // Gas fields: producing fields with gas, sized by last year's gas production.
+    const y0 = state.data.lastFullYear;
+    const gasFields = state.data.fields.filter((f) => f.lat && f.status === 'Producing' && /GAS/.test(f.hc)).map((f) => ({ f, g: (f.prod.find((p) => p[0] === y0) || [])[2] || 0 })).filter((x) => x.g > 0.05);
+    const maxG = Math.max(...gasFields.map((x) => x.g), 1);
+    const fieldLayer = L.layerGroup().addTo(map);
+    for (const { f, g } of gasFields) {
+      const rad = 2.5 + 11 * Math.sqrt(g / maxG);
+      L.circleMarker([f.lat, f.lon], { radius: rad, color: COLORS.gas, weight: 1, opacity: 0.55, fillColor: COLORS.gas, fillOpacity: 0.18 }).addTo(fieldLayer)
+        .bindTooltip(`<strong>${esc(f.name)}</strong><br>${t('futMapFieldGas', nf(g, 1), y0)}`, { className: 'fv-tip', direction: 'top', offset: [0, -rad] })
+        .on('click', () => { location.hash = `#/felt/${f.slug}`; });
     }
-    map.fitBounds(layer.getBounds(), { padding: [20, 20] });
-    const gasLines = new Set(P.features.filter((f) => f.properties.medium === 'gas').map((f) => f.properties.name)).size;
+    const tip = (p) => `<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${esc([p.from, p.to].filter(Boolean).join(' → '))}${p.operator ? `<br>${esc(shortCompany(p.operator))}` : ''}`;
+    const lineLayer = (features, style) => L.geoJSON({ type: 'FeatureCollection', features }, {
+      style, onEachFeature: (f, l) => { l.bindTooltip(tip(f.properties), { className: 'fv-tip', sticky: true }); if (f.properties.url) l.on('click', () => window.open(f.properties.url, '_blank', 'noopener')); },
+    });
+    const gas = P.features.filter((f) => f.properties.medium === 'gas');
+    const liquids = lineLayer(P.features.filter((f) => f.properties.medium !== 'gas'), (f) => ({ color: f.properties.medium === 'oil' ? COLORS.oil : COLORS.ngl, weight: 1.6, opacity: 0.8, dashArray: f.properties.building ? '4 4' : null }));
+    const feeders = lineLayer(gas.filter((f) => !TRUNK_LINES.has(f.properties.name)), (f) => ({ color: COLORS.gas, weight: 1.4, opacity: 0.55, dashArray: f.properties.building ? '4 4' : null })).addTo(map);
+    const trunks = lineLayer(gas.filter((f) => TRUNK_LINES.has(f.properties.name)), (f) => ({ color: EXPORT_LINES.has(f.properties.name) ? COLORS.accent : COLORS.gas, weight: Math.max(2.4, (f.properties.dim || 30) / 10), opacity: 0.95, dashArray: f.properties.building ? '5 4' : null })).addTo(map);
+    // Labels on the export lines: each placed at sea near a chosen spot (snapped to the nearest point of that line) and
+    // on a chosen side, so lines that run side by side (Franpipe and Zeepipe I) keep their labels apart.
+    const LABEL_AT = { Langeled: [57.2, 1.7, 'l'], Vesterled: [58.7, 0.4, 't'], 'Europipe I': [56.6, 3.5, 'r'], 'Europipe II': [57.3, 5.6, 'r'], Franpipe: [55.9, 2.4, 'l'], 'Zeepipe I': [53.1, 3.2, 'r'], 'Norpipe Gassledning': [54.6, 6.0, 'r'], 'Baltic Pipe': [55.4, 11.0, 't'] };
+    for (const [name, [la, lo, side]] of Object.entries(LABEL_AT)) {
+      let best = null;
+      for (const x of gas.filter((g) => g.properties.name === name)) for (const line of x.geometry.coordinates) for (const [lon, lat] of line) {
+        const d = (lat - la) ** 2 + ((lon - lo) * Math.cos((la * Math.PI) / 180)) ** 2;
+        if (!best || d < best.d) best = { d, lat, lon };
+      }
+      if (best) L.marker([best.lat, best.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: `pipe-label pl-${side}`, html: esc(name.replace(/ Gassledning$/, '')), iconSize: null }) }).addTo(map);
+    }
+    // Plants in Norway (squares) and receiving terminals abroad (circles).
+    const liquidTerms = L.layerGroup();
+    for (const tm of P.terminals) {
+      const home = tm.country === 'NO';
+      const icon = L.divIcon({ className: home ? 'plant-mark' : 'term-mark', iconSize: [11, 11], iconAnchor: [5.5, 5.5] });
+      L.marker([tm.lat, tm.lon], { icon, keyboard: false }).addTo(tm.media.includes('gas') ? map : liquidTerms)
+        .bindTooltip(`${esc(tm.name)}${home ? '' : ` · ${esc(new Intl.DisplayNames([state.lang === 'en' ? 'en' : 'nb'], { type: 'region' }).of(tm.country))}`}`, { permanent: true, direction: 'right', offset: [7, 0], className: 'term-label' });
+    }
+    // Start on the North Sea and the continent (Snøhvit and Melkøya are further north; zoom out to see them).
+    map.fitBounds([[50.8, -3.2], [66.2, 15.5]], { padding: [10, 10] });
+    const toggle = $('#fut-liquids');
+    if (toggle) toggle.addEventListener('change', () => { if (toggle.checked) { liquids.addTo(map); liquidTerms.addTo(map); trunks.bringToFront(); } else { map.removeLayer(liquids); map.removeLayer(liquidTerms); } });
+    const gasLines = new Set(gas.map((f) => f.properties.name)).size;
     const abroad = P.terminals.filter((x) => x.country !== 'NO' && x.media.includes('gas')).length;
     const txt = $('#fut-map-text'); if (txt) txt.textContent = t('futMapText', gasLines, abroad);
+  }
+
+
+
+  // Map of the discoveries on the Nye funn page: circles sized by resources, coloured by type; producing fields faint.
+  function drawFindsMap(rows) {
+    const box = $('#finds-map');
+    if (!box || !window.L) return;
+    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 10, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([64, 8], 4);
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> · Sodir');
+    if (state.coast) L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map);
+    for (const f of state.data.fields) {
+      if (!f.lat || f.status === 'Shut down') continue;
+      L.circleMarker([f.lat, f.lon], { radius: 3, color: COLORS.text, weight: 1, opacity: 0.35, fillColor: COLORS.text, fillOpacity: 0.12 }).addTo(map)
+        .bindTooltip(`${esc(f.name)} · ${esc(tmap('status', f.status))}`, { className: 'fv-tip', direction: 'top' })
+        .on('click', () => { location.hash = `#/felt/${f.slug}`; });
+    }
+    const pts = [];
+    const maxRes = Math.max(...rows.map((r) => r.res), 1);
+    for (const r of [...rows].sort((a, b) => b.res - a.res)) {
+      const d = r.d;
+      if (!d.lat) continue;
+      const c = hcColor({ hc: d.hc || 'OIL', status: 'Approved for production' });
+      const est = r.res > 0;
+      const rad = est ? 4 + 18 * Math.sqrt(r.res / maxRes) : 4;
+      L.circleMarker([d.lat, d.lon], { radius: rad, color: c, weight: est ? 1.4 : 1.6, opacity: 0.95, fillColor: c, fillOpacity: est ? 0.45 : 0, dashArray: est ? null : '2 2' }).addTo(map)
+        .bindTooltip(`<strong>${esc(d.name)}</strong><br>${esc(shortCompany(d.operator || '–'))} · ${esc(tmap('area', d.area))}<br>${est ? `${nf(r.res, r.res < 10 ? 1 : 0)} ${t('mmboe')}${Number.isFinite(r.npv) ? ` · ${t('colNpv')} ${money(r.npv)}` : ''}` : t('noEstimate')}`, { className: 'fv-tip', direction: 'top', offset: [0, -rad] })
+        .on('click', () => { location.hash = `#/funn/${d.id}`; });
+      pts.push([d.lat, d.lon]);
+    }
+    if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 7 });
   }
 
   // ----- historical (whole-life) view -----

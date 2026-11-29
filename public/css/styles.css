@@ -692,3 +692,18 @@ body.kb-open .mnav { display: none; }
 /* Discovery page */
 .back-link { display: inline-block; margin: 4px 0 10px; font-size: 14px; color: var(--text-2); text-decoration: none; }
 .back-link:hover { color: var(--accent); }
+
+/* Nye funn map */
+.finds-map { height: 460px; }
+@media (max-width: 700px) { .finds-map { height: 360px; } }
+/* Pipeline map */
+.pipe-label { font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; text-shadow: 0 0 3px var(--surface-solid), 0 0 3px var(--surface-solid), 0 0 3px var(--surface-solid); transform: translate(-50%, -50%); }
+.plant-mark { background: var(--surface-solid); border: 2px solid var(--text); border-radius: 2px; }
+.term-mark { background: var(--surface-solid); border: 2px solid var(--accent); border-radius: 50%; }
+.fut-legend i.sq { width: 9px; height: 9px; border: 2px solid var(--text); border-radius: 2px; }
+.fut-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; cursor: pointer; }
+.rank-tbl .col-finds { white-space: nowrap; }
+@media (max-width: 860px) { .rank-tbl .col-finds { display: none; } }
+.pipe-label.pl-l { transform: translate(calc(-100% - 7px), -50%); }
+.pipe-label.pl-r { transform: translate(7px, -50%); }
+.pipe-label.pl-t { transform: translate(-50%, calc(-100% - 5px)); }

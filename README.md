@@ -71,6 +71,13 @@ The page lists every discovery that has no plan for development and operation (P
   - **Cash flow table:** year by year.
   - The Nye funn list links to these pages instead of Sodir's.
 - **Production profile by size:** discoveries under 20 MMboe have no plateau and a plateau rate of 25 % of the volume per year. The steps are 20–50: 1 year at 20 %; 50–100: 2 years at 16 %; 100–250: 3 years at 13 %; 250–600: 4 years at 11 %; larger: 5 years at 10 % (`DISCOVERY_PROFILE`). The decline after the plateau is fitted so the discovery produces Sodir's estimate. Wisting gets 4 years at about 141 kboe/d.
+- **Map:** the page has a Leaflet map of the discoveries (following the filters). Circles are sized by resources and coloured by type, with producing fields shown faintly; a click opens the discovery page.
+- **In company values:** `companyValue(name)` = fields + the company's licence share of each discovery's value (`state.findVals`, computed in `recompute()` with the user's assumptions and discovery overrides).
+  - **Rangering → Selskaper:** shows Verdi felt / Nye funn / Totalt, sorted by total.
+  - **Front page:** the largest-owners bars use the total.
+  - **Company pages:** the value includes discoveries, with a "Nye funn" table.
+  - **Discovery-only companies:** companies that hold only discoveries (Wellesley, Source Energy) are listed too.
+  - **Unit areas:** discoveries there have no licensee list, so their value (about 3 % of the total) is not assigned to companies.
 - **Checks:** Wisting comes out as a standalone development at about USD 11 bn (NOK 114 bn), close to public estimates of around NOK 100 bn. Tie-backs land at USD 13–22 per boe, like Tyrving, Symra and Ørn.
 
 ## Futures
@@ -87,6 +94,11 @@ The Futures page shows the outlook for oil and European gas prices (the market w
 - **Updating:** refresh futures.json when a new edition is published. That is the IEA in November, the EIA in spring, the World Bank in April and October, the ECB quarterly, the National Budget in October and OPEC in summer. A test checks that every series has a source, a date and a known price basis.
 - **Gas units:** USD/MBtu is converted to EUR/MWh with 1 MBtu = 0.293071 MWh and the model's EURUSD rate.
 - **What it means for the shelf:** the value of every field is computed with a flat price equal to each scenario's level (IEA in 2035; futures and the budget in 2028). "Bruk" (Use) sets that price as the model's assumption.
+- **Pipeline map layout:**
+  - **Lines:** the export trunk lines to the UK and the continent are bold and labelled (labels placed at sea, snapped to each line). Trunk lines in Norway are blue; other gas lines are thin.
+  - **Plants and terminals:** processing plants in Norway are squares and receiving terminals abroad are circles, with the country named.
+  - **Gas fields:** sized by last year's gas output, linking to the field pages.
+  - **Oil and condensate:** lines and terminals (Mongstad, Sture, Teesside) appear only when the toggle is on.
 - **Pipeline map:** [scripts/build-pipelines.js](scripts/build-pipelines.js) fetches Sodir FactMaps' Pipelines layer (layer 311, GeoJSON, NLOD) and writes public/data/pipelines.json, with export pipelines that are in service or being installed and the landing terminals. Terminal positions come from a fixed list, because Sodir draws some pipelines starting at the terminal. build-data runs it at the end, or you can run `npm run build:pipelines`.
 
 ## History ("Historisk")

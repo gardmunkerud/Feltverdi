@@ -335,7 +335,15 @@
     }));
   }
 
-  const shortCompany = (n) => n.replace(/ (ASA|AS|AB|Norge|Norway|Skandinavia|Energy AS|EP Norge AS|E&P Norge AS)$/g, '').replace(/ (AS|ASA)$/g, '');
+  // Short company names for narrow columns: legal suffixes and country names go (Harbour Energy Norge AS → Harbour,
+  // ConocoPhillips Skandinavia AS → ConocoPhillips, OMV (Norge) AS → OMV); the brand stays (Vår Energi, Aker BP).
+  const SHORT_NAMES = { 'A/S Norske Shell': 'Shell' };
+  const shortCompany = (n) => {
+    if (SHORT_NAMES[n]) return SHORT_NAMES[n];
+    let s = n, prev;
+    do { prev = s; s = s.replace(/ (ASA|AS|AB|Limited|Ltd)$/, '').replace(/ (Norge|Norway|Skandinavia|\(Norge\)|EP Norge|E&P Norge|E&P UK|UK|Energy|Petroleum)$/, ''); } while (s !== prev);
+    return s;
+  };
 
   function drawMap() {
     const box = $('#map');

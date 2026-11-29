@@ -976,6 +976,7 @@
     const byId = (list, id) => list.find((s) => s.id === id);
     const oil = F.oil.series; const gas = F.gas.series;
     const gasBoe = (s, y) => { const v = at(s, y); return v == null ? null : toUsdBoe(v, s.unit); };
+    const steps = byId(oil, 'iea-steps'); // the IEA's main scenario – the only IEA scenario shown
     const ecbO = byId(oil, 'ecb'); const ecbG = byId(gas, 'ecb'); const wb = byId(oil, 'wb'); const nbG = byId(gas, 'nb');
     const r0 = (v) => nf(v, 0); const r1 = (v) => nf(v, 1);
 
@@ -986,7 +987,7 @@
       return s;
     };
     const cases = [
-      ...['iea-cps', 'iea-steps', 'iea-arc', 'iea-nze'].map((id) => ({ name: label(byId(oil, id)), brent: at(byId(oil, id), 2035), gasE: gasEurOf(gasBoe(byId(gas, id), 2035)), y: 2035 })),
+      ...['iea-steps'].map((id) => ({ name: label(byId(oil, id)), brent: at(byId(oil, id), 2035), gasE: gasEurOf(gasBoe(byId(gas, id), 2035)), y: 2035 })),
       { name: label(ecbO), brent: at(ecbO, 2028), gasE: at(ecbG, 2028), y: 2028 },
       { name: label(byId(oil, 'nb')), brent: at(byId(oil, 'nb'), 2028), gasE: gasEurOf(gasBoe(nbG, 2028)), y: 2028 },
     ].map((c) => ({ ...c, gasE: gasEurOf(Math.round(gasUsd(c.gasE))), npv: shelf(c.brent, gasEurOf(Math.round(gasUsd(c.gasE)))) }));
@@ -1009,13 +1010,13 @@
       <div class="kpis">
         <div class="kpi"><div class="l">${t('futKpiOil', 2028)}</div><div class="v">$${r1(at(ecbO, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r1(at(ecbO, 2026))}</div></div>
         <div class="kpi"><div class="l">${t('futKpiGas', 2028)}</div><div class="v">$${r0(gasBoe(ecbG, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r0(gasBoe(ecbG, 2026))}</div></div>
-        <div class="kpi hl"><div class="l">${t('futKpiRange')}</div><div class="v">$${r0(at(byId(oil, 'iea-nze'), 2050))}–${r0(at(byId(oil, 'iea-cps'), 2050))}</div><div class="s">${t('futKpiRangeSub')}</div></div>
+        <div class="kpi hl"><div class="l">${t('futKpiRange')}</div><div class="v">$${r0(at(steps, 2035))} / $${r0(at(steps, 2050))}</div><div class="s">${t('futKpiRangeSub')}</div></div>
       </div>
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-oil"></canvas></div>
-          <ul class="fut-points">${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(byId(oil, 'iea-cps'), 2050)), r0(at(byId(oil, 'iea-steps'), 2050)), r0(at(byId(oil, 'iea-arc'), 2050)), r0(at(byId(oil, 'iea-nze'), 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(Math.max(...ieaDem)), r0(Math.min(...ieaDem)))}</ul></div>
+          <ul class="fut-points">${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(steps, 2035)), r0(at(steps, 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(ieaDem[0]))}</ul></div>
         <div class="card"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-gas"></canvas></div>
-          <ul class="fut-points">${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-cps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-nze'), 2035)))}</ul></div>
+          <ul class="fut-points">${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2050)))}</ul></div>
       </div>
       <p class="muted small">${t('futPoints')}</p>
       <div class="card section-gap">
@@ -1044,7 +1045,7 @@
 
     // Charts: one line per source; years where a source gives no value are bridged (the points are the data).
     const years = []; for (let y = 2025; y <= 2050; y++) years.push(y);
-    const palette = { 'iea-cps': COLORS.oil, 'iea-steps': COLORS.accent, 'iea-arc': COLORS.mixed, 'iea-nze': COLORS.gas, 'eia-cb': COLORS.ngl, wb: COLORS.text, ecb: COLORS.ink, nb: COLORS.neg };
+    const palette = { 'iea-steps': COLORS.accent, 'eia-cb': COLORS.ngl, wb: COLORS.text, ecb: COLORS.ink, nb: COLORS.neg };
     const line = (s, val) => ({
       type: 'line', label: label(s), data: years.map((y) => { const v = at(s, y); return v == null ? null : val(v, s); }),
       borderColor: palette[s.id] || COLORS.text, backgroundColor: palette[s.id] || COLORS.text, spanGaps: true, tension: 0,

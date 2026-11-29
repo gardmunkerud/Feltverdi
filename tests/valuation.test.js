@@ -359,9 +359,10 @@ test('futures: scenario data is sourced and consistent, pipelines include the ex
     assert.deepEqual(ys, [...ys].sort((a, b) => a - b), `${s.id} years in order`);
     assert.ok(s.points.every(([y, v]) => y >= 2025 && y <= 2050 && v > 0), s.id);
   }
-  // IEA WEO 2026 table 2.2: crude 2050 by scenario (CPS > STEPS > ARC > NZE), EU gas 2025 = 11.1 USD/MBtu.
-  const oil2050 = (id) => F.oil.series.find((s) => s.id === id).points.find((p) => p[0] === 2050)[1];
-  assert.deepEqual(['iea-cps', 'iea-steps', 'iea-arc', 'iea-nze'].map(oil2050), [106, 70, 62, 26]);
+  // Only the IEA's main scenario (STEPS) is shown – WEO 2026 table 2.2: crude 68 / 75 / 70, EU gas 11.1 USD/MBtu in 2025.
+  const ieaIds = [...F.oil.series, ...F.gas.series].filter((s) => s.org === 'IEA').map((s) => s.id);
+  assert.deepEqual([...new Set(ieaIds)], ['iea-steps']);
+  assert.deepEqual(F.oil.series.find((s) => s.id === 'iea-steps').points, [[2025, 68], [2035, 75], [2050, 70]]);
   assert.equal(F.gas.series.find((s) => s.id === 'iea-steps').points[0][1], 11.1);
   const P = read('pipelines.json');
   const names = new Set(P.features.map((f) => f.properties.name));

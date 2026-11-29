@@ -78,7 +78,7 @@ The page lists every discovery that has no plan for development and operation (P
 The Futures page shows the outlook for oil and European gas prices (the market where Norwegian gas is sold) and what the outlook means for the shelf.
 
 - **Data:** [public/data/futures.json](public/data/futures.json), curated by hand. Every series carries its publication, date, link, price basis (real 2025 USD, real 2027 USD or nominal) and type (scenario, forecast or futures). The numbers are quoted as published.
-  - **IEA, World Energy Outlook 2026, table 2.2:** IEA crude oil and EU gas import prices for 2025, 2035 and 2050 in the CPS, STEPS, ARC and NZE scenarios (CC BY 4.0).
+  - **IEA, World Energy Outlook 2026, table 2.2:** IEA crude oil and EU gas import prices for 2025, 2035 and 2050 (CC BY 4.0). Only the main scenario is shown, Stated Policies (STEPS): oil 68 / 75 / 70 USD/bbl, gas 11.1 / 5.7 / 8.9 USD/MBtu. It builds on adopted and announced policies and lies close to futures and the National Budget. CPS, ARC and NZE were left out to keep the page simple.
   - **EIA, AEO2026:** the baseline Brent path. It was run in January 2026, before the crisis.
   - **World Bank, CMO October 2026:** Brent for 2026–27. Its European gas forecast table was not yet available, so it is left out.
   - **ECB, September 2026 projections:** oil and gas prices implied by futures markets on 19 August 2026.

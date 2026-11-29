@@ -102,6 +102,10 @@ The Futures page shows the outlook for oil and European gas prices (the market w
 - **World energy use:** [scripts/build-energy.js](scripts/build-energy.js) fetches the Energy Institute's Statistical Review (2026 edition, data to 2025) via Our World in Data (chart `energy-consumption-by-source-and-country`, CC BY 4.0) and writes public/data/energy.json, covering 1965 onwards, in EJ, by source. build-data runs it at the end, or you can run `npm run build:energy`.
   - The page shows key figures, stacked bars (fossil fuels at the bottom) with a fossil-share line, and a table.
   - From 2026 the Review uses physical energy content: nuclear by the heat used, and hydro, wind and solar by the electricity produced.
+- **World energy use to 2060:** history from energy.json plus `futures.json` → `energyOutlook`, each shown as published.
+  - **IEA STEPS:** total energy supply 667 / 719 / 731 / 756 EJ in 2025 / 2035 / 2040 / 2050 (WEO 2026 table A.1b), with CPS (847) and NZE (570) for 2050 in the text. Annex A is CC BY-NC-SA; only a few figures are cited.
+  - **DNV:** Energy Transition Outlook 2025 total, peaking at 696 EJ around 2040 and 670 EJ in 2060. The 2024 point is derived (peak +8 %). The 2026 edition gives only oil, gas and the fossil share (about 80 % → 51 % in 2050 → under 40 % in 2060).
+  - **Definitions:** the IEA includes traditional biomass and the Energy Institute does not, so levels differ while trends are comparable.
 - **Pipeline map layout:**
   - **Lines:** the export trunk lines to the UK and the continent are bold and labelled (labels placed at sea, snapped to each line). Trunk lines in Norway are blue; other gas lines are thin.
   - **Plants and terminals:** processing plants in Norway are squares and receiving terminals abroad are circles, with the country named.

@@ -1084,9 +1084,10 @@
           <div class="fut-peak">${t('futPeakText', { iea30: r0(dAt(ieaD, 2030)), iea35: r0(dAt(ieaD, 2035)), iea50: r0(dAt(ieaD, 2050)), opec30: r1(dAt(opecD, 2030)), opec40: r1(dAt(opecD, 2040)), opec50: r1(opec2050), cps35: C.ieaCps2035, cps50: C.ieaCps2050, ev: nf(C.evDisplaced2035, 1), cn25: C.china2025, cn35: nf(C.china2035, 1), in35: nf(C.india2035, 1), av: C.aviationPct, pc: C.petchemPct })}</div></div>
       </div>
       ${E ? energyCard(E) : ''}
+      ${F.energyOutlook ? energyOutlookCard(F.energyOutlook, E) : ''}
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('futSources')}</h2></div>
-          <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows].map((s) => [s.url, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
+          <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows, ...((F.energyOutlook || {}).series || [])].map((s) => [s.url + s.org, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
           <p class="muted small">${t('futNote')}</p></div>
         <div class="card"><div class="card-head"><h2>${t('futEnergySrcTitle')}</h2></div><p class="muted small">${t('futEnergySrc')}</p></div>
       </div>
@@ -1128,6 +1129,7 @@
 
     drawDemandChart(F.demand);
     if (E) drawEnergyChart(E);
+    if (F.energyOutlook) drawEnergyOutlook(F.energyOutlook, E);
     drawPipelineMap();
   }
 
@@ -1189,6 +1191,40 @@
           y1: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: (x) => `${x} %` } },
         },
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.dataset.yAxisID === 'y1' ? `${c.dataset.label}: ${nf(c.raw, 1)} %` : `${c.dataset.label}: ${nf(c.raw, 1)} EJ`) } } } },
+    }));
+  }
+
+  // World energy use to 2060: history (Energy Institute) and the outlooks (IEA to 2050, DNV to 2060), as published.
+  function energyOutlookCard(O, E) {
+    const C = O.context || {};
+    const iea = O.series.find((s) => s.org === 'IEA'); const dnv = O.series.find((s) => s.org === 'DNV');
+    const at = (s, y) => (s.points.find((p) => p[0] === y) || [])[1];
+    const last = E ? E.years[E.years.length - 1] : null;
+    return `<div class="card section-gap">
+      <div class="card-head"><h2>${t('futEO')}</h2><span class="muted">${t('futEOSub')}</span></div>
+      <div class="chart-box" style="height:360px"><canvas id="c-fut-eo"></canvas></div>
+      <ul class="fut-points">${t('futEOPoints', { ie25: at(iea, 2025), ie35: at(iea, 2035), ie50: at(iea, 2050), cps50: C.ieaCps2050, nze50: C.ieaNze2050, ren25: C.ieaRen2025, ren50: C.ieaRen2050,
+        dPeak: at(dnv, 2040), d60: at(dnv, 2060), fNow: C.dnvFossilNow, f50: C.dnvFossil2050, f60: C.dnvFossil2060, opec: C.opecGrowth2050, ei: last ? nf(energyTotal(last), 0) : '–', eiY: last ? last.year : '' })}</ul>
+      <p class="muted small">${t('futEODef')}</p>
+    </div>`;
+  }
+  function drawEnergyOutlook(O, E) {
+    const cv = $('#c-fut-eo');
+    if (!cv || !window.Chart) return;
+    const years = []; for (let y = 1965; y <= 2060; y++) years.push(y);
+    const hist = new Map((E ? E.years : []).map((y) => [y.year, energyTotal(y)]));
+    const col = { IEA: COLORS.accent, DNV: COLORS.mixed };
+    const ds = [{ type: 'line', label: t('futEOHist'), data: years.map((y) => hist.get(y) ?? null), borderColor: COLORS.ink, backgroundColor: COLORS.ink, borderWidth: 2.4, pointRadius: 0, tension: 0.15 }];
+    for (const s of O.series) {
+      ds.push({ type: 'line', label: `${s.org} – ${s.scenario[state.lang] || s.scenario.nb}`, data: years.map((y) => (s.points.find((p) => p[0] === y) || [])[1] ?? null),
+        borderColor: col[s.org] || COLORS.text, backgroundColor: col[s.org] || COLORS.text, borderDash: [6, 4], borderWidth: 2.2, spanGaps: true, tension: 0,
+        pointRadius: years.map((y) => (s.points.some((p) => p[0] === y) ? 4 : 0)), pointStyle: years.map((y) => ((s.derived || []).includes(y) ? 'crossRot' : 'circle')) });
+    }
+    charts.push(new Chart(cv, {
+      data: { labels: years, datasets: ds },
+      options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+        scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => (years[i] % 10 === 0 ? years[i] : '') } }, y: { beginAtZero: true, title: { display: true, text: 'EJ' }, ticks: { callback: (x) => nf(x) } } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)} EJ`) } } } },
     }));
   }
 

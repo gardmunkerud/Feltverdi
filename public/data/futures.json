@@ -360,5 +360,85 @@
       "aviationPct": 25,
       "petchemPct": 17
     }
+  },
+  "energyOutlook": {
+    "unit": "EJ",
+    "series": [
+      {
+        "id": "iea-steps",
+        "org": "IEA",
+        "scenario": {
+          "nb": "Vedtatt politikk (STEPS)",
+          "en": "Stated Policies (STEPS)"
+        },
+        "pub": "World Energy Outlook 2026, tabell A.1b (samlet energitilførsel)",
+        "date": "2026-11",
+        "points": [
+          [
+            2025,
+            667
+          ],
+          [
+            2035,
+            719
+          ],
+          [
+            2040,
+            731
+          ],
+          [
+            2050,
+            756
+          ]
+        ],
+        "url": "https://www.iea.org/reports/world-energy-outlook-2026",
+        "note": {
+          "nb": "Inkluderer tradisjonell biomasse (om lag 20 EJ i 2025).",
+          "en": "Includes traditional biomass (about 20 EJ in 2025)."
+        }
+      },
+      {
+        "id": "dnv",
+        "org": "DNV",
+        "scenario": {
+          "nb": "Energy Transition Outlook 2025",
+          "en": "Energy Transition Outlook 2025"
+        },
+        "pub": "Energy Transition Outlook 2025 (primærenergi)",
+        "date": "2025-10",
+        "points": [
+          [
+            2024,
+            644
+          ],
+          [
+            2040,
+            696
+          ],
+          [
+            2060,
+            670
+          ]
+        ],
+        "derived": [
+          2024
+        ],
+        "url": "https://www.dnv.com/energy-transition-outlook/2026/",
+        "note": {
+          "nb": "Topp på 696 EJ rundt 2040, deretter 4 % ned til 670 EJ i 2060. 2024-nivået er regnet ut fra at toppen er 8 % høyere.",
+          "en": "Peak of 696 EJ around 2040, then down 4 % to 670 EJ in 2060. The 2024 level is derived from the peak being 8 % higher."
+        }
+      }
+    ],
+    "context": {
+      "ieaCps2050": 847,
+      "ieaNze2050": 570,
+      "ieaRen2025": 13,
+      "ieaRen2050": 30,
+      "dnvFossilNow": 80,
+      "dnvFossil2050": 51,
+      "dnvFossil2060": 40,
+      "opecGrowth2050": 23
+    }
   }
 }

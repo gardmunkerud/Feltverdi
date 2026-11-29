@@ -48,6 +48,12 @@ tests/                  node --test
 - The field page links to each part's Sodir page.
 - The deal analysis converts stakes in a part into a stake in the merged field.
 
+**Phones (rule for every change):** the phone version must look as good as the desktop version, or better.
+- The bottom tab bar is built by `app.js` from the desktop menu (`<nav class="nav">` in `index.html`): the first four items go in the bar and the rest under "Mer", in the same order. Change the menu only in `index.html`; never hand-write phone menu items.
+- Tables use the full card width with compact cells. A table still wider than the screen keeps its first column fixed while the rest scrolls, with a fade on the right edge (`markScrollTables`). Main list tables (Rangering, Nye funn) hide secondary columns so they fit without scrolling.
+- The "i" icons and reference marks get a finger-sized tap area on touch screens.
+- Check a new page at 390 px width (iPhone) before shipping: no sideways page scroll, no clipped labels, readable text.
+
 ## New discoveries ("Nye funn")
 
 The page lists every discovery that has no plan for development and operation (PDO) yet. It is set up like Rangering: you can search, filter by sea area and status, and sort any column. The data comes from [scripts/build-discoveries.js](scripts/build-discoveries.js), which writes public/data/discoveries.json. build-data runs it at the end, or you can run `npm run build:discoveries`.

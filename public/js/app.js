@@ -186,6 +186,50 @@
   document.addEventListener('click', closePop);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
   // Phone tab bar: "Mer"/"More" opens a bottom sheet with the less-used sections
+  // ---------- phone menu: built from the main menu, in the same order ----------
+  // Tables wider than the screen (phones): marked so the first column stays put and a fade shows there is more
+  // to the right; the fade goes away at the end. Re-checked on resize and when a <details> with a table opens.
+  function markScrollTables() {
+    $$('#view .tbl-wrap').forEach((w) => {
+      const upd = () => {
+        const more = w.scrollWidth > w.clientWidth + 2;
+        w.classList.toggle('scrolls', more);
+        w.classList.toggle('at-end', more && w.scrollLeft + w.clientWidth >= w.scrollWidth - 2);
+      };
+      if (!w.dataset.sx) { w.dataset.sx = '1'; w.addEventListener('scroll', upd, { passive: true }); }
+      upd();
+    });
+  }
+  window.addEventListener('resize', markScrollTables);
+  document.addEventListener('toggle', markScrollTables, true);
+
+  // The first MNAV_BAR items go in the bottom bar, the rest in the "Mer" sheet – so the phone menu always follows the
+  // desktop menu (<nav class="nav"> in index.html is the only place the menu is defined).
+  const MNAV_BAR = 4;
+  const MNAV_ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    deals: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+    rank: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    finds: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>',
+    futures: '<path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/>',
+    hist: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    wiki: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.01"/>',
+    method: '<path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/>',
+    _: '<circle cx="12" cy="12" r="8"/>',
+  };
+  const sheetNavs = [];
+  (function buildMobileNav() {
+    const items = $$('.nav a[data-nav]');
+    const bar = $('.mnav'), more = $('.mnav-more', bar), sheet = $('#msheet');
+    items.forEach((a, i) => {
+      const k = a.dataset.nav;
+      const el = document.createElement('a');
+      el.href = a.getAttribute('href'); el.dataset.nav = k;
+      el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MNAV_ICONS[k] || MNAV_ICONS._}</svg><span data-i18n="${a.dataset.i18n}">${a.textContent}</span>`;
+      if (i < MNAV_BAR) bar.insertBefore(el, more); else { sheet.appendChild(el); sheetNavs.push(k); }
+    });
+  })();
+
   function setSheet(open) {
     const s = $('#msheet'), bg = $('.msheet-bg'), b = $('.mnav-more');
     if (!s) return;
@@ -1271,7 +1315,11 @@
     const trunks = lineLayer(gas.filter((f) => TRUNK_LINES.has(f.properties.name)), (f) => ({ color: EXPORT_LINES.has(f.properties.name) ? COLORS.accent : COLORS.gas, weight: Math.max(2.4, (f.properties.dim || 30) / 10), opacity: 0.95, dashArray: f.properties.building ? '5 4' : null })).addTo(map);
     // Labels on the export lines: each placed at sea near a chosen spot (snapped to the nearest point of that line) and
     // on a chosen side, so lines that run side by side (Franpipe and Zeepipe I) keep their labels apart.
-    const LABEL_AT = { Langeled: [57.2, 1.7, 'l'], Vesterled: [58.7, 0.4, 't'], 'Europipe I': [56.6, 3.5, 'r'], 'Europipe II': [57.3, 5.6, 'r'], Franpipe: [55.9, 2.4, 'l'], 'Zeepipe I': [53.1, 3.2, 'r'], 'Norpipe Gassledning': [54.6, 6.0, 'r'], 'Baltic Pipe': [55.4, 11.0, 't'] };
+    // Phones: the same map at a third of the width, so terminal labels drop the country (and the "(Baltic Pipe)" note),
+    // Easington and Dunkerque move to the left of their marker and the Franpipe label moves south.
+    const narrow = ($('#fut-map') || {}).clientWidth < 560;
+    const LABEL_AT = { Langeled: [57.2, 1.7, 'l'], Vesterled: [58.7, 0.4, 't'], 'Europipe I': [56.6, 3.5, 'r'], 'Europipe II': [57.3, 5.6, 'r'], Franpipe: narrow ? [54.3, 2.6, 'l'] : [55.9, 2.4, 'l'], 'Zeepipe I': [53.1, 3.2, 'r'], 'Norpipe Gassledning': [54.6, 6.0, 'r'], 'Baltic Pipe': [55.4, 11.0, 't'] };
+    const TERM_LEFT = narrow ? ['Easington', 'Dunkerque'] : [];
     for (const [name, [la, lo, side]] of Object.entries(LABEL_AT)) {
       let best = null;
       for (const x of gas.filter((g) => g.properties.name === name)) for (const line of x.geometry.coordinates) for (const [lon, lat] of line) {
@@ -1286,10 +1334,13 @@
       const home = tm.country === 'NO';
       const icon = L.divIcon({ className: home ? 'plant-mark' : 'term-mark', iconSize: [11, 11], iconAnchor: [5.5, 5.5] });
       L.marker([tm.lat, tm.lon], { icon, keyboard: false }).addTo(tm.media.includes('gas') ? map : liquidTerms)
-        .bindTooltip(`${esc(tm.name)}${home ? '' : ` · ${esc(new Intl.DisplayNames([state.lang === 'en' ? 'en' : 'nb'], { type: 'region' }).of(tm.country))}`}`, { permanent: true, direction: 'right', offset: [7, 0], className: 'term-label' });
+        .bindTooltip(`${esc(narrow ? tm.name.replace(/ \(.*\)$/, '') : tm.name)}${home || narrow ? '' : ` · ${esc(new Intl.DisplayNames([state.lang === 'en' ? 'en' : 'nb'], { type: 'region' }).of(tm.country))}`}`,
+          TERM_LEFT.some((n) => tm.name.startsWith(n)) ? { permanent: true, direction: 'left', offset: [-7, 0], className: 'term-label' }
+            : { permanent: true, direction: 'right', offset: [7, 0], className: 'term-label' });
     }
     // Start on the North Sea and the continent (Snøhvit and Melkøya are further north; zoom out to see them).
-    map.fitBounds([[50.8, -3.2], [66.2, 15.5]], { padding: [10, 10] });
+    // (phones: framed a little further east so the Niechorze label fits to the right of Poland's coast)
+    map.fitBounds(narrow ? [[50.8, -2.4], [66.2, 18.2]] : [[50.8, -3.2], [66.2, 15.5]], { padding: [10, 10] });
     const toggle = $('#fut-liquids');
     if (toggle) toggle.addEventListener('change', () => { if (toggle.checked) { liquids.addTo(map); liquidTerms.addTo(map); trunks.bringToFront(); } else { map.removeLayer(liquids); map.removeLayer(liquidTerms); } });
     const gasLines = new Set(gas.map((f) => f.properties.name)).size;
@@ -2466,11 +2517,12 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     else if (!page) viewHome(view);
     else viewNotFound(view);
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
-    $('.mnav-more').classList.toggle('active', ['finds', 'futures', 'method', 'hist'].includes(nav)); // Rangering is in the bar itself
+    $('.mnav-more').classList.toggle('active', sheetNavs.includes(nav)); // the page is in the "Mer" sheet
     setSheet(false);
     if (opts.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
     if (focusSel) { const i = $(focusSel); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
     fitNumbers();
+    markScrollTables();
   }
   window.addEventListener('hashchange', () => route());
   // Hide the deals ticker when scrolled down (with a small hysteresis so it doesn't flicker)

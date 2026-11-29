@@ -1,0 +1,9 @@
+{
+  "_about": "Manual corrections to Sodir's discovery data, applied by scripts/build-discoveries.js on every build. Use for changes Sodir has not registered yet (e.g. a new operator after a deal); remove an entry once Sodir's data shows it.",
+  "3465397": {
+    "name": "Peon",
+    "operator": "Vår Energi ASA",
+    "note": { "nb": "Vår Energi har tatt over som operatør (ikke ennå registrert hos Sodir).", "en": "Vår Energi has taken over as operator (not yet registered by Sodir)." },
+    "date": "2026-11-29"
+  }
+}

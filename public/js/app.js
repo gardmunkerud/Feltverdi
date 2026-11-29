@@ -920,7 +920,7 @@
         <a class="tag" href="${esc(d.url)}" target="_blank" rel="noopener">${t('sodirLink')}</a>
       </div>`;
     const head = `<a class="back-link" href="#/funn">← ${t('findsTitle')}</a>
-      <div class="title-row"><div><h1>${esc(d.name)}</h1>${tags}</div>
+      <div class="title-row"><div><h1>${esc(d.name)}</h1>${tags}${d.note ? `<p class="muted small find-note">${esc(d.note[state.lang] || d.note.nb)}</p>` : ''}</div>
       ${d.owners.length ? `<label class="share-pick">${t('valueFor')} <select id="fshare">${shareOptions}</select></label>` : ''}</div>`;
     if (!v) {
       el.innerHTML = head + `<p class="model-note">${t('findNoEstimate')}</p>`;

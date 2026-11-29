@@ -141,6 +141,16 @@ function build() {
       capex: cost, url: d.dscFactPageUrl,
     });
   }
+  // Manual corrections Sodir has not registered yet (data/discovery-overrides.json), e.g. a new operator after a deal.
+  let fixes = {};
+  try { fixes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'discovery-overrides.json'), 'utf8')); } catch { /* none */ }
+  for (const d of out) {
+    const x = fixes[d.id];
+    if (!x) continue;
+    if (x.operator) { d.sodirOperator = d.operator; d.operator = x.operator; }
+    if (x.note) d.note = x.note;
+    console.log(`Override for ${d.name}: operator ${d.sodirOperator} → ${d.operator}`);
+  }
   out.sort((a, b) => (b.mmboe ?? -1) - (a.mmboe ?? -1));
   const file = path.join(PUB, 'discoveries.json');
   fs.writeFileSync(file, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), source: 'Sokkeldirektoratet (Sodir) FactPages, NLOD', model, discoveries: out }));

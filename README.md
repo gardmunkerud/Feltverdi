@@ -71,6 +71,7 @@ The page lists every discovery that has no plan for development and operation (P
   - **Cash flow table:** year by year.
   - The Nye funn list links to these pages instead of Sodir's.
 - **Production profile by size:** discoveries under 20 MMboe have no plateau and a plateau rate of 25 % of the volume per year. The steps are 20–50: 1 year at 20 %; 50–100: 2 years at 16 %; 100–250: 3 years at 13 %; 250–600: 4 years at 11 %; larger: 5 years at 10 % (`DISCOVERY_PROFILE`). The decline after the plateau is fitted so the discovery produces Sodir's estimate. Wisting gets 4 years at about 141 kboe/d.
+- **Manual corrections:** [data/discovery-overrides.json](data/discovery-overrides.json) holds changes Sodir has not registered yet. So far there is one: Peon's operator is Vår Energi after the deal. build-discoveries applies the file on every build and keeps Sodir's value as `sodirOperator`, and the discovery page shows the note. Remove an entry once Sodir's data shows the change.
 - **Map:** the page has a Leaflet map of the discoveries (following the filters). Circles are sized by resources and coloured by type, with producing fields shown faintly; a click opens the discovery page.
 - **In company values:** `companyValue(name)` = fields + the company's licence share of each discovery's value (`state.findVals`, computed in `recompute()` with the user's assumptions and discovery overrides).
   - **Rangering → Selskaper:** shows Verdi felt / Nye funn / Totalt, sorted by total.

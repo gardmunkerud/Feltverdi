@@ -48,7 +48,8 @@
     const v = toCur(usdMM);
     const a = Math.abs(v);
     let s;
-    if (a >= 1e6) s = `${nf(v / 1e6, 2)} ${state.lang === 'nb' ? 'bill.' : 'tn'}`;
+    // Norwegian uses milliarder all the way up (1 470 mrd., not 1,47 bill.); English switches to trillions.
+    if (a >= 1e6 && state.lang !== 'nb') s = `${nf(v / 1e6, 2)} tn`;
     else if (a >= 1000) s = `${nf(v / 1000, a >= 1e5 ? 0 : 1)} ${t('bn')}`;
     else s = `${nf(v, a >= 10 ? 0 : 1)} ${t('mn')}`;
     return opts.bare ? s : `${state.cur} ${s}`;
@@ -467,7 +468,9 @@
         <div class="kpi"><div class="l">${t('kpiGross')}</div><div class="v">${money(v.grossValue * k)}</div><div class="s">$${nf(v.price, 1)}/boe</div></div>
       </div>
       ${note ? `<p class="model-note">${note}</p>` : ''}
-      ${f.statusText ? `<figure class="sodir-status"><figcaption>${t('sodirStatus')}</figcaption><blockquote lang="en">${esc(f.statusText)}</blockquote></figure>` : ''}
+      ${f.statusText ? (state.lang === 'nb' && f.statusTextNb
+        ? `<figure class="sodir-status"><figcaption>${t('sodirStatusNb')}</figcaption><blockquote lang="nb">${esc(f.statusTextNb)}</blockquote></figure>`
+        : `<figure class="sodir-status"><figcaption>${t('sodirStatus')}</figcaption><blockquote lang="en">${esc(f.statusText)}</blockquote></figure>`) : ''}
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('prodChart')}</h2><span class="muted">${t('prodChartSub')}</span></div><div class="chart-box"><canvas id="c-prod"></canvas></div></div>
         <div class="card"><div class="card-head"><h2>${t('cfChart')}</h2><span class="muted">${t('cfChartSub', state.cur)}</span></div><div class="chart-box"><canvas id="c-cf"></canvas></div></div>
@@ -1894,8 +1897,9 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     refreshColors();
     const [, page, arg] = (location.hash || '#/').replace(/^#/, '').split('/');
     let nav = 'home';
-    if (page === 'felt') { nav = 'value'; viewField(view, arg ? decodeURIComponent(arg) : state.lastField); }
-    else if (page === 'selskap') { nav = 'value'; viewCompany(view, arg ? decodeURIComponent(arg) : state.lastCompany); }
+    // Field and company pages are reached from Rangering (the Verdsett menu item is gone).
+    if (page === 'felt') { nav = 'rank'; viewField(view, arg ? decodeURIComponent(arg) : state.lastField); }
+    else if (page === 'selskap') { nav = 'rank'; viewCompany(view, arg ? decodeURIComponent(arg) : state.lastCompany); }
     else if (page === 'rangering') { nav = 'rank'; viewRank(view); }
     else if (page === 'metode') { nav = 'method'; viewMethod(view); }
     else if (page === 'historisk') { nav = 'hist'; viewHistory(view); }
@@ -1905,7 +1909,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     else if (!page) viewHome(view);
     else viewNotFound(view);
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
-    $('.mnav-more').classList.toggle('active', ['rank', 'method', 'hist'].includes(nav));
+    $('.mnav-more').classList.toggle('active', ['method', 'hist'].includes(nav)); // Rangering is in the bar itself
     setSheet(false);
     if (opts.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
     if (focusSel) { const i = $(focusSel); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }

@@ -154,6 +154,9 @@ async function main() {
   // Fields developed and known as one asset (e.g. Yggdrasil = Hugin + Munin + Fulla + Hugin Satellitter)
   const mergedFields = require('./merge-fields').applyMerges(fields);
   fields.length = 0; fields.push(...mergedFields);
+  // Norwegian status texts (Sodir has the Status section in English only); see scripts/status-nb.js.
+  const untranslated = require('./status-nb').applyStatusNb(fields);
+  if (untranslated.length) console.warn(`Status texts without an up-to-date Norwegian translation (shown in English): ${untranslated.join(', ')}`);
   fields.sort((a, b) => a.name.localeCompare(b.name, 'nb'));
   const out = { generated: new Date().toISOString().slice(0, 10), lastFullYear, source: 'Sokkeldirektoratet (Sodir) FactPages, NLOD', fields };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });

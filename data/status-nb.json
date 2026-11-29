@@ -1,0 +1,698 @@
+{
+ "43437": {
+  "name": "Albuskjell",
+  "en": "The field is under development, and the production is planned to start in 2028.",
+  "nb": "Feltet er under utbygging, og produksjonen skal etter planen starte i 2028."
+ },
+ "43444": {
+  "name": "Tommeliten Gamma",
+  "en": "The field is under development, and the production is planned to start in 2029.",
+  "nb": "Feltet er under utbygging, og produksjonen skal etter planen starte i 2029."
+ },
+ "43451": {
+  "name": "Varg",
+  "en": "The decommissioning plan for Varg was approved in 2001. The plan then was to produce until summer 2002, but measures implemented on the field prolonged its lifetime. A new decommissioning plan was submitted in 2015. Varg was shut down in 2016, and the facility was removed in 2018.",
+  "nb": "Avslutningsplanen for Varg ble godkjent i 2001. Planen var da å produsere til sommeren 2002, men tiltak på feltet forlenget levetiden. En ny avslutningsplan ble levert i 2015. Varg ble stengt ned i 2016, og innretningen ble fjernet i 2018."
+ },
+ "43457": {
+  "name": "Sleipner Vest",
+  "en": "Sleipner Vest is in the middle of the tail production phase. To increase the production from the field, the inlet pressure at Sleipner T has been reduced and is planned to be reduced further in the coming years. A drilling campaign started in 2025 and will continue in 2026.",
+  "nb": "Sleipner Vest er midt i haleproduksjonsfasen. For å øke produksjonen fra feltet er innløpstrykket på Sleipner T redusert, og det skal etter planen reduseres ytterligere de kommende årene. En borekampanje startet i 2025 og fortsetter i 2026."
+ },
+ "43464": {
+  "name": "Gungne",
+  "en": "Gungne is in its late tail production phase. Only one well is currently on production, and there is no production from the well on the Gamma High structure.",
+  "nb": "Gungne er i sen haleproduksjonsfase. Bare én brønn produserer nå, og det er ingen produksjon fra brønnen på Gamma High-strukturen."
+ },
+ "43478": {
+  "name": "Sleipner Øst",
+  "en": "Sleipner Øst is in the late tail production phase. The main focus is on increasing reserves and decreasing production decline. It is expected that Sleipner Øst continues operation for tied-back fields after cease of own production. Sleipner has been partly supplied with power from shore via the Gina Krog platform since 2024.",
+  "nb": "Sleipner Øst er i sen haleproduksjonsfase. Hovedfokus er å øke reservene og redusere produksjonsfallet. Sleipner Øst ventes å fortsette driften for felt som er knyttet til, etter at egen produksjon er avsluttet. Sleipner har siden 2024 delvis fått kraft fra land via Gina Krog-plattformen."
+ },
+ "43485": {
+  "name": "Hod",
+  "en": "The production from Hod B started in 2022. The original Hod platform awaits decommissioning within 2026.",
+  "nb": "Produksjonen fra Hod B startet i 2022. Den opprinnelige Hod-plattformen venter på disponering i løpet av 2026."
+ },
+ "43492": {
+  "name": "Gyda",
+  "en": "Gyda was shut down in 2020, and the facility was removed in 2022.",
+  "nb": "Gyda ble stengt ned i 2020, og innretningen ble fjernet i 2022."
+ },
+ "43506": {
+  "name": "Ekofisk",
+  "en": "The production from Ekofisk is maintained at a high level through continuous water injection, drilling of production and injection wells, and well interventions. Water injection is extended in the southern part of the field. Key challenges are identifying the remaining oil pockets in a mature, waterflooded reservoir, as well as handling the increasing volumes of produced water. Infill drilling on Ekofisk is expected to continue throughout the lifetime of the field. Various drilling methods are being studied to reduce drilling costs, for example coiled tubing drilling.",
+  "nb": "Produksjonen fra Ekofisk holdes på et høyt nivå gjennom kontinuerlig vanninjeksjon, boring av produksjons- og injeksjonsbrønner og brønnintervensjoner. Vanninjeksjonen er utvidet i den sørlige delen av feltet. De viktigste utfordringene er å finne de gjenværende oljelommene i et modent, vannflømmet reservoar og å håndtere økende mengder produsert vann. Det ventes at det bores nye produksjonsbrønner på Ekofisk gjennom hele feltets levetid. Ulike boremetoder, for eksempel boring med kveilerør, blir vurdert for å redusere borekostnadene."
+ },
+ "43513": {
+  "name": "Vest Ekofisk",
+  "en": "The field is under development, and the production is planned to start in 2028.",
+  "nb": "Feltet er under utbygging, og produksjonen skal etter planen starte i 2028."
+ },
+ "43520": {
+  "name": "Tor",
+  "en": "Several of the wells have experienced higher water cut than anticipated. The original facility was removed in 2024.",
+  "nb": "Flere av brønnene har fått høyere vannkutt enn ventet. Den opprinnelige innretningen ble fjernet i 2024."
+ },
+ "43527": {
+  "name": "Eldfisk",
+  "en": "Drilling of additional wells on Eldfisk is continuing. Drilling targets are also being matured in the eastern structure, Eldfisk East. Production from Eldfisk North started in 2024, and further development of the structure is ongoing. Coiled tubing drilling (CTD) is being considered for injection wells on Eldfisk S, after the technical success of CTD executed on Ekofisk injectors.",
+  "nb": "Boring av flere brønner på Eldfisk fortsetter. Det modnes også fram boremål i den østlige strukturen, Eldfisk Øst. Produksjonen fra Eldfisk Nord startet i 2024, og videre utbygging av strukturen pågår. Boring med kveilerør (CTD) vurderes for injeksjonsbrønner på Eldfisk S, etter at CTD var en teknisk suksess på injeksjonsbrønner på Ekofisk."
+ },
+ "43534": {
+  "name": "Embla",
+  "en": "As part of the Eldfisk II development project, Embla was tied to the Eldfisk S facility, extending the lifetime for Embla. Because of the complexity of the reservoir, there are no plans other than optimising the existing production wells. Currently, there are four active producers.",
+  "nb": "Som en del av utbyggingsprosjektet Eldfisk II ble Embla knyttet til Eldfisk S-innretningen, noe som forlenget levetiden for Embla. På grunn av det kompliserte reservoaret er det ingen andre planer enn å optimalisere de eksisterende produksjonsbrønnene. Det er nå fire aktive produsenter."
+ },
+ "43541": {
+  "name": "Edda",
+  "en": "Edda was shut down in 1998, and the facility was removed in 2012.",
+  "nb": "Edda ble stengt ned i 1998, og innretningen ble fjernet i 2012."
+ },
+ "43548": {
+  "name": "Valhall",
+  "en": "The Valhall field has produced more than one billion barrels of oil equivalents, which is three times more than the original PDO estimate. New completion technology to increase recovery from the tight chalk reservoir is implemented in a new producer drilled on the northern flank of Valhall. Drilling of new wells will continue in the foreseeable future. Decommissioning of the QP, PCP and DP facilities must be completed by the end of 2026. Start-up of production from the new platform (PWP) is planned for 2027.",
+  "nb": "Valhall har produsert mer enn én milliard fat oljeekvivalenter, tre ganger mer enn anslaget i PUD-en. Ny kompletteringsteknologi for å øke utvinningen fra det tette krittreservoaret er tatt i bruk i en ny produksjonsbrønn boret på nordflanken av Valhall. Boring av nye brønner fortsetter i overskuelig framtid. Disponeringen av QP-, PCP- og DP-innretningene skal være fullført innen utgangen av 2026. Produksjonsstart fra den nye plattformen (PWP) er planlagt i 2027."
+ },
+ "43555": {
+  "name": "Frigg",
+  "en": "Frigg was shut down in 2004, and final disposal of the facilities was completed in 2010. An appraisal well was drilled on Frigg in 2019. The development of the Yggdrasil area may provide an opportunity for a redevelopment of the field.",
+  "nb": "Frigg ble stengt ned i 2004, og sluttdisponeringen av innretningene ble fullført i 2010. En avgrensningsbrønn ble boret på Frigg i 2019. Utbyggingen av Yggdrasil-området kan gi en mulighet for å bygge ut feltet på nytt."
+ },
+ "43562": {
+  "name": "Balder",
+  "en": "Balder and Ringhorne are in the tail production phase but still have significant remaining production potential. The objective of extended field life and the relocation of the Jotun FPSO is to utilise the existing infrastructure in the area to increase the field recovery and develop the nearby discoveries.",
+  "nb": "Balder og Ringhorne er i haleproduksjonsfasen, men har fortsatt et betydelig gjenværende produksjonspotensial. Målet med forlenget levetid og flyttingen av Jotun-FPSO-en er å bruke den eksisterende infrastrukturen i området til å øke utvinningen fra feltet og bygge ut funnene i nærheten."
+ },
+ "43568": {
+  "name": "Nordøst Frigg",
+  "en": "Nordøst Frigg was shut down in 1993, and the facility was removed in 1996. The development of the Yggdrasil area may provide an opportunity for a redevelopment of the field.",
+  "nb": "Nordøst Frigg ble stengt ned i 1993, og innretningen ble fjernet i 1996. Utbyggingen av Yggdrasil-området kan gi en mulighet for å bygge ut feltet på nytt."
+ },
+ "43576": {
+  "name": "Øst Frigg",
+  "en": "Øst Frigg was shut down in 1997, and the subsea templates were removed in 2001. The field is being redeveloped as part of Hugin in the Yggdrasil area.",
+  "nb": "Øst Frigg ble stengt ned i 1997, og havbunnsrammene ble fjernet i 2001. Feltet bygges nå ut på nytt som en del av Hugin i Yggdrasil-området."
+ },
+ "43583": {
+  "name": "Lille-Frigg",
+  "en": "Lille-Frigg was shut down in 1999, and the installation was removed in 2001. The ongoing development of the Fulla field includes a redevelopment of Lille-Frigg as a subsea tie-back to the production platform on the Hugin field.",
+  "nb": "Lille-Frigg ble stengt ned i 1999, og innretningen ble fjernet i 2001. Den pågående utbyggingen av Fulla omfatter en ny utbygging av Lille-Frigg som havbunnsinnretning knyttet til produksjonsplattformen på Hugin."
+ },
+ "43590": {
+  "name": "Heimdal",
+  "en": "The production from Heimdal ceased in 2020. Heimdal was used as a gas processing centre until mid-2023. Decommissioning of the facilities must be completed by the end of 2028.",
+  "nb": "Produksjonen fra Heimdal ble avsluttet i 2020. Heimdal ble brukt som gassbehandlingssenter fram til midten av 2023. Disponeringen av innretningene skal være fullført innen utgangen av 2028."
+ },
+ "43597": {
+  "name": "Frøy",
+  "en": "Frøy was shut down in 2001, and the facility was removed in 2002. The ongoing development of the Hugin field includes a redevelopment of Frøy with a normally unmanned platform, Hugin B, tied-back to Hugin A.",
+  "nb": "Frøy ble stengt ned i 2001, og innretningen ble fjernet i 2002. Den pågående utbyggingen av Hugin omfatter en ny utbygging av Frøy med en normalt ubemannet plattform, Hugin B, knyttet til Hugin A."
+ },
+ "43604": {
+  "name": "Jotun",
+  "en": "Jotun was shut down in 2016, and Jotun B was removed in 2020. The Jotun FPSO is upgraded and relocated to the Balder and Ringhorne Øst fields to continue operation.",
+  "nb": "Jotun ble stengt ned i 2016, og Jotun B ble fjernet i 2020. Jotun-FPSO-en er oppgradert og flyttet til Balder- og Ringhorne Øst-feltene for å fortsette driften."
+ },
+ "43610": {
+  "name": "Odin",
+  "en": "Odin was shut down in 1994, and the facility was removed in 1997. The development of the Yggdrasil area may provide an opportunity for a redevelopment of the field.",
+  "nb": "Odin ble stengt ned i 1994, og innretningen ble fjernet i 1997. Utbyggingen av Yggdrasil-området kan gi en mulighet for å bygge ut feltet på nytt."
+ },
+ "43618": {
+  "name": "Veslefrikk",
+  "en": "Veslefrikk was shut down in 2022, and Veslefrikk B was removed from the field. Decommissioning must be completed by the end of 2027.",
+  "nb": "Veslefrikk ble stengt ned i 2022, og Veslefrikk B ble fjernet fra feltet. Disponeringen skal være fullført innen utgangen av 2027."
+ },
+ "43625": {
+  "name": "Oseberg",
+  "en": "The strategy for the main Oseberg reservoirs is to balance oil production with increasing gas offtake. To increase oil recovery from the northern part of the field, the inlet pressure on the Oseberg C facility has been reduced. New production wells are continuously being drilled to enhance oil recovery. The first dedicated gas production wells were drilled in 2023.",
+  "nb": "Strategien for hovedreservoarene på Oseberg er å balansere oljeproduksjonen mot økende gassuttak. For å øke oljeutvinningen fra den nordlige delen av feltet er innløpstrykket på Oseberg C-innretningen redusert. Nye produksjonsbrønner bores fortløpende for å øke oljeutvinningen. De første rene gassproduksjonsbrønnene ble boret i 2023."
+ },
+ "43639": {
+  "name": "Oseberg Øst",
+  "en": "Oseberg Øst is at the tail end of its production phase and the main challenge is to maximise the oil recovery within the field lifetime. To increase production, the focus is on drainage strategy, including optimisation of injection and well interventions. Maximising the gas production rate is also of importance, as the produced gas is used as fuel supply for the platform power generator. A decommissioning plan for the Oseberg Øst field was submitted to the authorities in 2024.",
+  "nb": "Oseberg Øst er i slutten av produksjonsfasen, og hovedutfordringen er å få ut mest mulig olje i løpet av feltets levetid. For å øke produksjonen er det fokus på dreneringsstrategi, blant annet optimalisering av injeksjon og brønnintervensjoner. Det er også viktig å holde gassproduksjonen høyest mulig, fordi den produserte gassen brukes som brensel til kraftgeneratoren på plattformen. En avslutningsplan for Oseberg Øst ble levert til myndighetene i 2024."
+ },
+ "43645": {
+  "name": "Oseberg Sør",
+  "en": "Further maturation of drilling targets is a focus area, but lack of available well slots is a challenge. Several projects are under evaluation to increase recovery from Oseberg Sør.",
+  "nb": "Videre modning av boremål er et satsingsområde, men mangel på ledige brønnslisser er en utfordring. Flere prosjekter for å øke utvinningen fra Oseberg Sør er under vurdering."
+ },
+ "43651": {
+  "name": "Brage",
+  "en": "Brage has been producing for a long time, and work is still ongoing to find new ways to increase recovery from the field. New wells are being drilled, often combined with exploration of near field prospects.",
+  "nb": "Brage har produsert lenge, og det arbeides fortsatt med å finne nye måter å øke utvinningen fra feltet på. Nye brønner bores, ofte kombinert med leting etter prospekter nær feltet."
+ },
+ "43658": {
+  "name": "Statfjord",
+  "en": "Work is ongoing to extend the lifetime of the field. Plans include prolonging the lifetime of the platforms and drilling of many new wells in the years to come. Satellite fields tied-back to Statfjord as well as nearby discoveries will benefit from the lifetime extension.",
+  "nb": "Det arbeides med å forlenge feltets levetid. Planene omfatter å forlenge levetiden for plattformene og å bore mange nye brønner de kommende årene. Satellittfelt knyttet til Statfjord og funn i nærheten vil ha nytte av levetidsforlengelsen."
+ },
+ "43665": {
+  "name": "Murchison",
+  "en": "Murchison was shut down in 2014, and the platform was removed in 2017.",
+  "nb": "Murchison ble stengt ned i 2014, og plattformen ble fjernet i 2017."
+ },
+ "43672": {
+  "name": "Statfjord Øst",
+  "en": "The field is affected by pressure depletion due to depressurisation of the Statfjord field. The lifetime extension of the Statfjord C facility opens for additional opportunities for the field. The focus going forward is on optimizing the wells and handling challenges related to sand production. A drilling campaign towards the end of 2026 is being considered.",
+  "nb": "Feltet er påvirket av trykkfall som følge av trykkavlastningen på Statfjordfeltet. Levetidsforlengelsen av Statfjord C-innretningen gir flere muligheter for feltet. Framover er fokuset på å optimalisere brønnene og håndtere utfordringer med sandproduksjon. En borekampanje mot slutten av 2026 vurderes."
+ },
+ "43679": {
+  "name": "Statfjord Nord",
+  "en": "The lifetime extension of the Statfjord C facility opens for additional wells for the field. A drilling campaign is planned for 2026.",
+  "nb": "Levetidsforlengelsen av Statfjord C-innretningen åpner for flere brønner på feltet. En borekampanje er planlagt i 2026."
+ },
+ "43686": {
+  "name": "Gullfaks",
+  "en": "Drilling of new wells on Gullfaks has been challenging for many years due to overpressured areas in the Shetland/Lista interval. Production from the Shetland/Lista reservoirs has gradually contributed to reduced overpressures and improved drillability. Additional wells are being drilled continuously from all platforms and well interventions are of vital importance to maintain production levels.",
+  "nb": "Boring av nye brønner på Gullfaks har i mange år vært krevende på grunn av områder med overtrykk i Shetland/Lista-intervallet. Produksjon fra Shetland/Lista-reservoarene har gradvis redusert overtrykket og gjort det lettere å bore. Nye brønner bores fortløpende fra alle plattformene, og brønnintervensjoner er svært viktige for å holde produksjonen oppe."
+ },
+ "43699": {
+  "name": "Gullfaks Sør",
+  "en": "The Gullfaks Sør production is on decline, but the field still has significant remaining gas volumes. New wells are continuously drilled in the area with a licence-owned rig. Work is ongoing to optimise gas injection on the field and timing of blowdown of the gas cap in Gullfaks Sør Statfjord.",
+  "nb": "Produksjonen fra Gullfaks Sør faller, men feltet har fortsatt betydelige gjenværende gassvolumer. Nye brønner bores fortløpende i området med en rigg som eies av utvinningstillatelsen. Det arbeides med å optimalisere gassinjeksjonen på feltet og tidspunktet for trykkavlastning av gasskappen i Gullfaks Sør Statfjord."
+ },
+ "43718": {
+  "name": "Snorre",
+  "en": "Several measures to increase oil recovery from Snorre are being considered. Possible third-party tie-ins may lead to further development of the field.",
+  "nb": "Flere tiltak for å øke oljeutvinningen fra Snorre vurderes. Mulige tilknytninger fra andre felt kan føre til videre utbygging av feltet."
+ },
+ "43725": {
+  "name": "Tordis",
+  "en": "Tordis is in tail production phase and the production is maintained through pressure support and well interventions. New well targets are being matured. There are no unused slots, and new wells must therefore be drilled as sidetracks from existing wells.",
+  "nb": "Tordis er i haleproduksjonsfasen, og produksjonen holdes oppe med trykkstøtte og brønnintervensjoner. Nye brønnmål modnes fram. Det er ingen ledige brønnslisser, så nye brønner må bores som sidesteg fra eksisterende brønner."
+ },
+ "43732": {
+  "name": "Vigdis",
+  "en": "The strategy on Vigdis is to maintain reservoir pressure by water injection, while maximising production capacity and regularity. New well targets are being matured. There are no unused slots, and new wells must therefore be drilled as sidetracks from existing wells.",
+  "nb": "Strategien på Vigdis er å holde reservoartrykket oppe med vanninjeksjon og samtidig utnytte produksjonskapasiteten og regulariteten best mulig. Nye brønnmål modnes fram. Det er ingen ledige brønnslisser, så nye brønner må bores som sidesteg fra eksisterende brønner."
+ },
+ "43745": {
+  "name": "Visund",
+  "en": "The strategy for the Visund field is to maintain reservoir pressure within drilling limits and optimise oil recovery, while increasing gas exports. New production wells are being drilled continuously, some with exploration targets.",
+  "nb": "Strategien for Visund er å holde reservoartrykket innenfor grensene for boring og optimalisere oljeutvinningen, samtidig som gasseksporten økes. Nye produksjonsbrønner bores fortløpende, noen med letemål."
+ },
+ "43751": {
+  "name": "Njord",
+  "en": "In 2024, production from Njord has been lower than anticipated, due to delayed wells and downtime of the process plant. Njord is planned to receive power from shore via the Draugen platform in a few years and thus be partially electrified.",
+  "nb": "I 2024 var produksjonen fra Njord lavere enn ventet på grunn av forsinkede brønner og nedetid på prosessanlegget. Njord skal etter planen få kraft fra land via Draugen-plattformen om noen år og dermed bli delvis elektrifisert."
+ },
+ "43758": {
+  "name": "Draugen",
+  "en": "The field lifetime has been prolonged, and the production licence that includes the Draugen field has been extended to 2040. Several initiatives have been launched to enable future profitable production from the Draugen field, such as power from shore, near-field exploration, increased water injection, and new infill wells.",
+  "nb": "Feltets levetid er forlenget, og utvinningstillatelsen som omfatter Draugen er forlenget til 2040. Flere tiltak er satt i gang for å gjøre framtidig produksjon fra Draugen lønnsom, blant annet kraft fra land, leting nær feltet, økt vanninjeksjon og nye produksjonsbrønner."
+ },
+ "43765": {
+  "name": "Åsgard",
+  "en": "Work is ongoing to increase the recovery from the field, with focus on a further reduction of inlet pressure on the facilities and identification of new targets for infill drilling. A development project for enabling lower inlet pressure on Åsgard B is ongoing. Subsea gas compression has accelerated and prolonged gas production at Åsgard. New tie-ins to Åsgard, such as Blåbjørn and Smørbukk Nord, contribute to prolonging the lifetime of the facilities.",
+  "nb": "Det arbeides med å øke utvinningen fra feltet, med vekt på å redusere innløpstrykket på innretningene ytterligere og å finne nye mål for produksjonsbrønner. Et utbyggingsprosjekt for lavere innløpstrykk på Åsgard B pågår. Gasskompresjon på havbunnen har økt og forlenget gassproduksjonen på Åsgard. Nye tilknytninger til Åsgard, som Blåbjørn og Smørbukk Nord, bidrar til å forlenge levetiden for innretningene."
+ },
+ "43771": {
+  "name": "Heidrun",
+  "en": "The production from Heidrun is maintained through water and gas injection as well as drilling of new production and injection wells. Different methods are being evaluated and implemented to enhance oil and gas recovery and prolong the lifetime of the field.",
+  "nb": "Produksjonen fra Heidrun holdes oppe med vann- og gassinjeksjon og boring av nye produksjons- og injeksjonsbrønner. Ulike metoder vurderes og tas i bruk for å øke utvinningen av olje og gass og forlenge feltets levetid."
+ },
+ "43778": {
+  "name": "Norne",
+  "en": "The production from Norne is in the decline phase. Production challenges are related to reservoir souring, increasing water cut, scale and well integrity due to aging facilities. The key activities include identifying new well targets and optimising the water injection strategy.",
+  "nb": "Produksjonen fra Norne er i fallende fase. Utfordringene i produksjonen er knyttet til forsuring av reservoaret, økende vannkutt, avleiringer og brønnintegritet på grunn av aldrende innretninger. De viktigste aktivitetene er å finne nye brønnmål og optimalisere strategien for vanninjeksjon."
+ },
+ "43785": {
+  "name": "Cod",
+  "en": "Cod was shut down in 1998. The facility was removed in 2013, and the production licence area was relinquished in 2022.",
+  "nb": "Cod ble stengt ned i 1998. Innretningen ble fjernet i 2013, og området i utvinningstillatelsen ble tilbakelevert i 2022."
+ },
+ "43792": {
+  "name": "Mime",
+  "en": "Mime was shut down in 1993, and the facility was removed in 1999.",
+  "nb": "Mime ble stengt ned i 1993, og innretningen ble fjernet i 1999."
+ },
+ "43800": {
+  "name": "Ula",
+  "en": "Production from Ula is in the late life phase. Gas supply for WAG is challenging and the production is declining. It is planned to cease production in 2028. The resource estimates on Ula are more than three times higher than the original PDO estimates.",
+  "nb": "Produksjonen fra Ula er i sen fase. Det er krevende å skaffe nok gass til vann- og gassinjeksjonen (WAG), og produksjonen faller. Etter planen skal produksjonen avsluttes i 2028. Ressursanslagene for Ula er mer enn tre ganger høyere enn anslagene i den opprinnelige PUD-en."
+ },
+ "43807": {
+  "name": "Yme",
+  "en": "Yme has had stable production since start-up in 2021 but has now entered the late phase. The focus going forward is to mitigate production decline through planned well interventions and reprocessing of seismic data to identify new infill targets.",
+  "nb": "Yme har hatt stabil produksjon siden oppstarten i 2021, men er nå i sen fase. Framover er fokuset å dempe produksjonsfallet med planlagte brønnintervensjoner og ny prosessering av seismikk for å finne nye brønnmål."
+ },
+ "46437": {
+  "name": "Troll",
+  "en": "More than two million reservoir metres have been drilled on Troll. Drilling of new oil production wells on Troll concluded altogether; however, the need for future oil wells will be considered regularly. Various measures have been implemented and are in the preparation phase to improve gas capacity and production, such as drilling of several new gas wells in the coming years. A new gas export solution from Troll B to the Kvitebjørn gas pipeline started operation in 2025.",
+  "nb": "Det er boret mer enn to millioner meter i reservoaret på Troll. Boringen av nye oljeproduksjonsbrønner på Troll er avsluttet, men behovet for nye oljebrønner blir vurdert jevnlig. Flere tiltak er gjennomført eller under forberedelse for å øke gasskapasiteten og produksjonen, blant annet boring av flere nye gassbrønner de kommende årene. En ny løsning for gasseksport fra Troll B til Kvitebjørn-gassrørledningen ble satt i drift i 2025."
+ },
+ "97002": {
+  "name": "Huldra",
+  "en": "Huldra was shut down in 2014, and the facility was removed in 2019.",
+  "nb": "Huldra ble stengt ned i 2014, og innretningen ble fjernet i 2019."
+ },
+ "104718": {
+  "name": "Sygna",
+  "en": "The production from Sygna is stable, and the strategy is to keep the reservoir pressure constant by water injection.",
+  "nb": "Produksjonen fra Sygna er stabil, og strategien er å holde reservoartrykket konstant med vanninjeksjon."
+ },
+ "853376": {
+  "name": "Tune",
+  "en": "The Tune field is in its tail production phase and produces cyclically. The main challenges for Tune are old infrastructure and low reservoir pressure. The field was shut-down since 2022 because of well integrity issues. The production started again in 2024.",
+  "nb": "Tune er i haleproduksjonsfasen og produserer i perioder. Hovedutfordringene for Tune er gammel infrastruktur og lavt reservoartrykk. Feltet var stengt fra 2022 på grunn av problemer med brønnintegriteten. Produksjonen startet igjen i 2024."
+ },
+ "1028599": {
+  "name": "Tambar",
+  "en": "Tambar is currently in the late life phase. The production is declining due to decreased reservoir pressure and increasing water cut. Production from Tambar is dependent on the lifetime of the Ula field which is planned to be shut down in 2028.",
+  "nb": "Tambar er nå i sen fase. Produksjonen faller på grunn av lavere reservoartrykk og økende vannkutt. Produksjonen fra Tambar avhenger av levetiden til Ula, som etter planen skal stenges ned i 2028."
+ },
+ "1035937": {
+  "name": "Grane",
+  "en": "The recoverable volumes have increased since the initial PDO estimates. A permanent reservoir monitoring system installed on the seabed provides more detailed seismic data for improved reservoir management. Several wells have been drilled, and new wells are being planned, most of them as multilateral wells.",
+  "nb": "De utvinnbare volumene har økt siden anslagene i PUD-en. Et permanent system for reservoarovervåking på havbunnen gir mer detaljerte seismiske data for bedre reservoarstyring. Flere brønner er boret, og nye brønner planlegges, de fleste som flergrensbrønner."
+ },
+ "1036101": {
+  "name": "Kvitebjørn",
+  "en": "The production on Kvitebjørn is declining. New producers are being drilled, and further drilling is planned.",
+  "nb": "Produksjonen på Kvitebjørn faller. Nye produksjonsbrønner bores, og mer boring er planlagt."
+ },
+ "1272071": {
+  "name": "Glitne",
+  "en": "Glitne was shut down in 2013, and decommissioning was completed in 2015.",
+  "nb": "Glitne ble stengt ned i 2013, og disponeringen ble fullført i 2015."
+ },
+ "1578840": {
+  "name": "Fram",
+  "en": "An extra gas module dedicated to Fram on the Troll C platform started operation in 2020. Production from the Fram area is optimised within the available capacities at Troll C. Active exploration is ongoing in the area.",
+  "nb": "En egen gassmodul for Fram på Troll C-plattformen ble satt i drift i 2020. Produksjonen fra Fram-området optimaliseres innenfor den tilgjengelige kapasiteten på Troll C. Det pågår aktiv leting i området."
+ },
+ "1578893": {
+  "name": "Vale",
+  "en": "Vale was shut down in 2023. Decommissioning of the subsea template must be completed by the end of 2028.",
+  "nb": "Vale ble stengt ned i 2023. Disponeringen av havbunnsrammen skal være fullført innen utgangen av 2028."
+ },
+ "1630100": {
+  "name": "Sigyn",
+  "en": "The field is in its late tail production phase. An infill well was put on production on Sigyn East in 2022, and the existing producer was converted to a gas injector. There has only been production from Sigyn East after the well on Sigyn West ceased producing in early 2024. A new infill well is planned to be drilled on Sigyn West in 2026. The well shall produce from both the Triassic and Jurassic reservoirs.",
+  "nb": "Feltet er i sen haleproduksjonsfase. En ny produksjonsbrønn ble satt i produksjon på Sigyn Øst i 2022, og den eksisterende produksjonsbrønnen ble gjort om til gassinjektor. Det har bare vært produksjon fra Sigyn Øst siden brønnen på Sigyn Vest sluttet å produsere tidlig i 2024. En ny produksjonsbrønn skal etter planen bores på Sigyn Vest i 2026. Brønnen skal produsere fra både trias- og jurareservoarene."
+ },
+ "1630514": {
+  "name": "Mikkel",
+  "en": "The production from Mikkel is governed by the reserved capacity on Åsgard B. No new wells have been drilled since 2020, and the field currently produces from four wells. A project for late life production is in its initial phase.",
+  "nb": "Produksjonen fra Mikkel styres av den reserverte kapasiteten på Åsgard B. Det er ikke boret nye brønner siden 2020, og feltet produserer nå fra fire brønner. Et prosjekt for produksjon i sen fase er i startfasen."
+ },
+ "1854729": {
+  "name": "Kristin",
+  "en": "Kristin production is in the tail phase. Future plans to increase recovery from the field include measures to extend the lifetime of existing wells through well interventions, as well as opportunities for additional wells. The development of Kristin South is being carried out in several phases. Phase 1 is in production and further development considered as the next phase.",
+  "nb": "Produksjonen på Kristin er i halefasen. Planene for å øke utvinningen fra feltet omfatter tiltak som forlenger levetiden for eksisterende brønner gjennom brønnintervensjoner, og muligheter for flere brønner. Utbyggingen av Kristin Sør gjennomføres i flere faser. Fase 1 er i produksjon, og videre utbygging vurderes som neste fase."
+ },
+ "2053062": {
+  "name": "Snøhvit",
+  "en": "The production from Snøhvit is in the plateau phase. Since production started, additional production wells have been drilled in different structures. Work is ongoing to prepare for onshore compression and electrification in order to significantly reduce CO2 emissions from the onshore facility at Melkøya.",
+  "nb": "Produksjonen fra Snøhvit er i platåfasen. Siden produksjonsstart er det boret flere produksjonsbrønner i ulike strukturer. Det arbeides med å forberede kompresjon og elektrifisering på land for å redusere CO2-utslippene fra landanlegget på Melkøya betydelig."
+ },
+ "2138816": {
+  "name": "Skirne",
+  "en": "Skirne was shut down in 2023, and decommissioning is ongoing.",
+  "nb": "Skirne ble stengt ned i 2023, og disponeringen pågår."
+ },
+ "2762452": {
+  "name": "Ormen Lange",
+  "en": "The production from Ormen Lange is declining, and increased recovery is a key focus. The subsea compression system was installed and started up in 2025 to extend the field’s lifetime and increase recovery.",
+  "nb": "Produksjonen fra Ormen Lange faller, og økt utvinning er et hovedfokus. Kompresjonsanlegget på havbunnen ble installert og satt i drift i 2025 for å forlenge feltets levetid og øke utvinningen."
+ },
+ "2834734": {
+  "name": "Urd",
+  "en": "Challenges for Urd are poor pressure support, increasing water cut, problems with the well stream (slugging and sand production) and failure of subsea/well equipment. A sidetrack of an existing producer was drilled in 2023.",
+  "nb": "Utfordringene for Urd er svak trykkstøtte, økende vannkutt, problemer med brønnstrømmen (slugging og sandproduksjon) og svikt i havbunns- og brønnutstyr. Et sidesteg fra en eksisterende produksjonsbrønn ble boret i 2023."
+ },
+ "2845712": {
+  "name": "Alvheim",
+  "en": "Due to greater in-place volumes and longer infill wells, Alvheim has had a significant increase in the estimated recoverable volumes of oil and gas since the PDO. Other accumulations, such as Kobra East and Gekko which were put into production in 2023, have also contributed to increased production.",
+  "nb": "Takket være større tilstedeværende volumer og lengre produksjonsbrønner har anslaget for utvinnbare volumer av olje og gass på Alvheim økt betydelig siden PUD-en. Andre forekomster, som Kobra Øst og Gekko, som ble satt i produksjon i 2023, har også bidratt til økt produksjon."
+ },
+ "3392471": {
+  "name": "Vilje",
+  "en": "The recoverable volume estimates are significantly higher than in the original PDO, but the field is on decline with a high water cut. There is currently only one oil producer with continuous production on Vilje.",
+  "nb": "Anslagene for utvinnbare volumer er betydelig høyere enn i den opprinnelige PUD-en, men produksjonen faller, og vannkuttet er høyt. Det er nå bare én oljeprodusent med kontinuerlig produksjon på Vilje."
+ },
+ "3420717": {
+  "name": "Volve",
+  "en": "Volve was shut down in 2016, and the facility was removed in 2018.",
+  "nb": "Volve ble stengt ned i 2016, og innretningen ble fjernet i 2018."
+ },
+ "3437650": {
+  "name": "Blane",
+  "en": "Production from the field has generally been good, but the water cut is increasing. The production is restricted by sufficient gas from Ula available for gas lift, by oil-in-water limits and other technical problems.",
+  "nb": "Produksjonen fra feltet har generelt vært god, men vannkuttet øker. Produksjonen begrenses av hvor mye gass fra Ula som er tilgjengelig for gassløft, av grensene for olje i vann og av andre tekniske problemer."
+ },
+ "3437659": {
+  "name": "Enoch",
+  "en": "The field is in its late tail phase. The production from Enoch is dependent on the lifetime of the Brae facility.",
+  "nb": "Feltet er i sen halefase. Produksjonen fra Enoch avhenger av levetiden til Brae-innretningen."
+ },
+ "3505505": {
+  "name": "Ringhorne Øst",
+  "en": "The field is in its tail production phase, but there is still development potential. The amended PDO for Balder and Ringhorne, approved in 2020, extends the field’s lifetime and increases the production as a result of increased capacity in the area. A new infill well was drilled on Ringhorne Øst in 2025.",
+  "nb": "Feltet er i haleproduksjonsfasen, men har fortsatt utbyggingspotensial. Den endrede PUD-en for Balder og Ringhorne, godkjent i 2020, forlenger feltets levetid og øker produksjonen som følge av økt kapasitet i området. En ny produksjonsbrønn ble boret på Ringhorne Øst i 2025."
+ },
+ "3960848": {
+  "name": "Tyrihans",
+  "en": "Drilling of new wells is challenging on Tyrihans because of reservoir depletion. To increase recovery for both oil and gas, work related to low pressure production and possibilities for infill wells is ongoing.",
+  "nb": "Det er krevende å bore nye brønner på Tyrihans fordi reservoaret er trykkavlastet. For å øke utvinningen av både olje og gass arbeides det med produksjon ved lavt trykk og muligheter for nye produksjonsbrønner."
+ },
+ "4005142": {
+  "name": "Gimle",
+  "en": "Gimle was temporarily shut down due to low reservoir pressure. A new production well was drilled in the area between the Gimle and Sindre fields, and there has been test production from the well in 2025.",
+  "nb": "Gimle ble midlertidig stengt ned på grunn av lavt reservoartrykk. En ny produksjonsbrønn ble boret i området mellom Gimle og Sindre, og det har vært prøveproduksjon fra brønnen i 2025."
+ },
+ "4380167": {
+  "name": "Volund",
+  "en": "The recoverable volume estimates are significantly higher than in the original PDO, but the field is on decline with a high water cut.",
+  "nb": "Anslagene for utvinnbare volumer er betydelig høyere enn i den opprinnelige PUD-en, men produksjonen faller, og vannkuttet er høyt."
+ },
+ "4444332": {
+  "name": "Alve",
+  "en": "Production from Alve is constrained by the commercial agreement with the Norne licence and the gas handling capacity on the Norne FPSO. Excess capacity on the FPSO in recent years has made it possible to process larger volumes of gas from Alve. The long-term activity on the field is to optimise production. Andvare is drilled and produced from a well slot available on Norne.",
+  "nb": "Produksjonen fra Alve begrenses av den kommersielle avtalen med Norne-lisensen og gasskapasiteten på Norne-FPSO-en. Ledig kapasitet på FPSO-en de siste årene har gjort det mulig å behandle større gassvolumer fra Alve. Den langsiktige aktiviteten på feltet er å optimalisere produksjonen. Andvare er boret og produseres fra en ledig brønnslisse på Norne."
+ },
+ "4467554": {
+  "name": "Rev",
+  "en": "The estimated volumes have been reduced since the PDO. The field has been producing with very short production periods and long pressure build-up periods since 2013.",
+  "nb": "De anslåtte volumene er redusert siden PUD-en. Feltet har siden 2013 produsert med svært korte produksjonsperioder og lange perioder med trykkoppbygging."
+ },
+ "4467574": {
+  "name": "Gjøa",
+  "en": "Production from Gjøa has started to decline. Work is focusing on production optimisation and maturation of new production opportunities, such as natural gas lift, infill drilling and near-field exploration targets. Work is ongoing to develop Gjøa to become an area hub.",
+  "nb": "Produksjonen fra Gjøa har begynt å falle. Arbeidet er rettet mot produksjonsoptimalisering og modning av nye produksjonsmuligheter, som naturlig gassløft, nye produksjonsbrønner og letemål nær feltet. Det arbeides med å utvikle Gjøa til et knutepunkt for området."
+ },
+ "4467595": {
+  "name": "Vega",
+  "en": "Vega production is on decline. The main reservoir management focus on Vega is to secure stable production from all the three structures within the available gas capacity on Gjøa. The strategy is to prioritise production from Vega Sør and then fill up the capacity with production from Vega Nord and Sentral.",
+  "nb": "Produksjonen fra Vega faller. Hovedfokuset i reservoarstyringen på Vega er å sikre stabil produksjon fra alle de tre strukturene innenfor den tilgjengelige gasskapasiteten på Gjøa. Strategien er å prioritere produksjon fra Vega Sør og deretter fylle opp kapasiteten med produksjon fra Vega Nord og Sentral."
+ },
+ "4704482": {
+  "name": "Skarv",
+  "en": "The oil production from Skarv is declining, and gas injection is important for oil recovery. Gas blowdown has started in 2022 from parts of the reservoir and will continuously be evaluated. Work is ongoing to evaluate the potential of infill wells and prospects in the area.",
+  "nb": "Oljeproduksjonen fra Skarv faller, og gassinjeksjon er viktig for oljeutvinningen. Trykkavlastning av gass startet i 2022 i deler av reservoaret og vil bli vurdert fortløpende. Det arbeides med å vurdere potensialet for nye produksjonsbrønner og prospekter i området."
+ },
+ "4966234": {
+  "name": "Morvin",
+  "en": "Drilling of new wells on Morvin is technically and economically challenging. The focus is therefore to ensure continued production from the existing wells, for example by conducting well interventions.",
+  "nb": "Boring av nye brønner på Morvin er teknisk og økonomisk krevende. Fokuset er derfor å sikre fortsatt produksjon fra de eksisterende brønnene, for eksempel med brønnintervensjoner."
+ },
+ "4973114": {
+  "name": "Yttergryta",
+  "en": "Yttergryta was shut down in 2012. The facility on Yttergryta is disconnected from the Midgard X template and will be decommissioned at the same time as the Åsgard facilities.",
+  "nb": "Yttergryta ble stengt ned i 2012. Innretningen på Yttergryta er koblet fra Midgard X-rammen og skal disponeres samtidig med Åsgard-innretningene."
+ },
+ "4999528": {
+  "name": "Tambar Øst",
+  "en": "The production from Tambar Øst had been shut-in temporarily since 2019 for pressure build-up, and was restarted in 2023. Production from Tambar Øst is dependent on the lifetime of the Ula field which is planned to be shut down in 2028.",
+  "nb": "Produksjonen fra Tambar Øst var midlertidig stengt fra 2019 for trykkoppbygging og ble startet igjen i 2023. Produksjonen fra Tambar Øst avhenger av levetiden til Ula, som etter planen skal stenges ned i 2028."
+ },
+ "5506919": {
+  "name": "Oselvar",
+  "en": "Oselvar was shut down in 2018, and the facility was removed in 2022.",
+  "nb": "Oselvar ble stengt ned i 2018, og innretningen ble fjernet i 2022."
+ },
+ "5774394": {
+  "name": "Goliat",
+  "en": "Production regularity has been below expectation since production start-up. Continuous maintenance and modification work along with several revision stops have resulted in a gradually improved regularity of the facility. A solution for Goliat gas export is being considered, which will contribute to extend the lifetime of the field. Several infill wells have been drilled since start up. More infill and exploration wells are planned in the coming years.",
+  "nb": "Regulariteten i produksjonen har vært lavere enn ventet siden oppstarten. Kontinuerlig vedlikehold og modifikasjoner, sammen med flere revisjonsstanser, har gradvis gitt bedre regularitet på innretningen. En løsning for gasseksport fra Goliat vurderes, og den vil bidra til å forlenge feltets levetid. Flere nye produksjonsbrønner er boret siden oppstarten. Flere produksjons- og letebrønner er planlagt de kommende årene."
+ },
+ "18081500": {
+  "name": "Trym",
+  "en": "Trym production started up again in 2024, after a major redevelopment project on the Tyra field in the Danish sector.",
+  "nb": "Produksjonen fra Trym startet igjen i 2024, etter et stort ombyggingsprosjekt på Tyra-feltet i dansk sektor."
+ },
+ "18116481": {
+  "name": "Gudrun",
+  "en": "The production is off plateau and on decline. Gudrun has been supplied with power from shore through the area solution for the Utsira High since 2024. The Gudrun installation has flexibility for tie-in of discoveries in the area.",
+  "nb": "Produksjonen er av platå og faller. Gudrun har siden 2024 fått kraft fra land gjennom områdeløsningen for Utsirahøyden. Gudrun-innretningen har fleksibilitet for tilknytning av funn i området."
+ },
+ "18161341": {
+  "name": "Gaupe",
+  "en": "Gaupe was shut down in 2018. Decommissioning of the subsea facilities must be completed by the end of 2028.",
+  "nb": "Gaupe ble stengt ned i 2018. Disponeringen av havbunnsinnretningene skal være fullført innen utgangen av 2028."
+ },
+ "18212090": {
+  "name": "Marulk",
+  "en": "The production from Marulk is in the decline phase. It is limited by the commercial agreement with Norne and the gas handling capacity on the Norne FPSO. Marulk utilises excess capacity when available on the FPSO.",
+  "nb": "Produksjonen fra Marulk er i fallende fase. Den begrenses av den kommersielle avtalen med Norne og gasskapasiteten på Norne-FPSO-en. Marulk bruker ledig kapasitet på FPSO-en når den er tilgjengelig."
+ },
+ "20460969": {
+  "name": "Valemon",
+  "en": "Due to production experience and rapid pressure decline in the reservoirs, the estimated recoverable volumes have been significantly reduced since the PDO. The second drilling campaign including four new production wells started in 2021, and the last of the wells came on stream in mid-2023. The production contribution from the new wells is below expectations. After closing of the Heimdal facility in 2023, permanent rerouting of the Valemon gas export via Kvitebjørn to the Kollsnes terminal was initiated.",
+  "nb": "På grunn av produksjonserfaringen og raskt trykkfall i reservoarene er de anslåtte utvinnbare volumene redusert betydelig siden PUD-en. Den andre borekampanjen, med fire nye produksjonsbrønner, startet i 2021, og den siste brønnen kom i produksjon i midten av 2023. Bidraget fra de nye brønnene er lavere enn ventet. Etter at Heimdal-innretningen ble stengt i 2023, ble gasseksporten fra Valemon lagt permanent om via Kvitebjørn til Kollsnes-terminalen."
+ },
+ "20460988": {
+  "name": "Knarr",
+  "en": "Knarr was shut down in 2022 and the FPSO was removed from the field. Decommissioning of the subsea facilities must be completed by 2028.",
+  "nb": "Knarr ble stengt ned i 2022, og FPSO-en ble fjernet fra feltet. Disponeringen av havbunnsinnretningene skal være fullført innen 2028."
+ },
+ "20461008": {
+  "name": "Visund Sør",
+  "en": "The production started up again in September 2023 after a temporary shut-in due to low reservoir pressure and high water production. One new well was drilled in 2023 and is producing from the Statfjord reservoir. Start-up attempts have been made to get shut-in wells back to production.",
+  "nb": "Produksjonen startet igjen i september 2023 etter en midlertidig stans på grunn av lavt reservoartrykk og høy vannproduksjon. Én ny brønn ble boret i 2023 og produserer fra Statfjord-reservoaret. Det er gjort forsøk på å få stengte brønner tilbake i produksjon."
+ },
+ "20474183": {
+  "name": "Hyme",
+  "en": "The production is lower than anticipated, mainly due to downtime associated with the Njord process facility. The current production strategy for Hyme is to optimise the drainage by balancing water injection versus development of pressure and water cut in the production well.",
+  "nb": "Produksjonen er lavere enn ventet, hovedsakelig på grunn av nedetid på prosessanlegget på Njord. Den nåværende produksjonsstrategien for Hyme er å optimalisere dreneringen ved å balansere vanninjeksjonen mot utviklingen i trykk og vannkutt i produksjonsbrønnen."
+ },
+ "21105675": {
+  "name": "Islay",
+  "en": "The well is producing cyclically at a low rate.",
+  "nb": "Brønnen produserer i perioder, med lav rate."
+ },
+ "21106284": {
+  "name": "Atla",
+  "en": "Atla was shut down in 2023, and decommissioning is ongoing.",
+  "nb": "Atla ble stengt ned i 2023, og disponeringen pågår."
+ },
+ "21123063": {
+  "name": "Brynhild",
+  "en": "Brynhild was shut down in 2018, and the subsea template was removed in 2021.",
+  "nb": "Brynhild ble stengt ned i 2018, og havbunnsrammen ble fjernet i 2021."
+ },
+ "21350124": {
+  "name": "Skuld",
+  "en": "Skuld is in the tail end production phase. Identification of new infill drilling targets and prevention of scale problems are the main focus areas for Skuld.",
+  "nb": "Skuld er i slutten av haleproduksjonsfasen. Å finne nye mål for produksjonsbrønner og å forebygge avleiringer er hovedfokuset for Skuld."
+ },
+ "21613906": {
+  "name": "Jette",
+  "en": "Jette was shut down in 2016, and the subsea template was removed in 2019.",
+  "nb": "Jette ble stengt ned i 2016, og havbunnsrammen ble fjernet i 2019."
+ },
+ "21675433": {
+  "name": "Edvard Grieg",
+  "en": "Edvard Grieg production has come off plateau. The field has been producing better than expected and the recoverable volumes have increased significantly since the PDO due to excellent reservoir performance. Several additional wells have been drilled and are planned going forward. Test production from the Troldhaugen discovery started in 2021 and continues.",
+  "nb": "Produksjonen fra Edvard Grieg er av platå. Feltet har produsert bedre enn ventet, og de utvinnbare volumene har økt betydelig siden PUD-en takket være svært gode reservoaregenskaper. Flere nye brønner er boret, og flere er planlagt. Prøveproduksjonen fra Troldhaugen-funnet startet i 2021 og fortsetter."
+ },
+ "21675447": {
+  "name": "Martin Linge",
+  "en": "To maintain production on the field, continuous well-intervention campaigns and drilling of new wells are planned.",
+  "nb": "For å holde produksjonen på feltet oppe er det planlagt kontinuerlige kampanjer med brønnintervensjoner og boring av nye brønner."
+ },
+ "22492497": {
+  "name": "Bøyla",
+  "en": "The recoverable volume estimates are significantly higher than in the original Bøyla PDO, partly because of the production from Frosk.",
+  "nb": "Anslagene for utvinnbare volumer er betydelig høyere enn i den opprinnelige PUD-en for Bøyla, blant annet på grunn av produksjonen fra Frosk."
+ },
+ "22507971": {
+  "name": "Svalin",
+  "en": "The production has been lower than anticipated in the PDO and is declining due to increasing water cut. Plans for further development of the field include possible infill wells and exploration activities.",
+  "nb": "Produksjonen har vært lavere enn ventet i PUD-en og faller på grunn av økende vannkutt. Planene for videre utvikling av feltet omfatter mulige nye produksjonsbrønner og leteaktivitet."
+ },
+ "23384520": {
+  "name": "Ivar Aasen",
+  "en": "Since start-up of production, additional injection and production wells have been drilled. Ivar Aasen production is on decline. The Symra field is under development as a tie-back to Ivar Aasen, and production is expected to start in 2026. The Ivar Aasen platform is equipped for tie-in of other nearby discoveries.",
+  "nb": "Siden produksjonsstart er det boret flere injeksjons- og produksjonsbrønner. Produksjonen fra Ivar Aasen faller. Symra bygges ut med tilknytning til Ivar Aasen, og produksjonen ventes å starte i 2026. Ivar Aasen-plattformen er tilrettelagt for tilknytning av andre funn i nærheten."
+ },
+ "23384544": {
+  "name": "Gina Krog",
+  "en": "Gina Krog is producing at gas plateau; oil production, however, is declining. To keep the gas production at plateau, all gas injectors have been converted into production wells. The use of gas lift is being evaluated for some of the wells. In 2024, a new oil pipeline to Sleipner A was installed, and the FSO was removed from the field. Modification work is ongoing on the platform to prepare for low pressure production as well as the tie-in of the subsea template on the Eirin field.",
+  "nb": "Gina Krog produserer på gassplatå, men oljeproduksjonen faller. For å holde gassproduksjonen på platå er alle gassinjektorene gjort om til produksjonsbrønner. Bruk av gassløft vurderes for noen av brønnene. I 2024 ble en ny oljerørledning til Sleipner A installert, og FSO-en ble fjernet fra feltet. Det pågår modifikasjoner på plattformen for å forberede produksjon ved lavt trykk og tilknytning av havbunnsrammen på Eirin."
+ },
+ "23395946": {
+  "name": "Aasta Hansteen",
+  "en": "The production went off plateau in 2024 and low pressure production has started. The Irpa field is under construction as a subsea tie-back to Aasta Hansteen.",
+  "nb": "Produksjonen gikk av platå i 2024, og produksjon ved lavt trykk har startet. Irpa bygges ut som havbunnsinnretning knyttet til Aasta Hansteen."
+ },
+ "23410947": {
+  "name": "Fram H-Nord",
+  "en": "Fram H-Nord well is currently shut and has not been producing during the year 2025 due to technical issues in the well.",
+  "nb": "Brønnen på Fram H-Nord er stengt og har ikke produsert i 2025 på grunn av tekniske problemer i brønnen."
+ },
+ "24635035": {
+  "name": "Flyndre",
+  "en": "Flyndre was shut down in 2023.",
+  "nb": "Flyndre ble stengt ned i 2023."
+ },
+ "25307278": {
+  "name": "Hanz",
+  "en": "Production has been lower than expected due to low reservoir pressure and limited pressure support from the injection well. Consequently, recoverable volume estimates have been reduced.",
+  "nb": "Produksjonen har vært lavere enn ventet på grunn av lavt reservoartrykk og begrenset trykkstøtte fra injeksjonsbrønnen. Anslagene for utvinnbare volumer er derfor redusert."
+ },
+ "26376286": {
+  "name": "Johan Sverdrup",
+  "en": "Johan Sverdrup accounts for about one third of the Norwegian oil production. The field is currently producing with high regularity at plateau, close to the current oil handling capacity. The oil handling capacity was increased after a capacity test in 2023. A third development phase is currently being prepared.",
+  "nb": "Johan Sverdrup står for om lag en tredjedel av norsk oljeproduksjon. Feltet produserer nå med høy regularitet på platå, nær dagens kapasitet for oljebehandling. Kapasiteten for oljebehandling ble økt etter en kapasitetstest i 2023. En tredje utbyggingsfase er under forberedelse."
+ },
+ "26465170": {
+  "name": "Maria",
+  "en": "Production from Maria Phase 2 has started and is contributing to increased recovery from the central part of the Garn Formation, which was previously not drained by existing wells. In addition, two potential infill targets have been identified and matured, with planned drilling in 2027–2028.",
+  "nb": "Produksjonen fra Maria fase 2 har startet og bidrar til økt utvinning fra den sentrale delen av Garnformasjonen, som de eksisterende brønnene ikke drenerte. I tillegg er to mulige mål for nye produksjonsbrønner funnet og modnet fram, med planlagt boring i 2027–2028."
+ },
+ "28975067": {
+  "name": "Byrding",
+  "en": "Production has resumed after being shut down since December 2022 due to technical issues in the well.",
+  "nb": "Produksjonen er i gang igjen etter å ha vært stengt siden desember 2022 på grunn av tekniske problemer i brønnen."
+ },
+ "28975098": {
+  "name": "Utgard",
+  "en": "Utgard is currently producing from two wells, and the key challenge on the field is the high water production. A sidetrack well in the eastern segment came on stream in 2025.",
+  "nb": "Utgard produserer nå fra to brønner, og hovedutfordringen på feltet er den høye vannproduksjonen. En sidestegsbrønn i det østlige segmentet kom i produksjon i 2025."
+ },
+ "29393934": {
+  "name": "Dvalin",
+  "en": "The production from Dvalin is stable on plateau.",
+  "nb": "Produksjonen fra Dvalin er stabil på platå."
+ },
+ "29396445": {
+  "name": "Trestakk",
+  "en": "The production from the field has been lower than anticipated due to poorer reservoir properties than predicted and lower gas injection volumes. Starting in mid-2023, an updated gas injection strategy has been implemented, resulting in stabilised production rates. New infill targets are being evaluated.",
+  "nb": "Produksjonen fra feltet har vært lavere enn ventet på grunn av dårligere reservoaregenskaper enn antatt og mindre gassinjeksjon. Fra midten av 2023 er en oppdatert strategi for gassinjeksjon tatt i bruk, og produksjonsratene har stabilisert seg. Nye mål for produksjonsbrønner vurderes."
+ },
+ "29398828": {
+  "name": "Troll Brent B",
+  "en": "During drilling of the production well, oil reserves were proven to be significantly lower than originally assumed. It was therefore decided to be uneconomical to start production on the Troll Brent B field. The well was plugged; however, the well slot is available to be used for potential new targets on Troll Vest.",
+  "nb": "Under boringen av produksjonsbrønnen viste det seg at oljereservene var betydelig mindre enn først antatt. Det ble derfor vurdert som ulønnsomt å starte produksjon på Troll Brent B. Brønnen ble plugget, men brønnslissen kan brukes til mulige nye mål på Troll Vest."
+ },
+ "29401178": {
+  "name": "Sindre",
+  "en": "Sindre has been shut down for a long time due to low reservoir pressure. Cyclic production is planned in the future. A new production well was drilled in the area between the Sindre and Gimle fields in 2024, and there has been test productionfrom the well in 2025.",
+  "nb": "Sindre har vært stengt lenge på grunn av lavt reservoartrykk. Produksjon i perioder er planlagt framover. En ny produksjonsbrønn ble boret i området mellom Sindre og Gimle i 2024, og det har vært prøveproduksjon fra brønnen i 2025."
+ },
+ "29412516": {
+  "name": "Oda",
+  "en": "Oda is in the tail end of the production lifetime. Drilling of the production wells has shown that the reservoir is more complex and smaller than anticipated. Consequently, the estimated recoverable volumes have been decreased. There are no plans for further development of the field.",
+  "nb": "Oda er i slutten av produksjonslevetiden. Boringen av produksjonsbrønnene har vist at reservoaret er mer komplisert og mindre enn ventet. De anslåtte utvinnbare volumene er derfor redusert. Det er ingen planer for videre utbygging av feltet."
+ },
+ "29446221": {
+  "name": "Bauge",
+  "en": "The production is lower than anticipated, partly due to lower reservoir quality and downtime of the process facility. Identifying and maturation of infill targets is ongoing.",
+  "nb": "Produksjonen er lavere enn ventet, blant annet på grunn av dårligere reservoarkvalitet og nedetid på prosessanlegget. Det arbeides med å finne og modne fram mål for nye produksjonsbrønner."
+ },
+ "31164600": {
+  "name": "Skogul",
+  "en": "The recoverable volume estimates for Skogul are higher than in the PDO. The production has been higher than anticipated, even though the oil production is steadily declining due to increasing water cut.",
+  "nb": "Anslagene for utvinnbare volumer på Skogul er høyere enn i PUD-en. Produksjonen har vært høyere enn ventet, selv om oljeproduksjonen faller jevnt på grunn av økende vannkutt."
+ },
+ "31164879": {
+  "name": "Fenja",
+  "en": "The production has been lower than planned due to the field’s overall lower potential, increasing water cut and a rising gas-oil ratio. The discovery 6406/11-1 S (Vidsyn) was drilled in 2025. Work is ongoing to evaluate further appraisal of prospects in the vicinity and to establish a development project.",
+  "nb": "Produksjonen har vært lavere enn planlagt på grunn av feltets generelt lavere potensial, økende vannkutt og økende gass-olje-forhold. Funnet 6406/11-1 S (Vidsyn) ble boret i 2025. Det arbeides med å vurdere videre avgrensning av prospekter i nærheten og å etablere et utbyggingsprosjekt."
+ },
+ "32017325": {
+  "name": "Johan Castberg",
+  "en": "The production started in March 2025.",
+  "nb": "Produksjonen startet i mars 2025."
+ },
+ "33197696": {
+  "name": "Nova",
+  "en": "The production from Nova is in accordance with the reserved capacity at the Gjøa processing facility. The main focus is to optimise pressure support to the production wells.",
+  "nb": "Produksjonen fra Nova er i tråd med den reserverte kapasiteten på prosessanlegget på Gjøa. Hovedfokuset er å optimalisere trykkstøtten til produksjonsbrønnene."
+ },
+ "34833011": {
+  "name": "Solveig",
+  "en": "Solveig Phase 2, which includes installation of two new subsea templates, is under development.",
+  "nb": "Solveig fase 2, som omfatter installasjon av to nye havbunnsrammer, er under utbygging."
+ },
+ "34833026": {
+  "name": "Duva",
+  "en": "The production has been higher than anticipated, due to additional processing capacity available at the Gjøa platform and better performance of the oil production wells. The oil production is on decline, and start of the gas blowdown phase will depend on the performance of the oil producers.",
+  "nb": "Produksjonen har vært høyere enn ventet, takket være ekstra prosesskapasitet på Gjøa-plattformen og bedre ytelse i oljeproduksjonsbrønnene. Oljeproduksjonen faller, og når trykkavlastningen av gassen starter, avhenger av hvordan oljebrønnene presterer."
+ },
+ "38542241": {
+  "name": "Ærfugl Nord",
+  "en": "Water breakthrough in the well in 2023 has resulted in a significant reduction in the estimated recoverable reserves compared to the original PDO.",
+  "nb": "Vanngjennombrudd i brønnen i 2023 har ført til at de anslåtte utvinnbare reservene er betydelig lavere enn i den opprinnelige PUD-en."
+ },
+ "38702206": {
+  "name": "Breidablikk",
+  "en": "The production has been higher than anticipated. Drilling of new wells is ongoing.",
+  "nb": "Produksjonen har vært høyere enn ventet. Boring av nye brønner pågår."
+ },
+ "40867462": {
+  "name": "Tommeliten A",
+  "en": "Tommeliten A has maintained stable production since start-up. All planned wells have been drilled, with seven currently producing and four awaiting final work before start-up. Production in 2025 has exceeded previous estimates, even though not all wells are in operation.",
+  "nb": "Tommeliten A har hatt stabil produksjon siden oppstarten. Alle planlagte brønner er boret; sju produserer nå, og fire venter på siste arbeid før oppstart. Produksjonen i 2025 har vært høyere enn tidligere anslått, selv om ikke alle brønnene er i drift."
+ },
+ "42002471": {
+  "name": "Tyrving",
+  "en": "The field has produced higher than expected, mainly due to delayed water cut.",
+  "nb": "Feltet har produsert mer enn ventet, hovedsakelig fordi vannkuttet kom senere enn antatt."
+ },
+ "42002473": {
+  "name": "Berling",
+  "en": "The field is under development, and the production is planned to start in 2028.",
+  "nb": "Feltet er under utbygging, og produksjonen skal etter planen starte i 2028."
+ },
+ "42002477": {
+  "name": "Idun Nord",
+  "en": "The production started in August 2026.",
+  "nb": "Produksjonen startet i august 2026."
+ },
+ "42002478": {
+  "name": "Fenris",
+  "en": "The field is under development. The development of Fenris is coordinated with the further development of the Valhall field. The production is planned to start in 2027.",
+  "nb": "Feltet er under utbygging. Utbyggingen av Fenris samordnes med videreutviklingen av Valhall. Produksjonen skal etter planen starte i 2027."
+ },
+ "42002480": {
+  "name": "Symra",
+  "en": "The production started in April 2026.",
+  "nb": "Produksjonen startet i april 2026."
+ },
+ "42002481": {
+  "name": "Verdande",
+  "en": "The production started in December 2025.",
+  "nb": "Produksjonen startet i desember 2025."
+ },
+ "42002482": {
+  "name": "Irpa",
+  "en": "The field is under development. The production is planned to start in 2026.",
+  "nb": "Feltet er under utbygging. Produksjonen skal etter planen starte i 2026."
+ },
+ "42002483": {
+  "name": "Alve Nord",
+  "en": "The production started in August 2026.",
+  "nb": "Produksjonen startet i august 2026."
+ },
+ "42002484": {
+  "name": "Ørn",
+  "en": "The Production started in August 2026.",
+  "nb": "Produksjonen startet i august 2026."
+ },
+ "42002492": {
+  "name": "Eirin",
+  "en": "The production started in May 2026.",
+  "nb": "Produksjonen startet i mai 2026."
+ },
+ "42002507": {
+  "name": "Bestla",
+  "en": "The field is under development, and the production is planned to start in 2027.",
+  "nb": "Feltet er under utbygging, og produksjonen skal etter planen starte i 2027."
+ },
+ "42148955": {
+  "name": "Halten Øst",
+  "en": "Halten Øst will be developed in two phases. Production from the first phase started in March 2025, and the next phase is scheduled to start production in 2029.",
+  "nb": "Halten Øst bygges ut i to faser. Produksjonen fra første fase startet i mars 2025, og neste fase skal etter planen starte produksjonen i 2029."
+ },
+ "_about": "Norwegian translations of Sodir's English field status texts (Sodir publishes the Status section only in English). Each entry keeps the English source it was translated from; scripts/status-nb.js uses a translation only while the source still matches Sodir's current text.",
+ "merged-yggdrasil": {
+  "name": "Yggdrasil",
+  "en": "Yggdrasil is the joint development of the Hugin, Munin, Fulla and Hugin Satellites fields, operated by Aker BP, with a shared processing platform and power from shore. Production is planned to start in 2027. Feltverdi shows the four Sodir fields as one asset; owner shares are weighted by each field's recoverable volumes.",
+  "nb": "Yggdrasil er den felles utbyggingen av feltene Hugin, Munin, Fulla og Hugin-satellittene, operert av Aker BP, med en felles prosessplattform og kraft fra land. Produksjonen skal etter planen starte i 2027. Feltverdi viser de fire Sodir-feltene som én eiendel; eierandelene er vektet etter hvert felts utvinnbare volumer."
+ }
+}

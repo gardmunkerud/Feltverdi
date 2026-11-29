@@ -35,6 +35,14 @@ tests/                  node --test
 ```
 
 **Merged assets:** fields that Sodir lists separately but that are developed and known as one asset are combined into a single field in [scripts/merge-fields.js](scripts/merge-fields.js). So far this covers **Yggdrasil**, which is Hugin, Munin, Fulla and Hugin Satellitter.
+
+**Norwegian status texts:** Sodir publishes four sections of each field description in Norwegian (reservoir, recovery, transport and development), but the Status section only in English.
+- [data/status-nb.json](data/status-nb.json) holds a Norwegian translation of every status text, stored together with the English text it was translated from.
+- [scripts/status-nb.js](scripts/status-nb.js) adds `statusTextNb` to each field, as part of build-data. It uses a translation only while its English source still matches Sodir's current text.
+- When Sodir rewrites a status, the Norwegian page shows the English original, labelled as such, until the translation is updated.
+- `node scripts/status-nb.js` lists the texts that need translating.
+
+**Menu:** there is no Verdsett item. Field and company pages are reached from Rangering, and Rangering is highlighted while they are open. Norwegian amounts stay in milliarder all the way up (1 470 mrd., never 1,47 bill.); English switches to tn from a million million.
 - Production, investments and reserves are added together.
 - Owner shares are weighted by each part's recoverable volumes.
 - The field page links to each part's Sodir page.

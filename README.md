@@ -48,6 +48,21 @@ tests/                  node --test
 - The field page links to each part's Sodir page.
 - The deal analysis converts stakes in a part into a stake in the merged field.
 
+## New discoveries ("Nye funn")
+
+The page lists every discovery that has no plan for development and operation (PDO) yet. It is set up like Rangering: you can search, filter by sea area and status, and sort any column. The data comes from [scripts/build-discoveries.js](scripts/build-discoveries.js), which writes public/data/discoveries.json. build-data runs it at the end, or you can run `npm run build:discoveries`.
+
+- **Which discoveries:** those Sodir lists as "production in clarification phase", "production likely but unclarified" or "production not evaluated". Discoveries where production is unlikely are left out, because Sodir gives them no resource estimate.
+- **Columns:** operator, discovery well and year, and Sodir's resource estimate (from the `discovery_reserves` table, in million boe). The table also shows the likely concept and an estimated development cost, in total and per barrel.
+- **Cost model:** it is calibrated each time the data is built, from what developments on the shelf have actually cost. Each field's total investment (history plus Sodir's expected future investment) is converted to real 2025 USD and fitted as cost = a × volume^b.
+  - Subsea tie-backs use fields approved since 2015: about 26 fields, b ≈ 0.82, a tight fit.
+  - Standalone developments use fields approved since 2005: about 15 fields, b ≈ 0.87.
+  - The Barents Sea gets 20 % extra. The range shown is ± one standard deviation of the fit.
+- **Concept:** a discovery is a tie-back to the nearest field with its own platform or FPSO, producing or approved, when that field is within 50 km (80 km for gas) and the discovery holds under 300 million boe. Otherwise it is a standalone development.
+  - Gas discoveries only tie back to fields that handle gas.
+  - Snøhvit and Ormen Lange count as gas hubs, even though their plants are on land.
+- **Checks:** Wisting comes out as a standalone development at about USD 11 bn (NOK 114 bn), close to public estimates of around NOK 100 bn. Tie-backs land at USD 13–22 per boe, like Tyrving, Symra and Ørn.
+
 ## History ("Historisk")
 
 The history page calculates each field's value over its whole life. It combines actual production and investments (Sodir) from the first year with historical prices, exchange rates and inflation, plus the model forecast for the remaining years. Every figure is in real terms at the latest CPI year. The page shows three measures:

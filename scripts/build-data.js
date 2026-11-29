@@ -5,7 +5,7 @@ const path = require('path');
 
 const BASE = 'https://factpages.sodir.no/public?/Factpages/external/tableview/';
 const QS = '&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false';
-const TABLES = ['field', 'field_reserves', 'field_production_yearly', 'field_investment_yearly', 'field_licensee_hst', 'wellbore_exploration_all', 'field_description', 'licence_licensee_hst', 'discovery', 'facility_fixed', 'facility_moveable', 'wellbore_development_all', 'field_activity_status_hst', 'field_investment_expected'];
+const TABLES = ['field', 'field_reserves', 'field_production_yearly', 'field_investment_yearly', 'field_licensee_hst', 'wellbore_exploration_all', 'field_description', 'licence_licensee_hst', 'discovery', 'facility_fixed', 'facility_moveable', 'wellbore_development_all', 'field_activity_status_hst', 'field_investment_expected', 'discovery_reserves'];
 
 // Production outlook from Sodir's "Status" description text.
 // 'plateau' = Sodir describes the field as on plateau / stable / capacity-limited; 'off' = explicitly off plateau.
@@ -167,6 +167,8 @@ async function main() {
   console.log('Off plateau:', fields.filter((f) => f.outlook.plateau === 'off').map((f) => f.name).join(', '));
   await buildCoast(useCache);
   await buildHistory(useCache, lastFullYear);
+  // Discoveries without a PDO (the "Nye funn" page); needs fields.json and history.json, written above.
+  require('./build-discoveries').build();
 }
 
 // ---------- Historical prices, exchange rates and inflation (for the "Historisk" page) ----------

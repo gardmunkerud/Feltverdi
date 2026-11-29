@@ -659,3 +659,11 @@ body.kb-open .mnav { display: none; }
 /* Deals list: the title opens the full analysis */
 .deal h3 .deal-title { color: inherit; text-decoration: none; }
 .deal h3 .deal-title:hover, .deal h3 .deal-title:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Nye funn */
+.finds-tbl .find-well { display: block; font-size: 0.78rem; }
+.finds-tbl td.col-concept { font-size: 0.86rem; color: var(--muted, #6b7280); }
+.finds-method { max-width: 960px; line-height: 1.55; }
+.finds-tbl td.col-cost, .finds-tbl td.col-costBoe, .finds-tbl td.col-concept { white-space: nowrap; }
+@media (max-width: 1240px) { .finds-tbl .col-concept { display: none; } }
+@media (max-width: 560px) { .finds-tbl .col-costBoe { display: none; } }

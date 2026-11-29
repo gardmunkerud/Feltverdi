@@ -71,6 +71,7 @@
     try { const h = await fetch(dataUrl('history.json')); if (h.ok) state.hist = await h.json(); } catch { /* historical page unavailable */ }
     try { const d = await fetch(dataUrl('deals.json')); if (d.ok) { state.deals = await d.json(); state.deals.deals.sort((a, b) => b.date.localeCompare(a.date)); } } catch { /* deals unavailable */ }
     try { const m = await fetch(dataUrl('deal-metrics.json')); if (m.ok) state.dealMetrics = await m.json(); } catch { /* deal metrics unavailable */ }
+    try { const n = await fetch(dataUrl('discoveries.json')); if (n.ok) state.finds = await n.json(); } catch { /* discoveries page unavailable */ }
     renderTicker();
     state.companies = V.companies(state.data.fields).map((c) => ({ ...c, slug: slugify(c.name) }));
     $('#snapshot').textContent = state.data.generated;
@@ -773,6 +774,61 @@
     if ($('#ra', el)) $('#ra', el).addEventListener('change', (e) => { R.area = e.target.value; route({ keepScroll: true }); });
     if ($('#rs', el)) $('#rs', el).addEventListener('change', (e) => { R.status = e.target.value; route({ keepScroll: true }); });
     $$('tr.link', el).forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.hash = tr.dataset.href; }));
+  }
+
+  // ----- new discoveries (no PDO yet): set up like Rangering -----
+  function viewFinds(el) {
+    if (!state.finds) { el.innerHTML = `<div class="empty">${t('loadError')}</div>`; return; }
+    const R = state.frank || (state.frank = { sort: 'res', asc: false, q: '', area: '', status: '' });
+    const all = state.finds.discoveries;
+    const rows = all.map((d) => ({
+      // Under the name: only the well code ("7324/8-1"), without the name Sodir repeats in brackets.
+      d, name: d.name, well: (() => { const w = d.wellName.replace(/\s*\(.*\)$/, ''); return w !== d.name ? w.replace(` ${d.name}`, '') : ''; })(),
+      area: tmap('area', d.area), areaKey: d.area,
+      status: (t('findStatus') || {})[d.status] || d.status, statusKey: d.status, operator: shortCompany(d.operator || '–'),
+      year: d.year || 0, hc: tmap('hc', d.hc || ''), res: d.mmboe ?? -1,
+      concept: d.concept === 'tieback' ? t('conceptTie', d.host.name, d.host.km) : d.concept === 'standalone' ? t('conceptAlone') : '',
+      cost: d.capex ? d.capex.usdM : -1, costBoe: d.capex && d.mmboe ? d.capex.usdM / d.mmboe : -1,
+    })).filter((r) => (!R.q || `${r.name} ${r.well} ${r.operator}`.toLowerCase().includes(R.q.toLowerCase())) && (!R.area || r.areaKey === R.area) && (!R.status || r.statusKey === R.status));
+    const cols = [['name', t('colFind')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['res', t('colRes'), 'r'], ['concept', t('colConcept')], ['cost', t('colCost'), 'r'], ['costBoe', t('colCostBoe'), 'r']];
+    const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : 'res';
+    rows.sort((a, b) => { const x = a[sortKey], z = b[sortKey]; const c = typeof x === 'string' ? x.localeCompare(z, 'nb') : x - z; return R.asc ? c : -c; });
+    const cell = (r, k) => {
+      if (k === 'name') return `<a href="${esc(r.d.url)}" target="_blank" rel="noopener">${esc(r.name)}</a><span class="muted small find-well">${[r.well, r.year ? `${t('colFound').toLowerCase()} ${r.year}` : ''].filter(Boolean).map(esc).join(' · ')}</span>`;
+      if (k === 'status') return `<span title="${esc((t('findStatusLong') || {})[r.statusKey] || '')}">${esc(r.status)}</span>`;
+      if (k === 'concept' && r.d.concept === 'tieback') return `<span title="${esc(t('conceptTieLong'))}">${esc(r.concept)}</span>`;
+      if (k === 'year') return r.year || '–';
+      if (k === 'res') return r.res >= 0 ? nf(r.res, r.res < 10 ? 1 : 0) : `<span class="muted">${t('noEstimate')}</span>`;
+      if (k === 'cost') return r.cost >= 0 ? `<span title="${esc(t('costRange', money(r.d.capex.low, { bare: true }), money(r.d.capex.high, { bare: true })))}">${money(r.cost, { bare: true })}</span>` : '–';
+      if (k === 'costBoe') return r.costBoe >= 0 ? nf(toCur(r.costBoe), state.cur === 'NOK' ? 0 : 1) : '–';
+      return esc(String(r[k] ?? ''));
+    };
+    const est = all.filter((d) => d.mmboe != null);
+    const sumRes = est.reduce((s, d) => s + d.mmboe, 0);
+    const sumCost = est.reduce((s, d) => s + (d.capex?.usdM || 0), 0);
+    const m = state.finds.model;
+    el.innerHTML = `<div class="title-row"><div><h1>${t('findsTitle')}</h1><p class="lead">${t('findsLead')}</p></div></div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">${t('findsKpiN')}</div><div class="v">${all.length}</div><div class="s">${t('findsKpiNSub', est.length)}</div></div>
+        <div class="kpi"><div class="l">${t('findsKpiRes')}</div><div class="v">${nf(sumRes, 0)}</div><div class="s">${t('findsKpiResSub')}</div></div>
+        <div class="kpi hl"><div class="l">${t('findsKpiCost')}</div><div class="v">${money(sumCost)}</div><div class="s">${t('findsKpiCostSub', perBoe(sumCost, sumRes))}</div></div>
+      </div>
+      <div class="card section-gap">
+        <div class="filters">
+          <input type="search" id="fq" placeholder="${t('search')}" value="${esc(R.q)}" aria-label="${t('search')}">
+          <select id="fa" aria-label="${t('filterArea')}"><option value="">${t('filterArea')}</option>${['North sea', 'Norwegian sea', 'Barents sea'].map((a) => `<option value="${a}"${R.area === a ? ' selected' : ''}>${tmap('area', a)}</option>`).join('')}</select>
+          <select id="fs" aria-label="${t('filterStatus')}"><option value="">${t('filterStatus')}</option>${Object.keys(t('findStatus')).map((s) => `<option value="${s}"${R.status === s ? ' selected' : ''}>${esc(t('findStatusLong')[s])}</option>`).join('')}</select>
+          <span class="muted" style="align-self:center;margin-left:auto">${rows.length} · ${state.cur} ${t('mn')}/${t('bn')}</span>
+        </div>
+        <div class="tbl-wrap"><table class="rank-tbl finds-tbl"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((r) => `<tr>${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>
+      </div>
+      <p class="muted small section-gap finds-method">${t('findsMethod', m.tieback, m.standalone)}</p>`;
+    $$('th[data-sort]', el).forEach((th) => th.addEventListener('click', () => { const k = th.dataset.sort; if (R.sort === k) R.asc = !R.asc; else { R.sort = k; R.asc = ['name', 'area', 'status', 'operator', 'concept'].includes(k); } route({ keepScroll: true }); }));
+    const q = $('#fq', el); let tm;
+    q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { R.q = q.value; route({ keepScroll: true, refocus: '#fq' }); }, 150); });
+    $('#fa', el).addEventListener('change', (e) => { R.area = e.target.value; route({ keepScroll: true }); });
+    $('#fs', el).addEventListener('change', (e) => { R.status = e.target.value; route({ keepScroll: true }); });
   }
 
   // ----- historical (whole-life) view -----
@@ -1901,6 +1957,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     if (page === 'felt') { nav = 'rank'; viewField(view, arg ? decodeURIComponent(arg) : state.lastField); }
     else if (page === 'selskap') { nav = 'rank'; viewCompany(view, arg ? decodeURIComponent(arg) : state.lastCompany); }
     else if (page === 'rangering') { nav = 'rank'; viewRank(view); }
+    else if (page === 'funn') { nav = 'finds'; viewFinds(view); }
     else if (page === 'metode') { nav = 'method'; viewMethod(view); }
     else if (page === 'historisk') { nav = 'hist'; viewHistory(view); }
     else if (page === 'wiki') { nav = 'wiki'; viewWiki(view, arg ? decodeURIComponent(arg) : null); }
@@ -1909,7 +1966,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     else if (!page) viewHome(view);
     else viewNotFound(view);
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
-    $('.mnav-more').classList.toggle('active', ['method', 'hist'].includes(nav)); // Rangering is in the bar itself
+    $('.mnav-more').classList.toggle('active', ['finds', 'method', 'hist'].includes(nav)); // Rangering is in the bar itself
     setSheet(false);
     if (opts.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
     if (focusSel) { const i = $(focusSel); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }

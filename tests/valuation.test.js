@@ -320,3 +320,29 @@ test('tax is paid half a year after the cash flow it belongs to', () => {
   const d = v.years[v.years.length - 1];
   assert.ok(Math.abs(V.pvCash(d.fcf, d.tax, d.year - V.DEFAULTS.startYear + 0.5, V.DEFAULTS.discount) - d.pv) < 1e-6 * Math.max(1, Math.abs(d.pv)));
 });
+
+// "Nye funn": discoveries without a PDO, with Sodir's resources and an estimated development cost.
+test('new discoveries: cost model calibrated on real developments, sensible concepts', () => {
+  const D = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'data', 'discoveries.json'), 'utf8'));
+  const list = D.discoveries;
+  assert.ok(list.length >= 50, `${list.length} discoveries`);
+  // Only discoveries without a PDO.
+  assert.ok(list.every((d) => ['Production in clarification phase', 'Production likely but unclarified', 'Production not evaluated'].includes(d.status)));
+  // Every discovery with a resource estimate has a concept and a cost range around the estimate.
+  for (const d of list.filter((x) => x.mmboe > 0)) {
+    assert.ok(d.concept && d.capex && d.capex.low < d.capex.usdM && d.capex.usdM < d.capex.high, d.name);
+    const perBoe = d.capex.usdM / d.mmboe;
+    // Tiny discoveries (a single well, e.g. Nøkken at 0.4 million boe) are expensive per barrel; the rest stay in a normal range.
+    assert.ok(perBoe > 8 && perBoe < (d.mmboe < 2 ? 150 : 60), `${d.name}: ${perBoe.toFixed(1)} USD/boe`);
+  }
+  // Tie-backs: cost per barrel falls with size (economies of scale), fitted on 20+ recent fields.
+  const { tieback, standalone } = D.model;
+  assert.ok(tieback.n >= 20 && tieback.b > 0.5 && tieback.b < 1, JSON.stringify(tieback));
+  assert.ok(standalone.n >= 10 && standalone.b > 0.6 && standalone.b < 1, JSON.stringify(standalone));
+  // Wisting (far from infrastructure in the Barents Sea) is a standalone development of roughly USD 8–15 bn.
+  const w = list.find((d) => d.name === 'Wisting');
+  assert.equal(w.concept, 'standalone');
+  assert.ok(w.capex.usdM > 8000 && w.capex.usdM < 15000, String(w.capex.usdM));
+  // Gas discoveries are never tied back to an oil-only host (Lupa goes to Snøhvit, not Goliat).
+  assert.equal(list.find((d) => d.name === 'Lupa').host.name, 'Snøhvit');
+});

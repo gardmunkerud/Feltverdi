@@ -782,6 +782,8 @@
     if (!state.finds) { el.innerHTML = `<div class="empty">${t('loadError')}</div>`; return; }
     const R = state.frank || (state.frank = { sort: 'res', asc: false, q: '', area: '', status: '' });
     const all = state.finds.discoveries;
+    // Net present value of each discovery with the current assumptions (valued as a field that has not started yet).
+    const vals = new Map(all.map((d) => [d.id, V.valueDiscovery(d, state.a, state.data.lastFullYear)]).filter(([, v]) => v));
     const rows = all.map((d) => ({
       // Under the name: only the well code ("7324/8-1"), without the name Sodir repeats in brackets.
       d, name: d.name, well: (() => { const w = d.wellName.replace(/\s*\(.*\)$/, ''); return w !== d.name ? w.replace(` ${d.name}`, '') : ''; })(),
@@ -790,8 +792,9 @@
       year: d.year || 0, hc: tmap('hc', d.hc || ''), res: d.mmboe ?? -1,
       concept: d.concept === 'tieback' ? t('conceptTie', d.host.name, d.host.km) : d.concept === 'standalone' ? t('conceptAlone') : '',
       cost: d.capex ? d.capex.usdM : -1, costBoe: d.capex && d.mmboe ? d.capex.usdM / d.mmboe : -1,
+      npv: vals.get(d.id)?.npv ?? -Infinity, first: vals.get(d.id)?.firstYear ?? null,
     })).filter((r) => (!R.q || `${r.name} ${r.well} ${r.operator}`.toLowerCase().includes(R.q.toLowerCase())) && (!R.area || r.areaKey === R.area) && (!R.status || r.statusKey === R.status));
-    const cols = [['name', t('colFind')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['res', t('colRes'), 'r'], ['concept', t('colConcept')], ['cost', t('colCost'), 'r'], ['costBoe', t('colCostBoe'), 'r']];
+    const cols = [['name', t('colFind')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['res', t('colRes'), 'r'], ['concept', t('colConcept')], ['cost', t('colCost'), 'r'], ['costBoe', t('colCostBoe'), 'r'], ['npv', t('colNpv'), 'r']];
     const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : 'res';
     rows.sort((a, b) => { const x = a[sortKey], z = b[sortKey]; const c = typeof x === 'string' ? x.localeCompare(z, 'nb') : x - z; return R.asc ? c : -c; });
     const cell = (r, k) => {
@@ -802,17 +805,21 @@
       if (k === 'res') return r.res >= 0 ? nf(r.res, r.res < 10 ? 1 : 0) : `<span class="muted">${t('noEstimate')}</span>`;
       if (k === 'cost') return r.cost >= 0 ? `<span title="${esc(t('costRange', money(r.d.capex.low, { bare: true }), money(r.d.capex.high, { bare: true })))}">${money(r.cost, { bare: true })}</span>` : '–';
       if (k === 'costBoe') return r.costBoe >= 0 ? nf(toCur(r.costBoe), state.cur === 'NOK' ? 0 : 1) : '–';
+      if (k === 'npv') return Number.isFinite(r.npv) ? `<span class="${r.npv < 0 ? 'neg' : ''}" title="${esc(t('npvTip', r.first))}">${money(r.npv, { bare: true })}</span>` : '–';
       return esc(String(r[k] ?? ''));
     };
     const est = all.filter((d) => d.mmboe != null);
     const sumRes = est.reduce((s, d) => s + d.mmboe, 0);
     const sumCost = est.reduce((s, d) => s + (d.capex?.usdM || 0), 0);
+    const sumNpv = [...vals.values()].reduce((s, v) => s + v.npv, 0);
+    const nPos = [...vals.values()].filter((v) => v.npv > 0).length;
     const m = state.finds.model;
     el.innerHTML = `<div class="title-row"><div><h1>${t('findsTitle')}</h1><p class="lead">${t('findsLead')}</p></div></div>
       <div class="kpis">
         <div class="kpi"><div class="l">${t('findsKpiN')}</div><div class="v">${all.length}</div><div class="s">${t('findsKpiNSub', est.length)}</div></div>
         <div class="kpi"><div class="l">${t('findsKpiRes')}</div><div class="v">${nf(sumRes, 0)}</div><div class="s">${t('findsKpiResSub')}</div></div>
-        <div class="kpi hl"><div class="l">${t('findsKpiCost')}</div><div class="v">${money(sumCost)}</div><div class="s">${t('findsKpiCostSub', perBoe(sumCost, sumRes))}</div></div>
+        <div class="kpi"><div class="l">${t('findsKpiCost')}</div><div class="v">${money(sumCost)}</div><div class="s">${t('findsKpiCostSub', perBoe(sumCost, sumRes))}</div></div>
+        <div class="kpi hl"><div class="l">${t('findsKpiNpv')}</div><div class="v">${money(sumNpv)}</div><div class="s">${t('findsKpiNpvSub', nPos, vals.size, pct(state.a.discount * 100, 0), state.a.brent)}</div></div>
       </div>
       <div class="card section-gap">
         <div class="filters">

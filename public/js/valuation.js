@@ -296,7 +296,7 @@
     if (kind === 'none') { /* nothing */ }
     // New: approved fields start the year after the start year; fields Sodir lists as producing but without production
     // last year started this year.
-    else if (field.status === 'Approved for production' || q0 <= 0) { kind = 'new'; startIndex = field.status === 'Producing' ? 0 : 1; plateau = remBoe / 9; plateauYears = 3; }
+    else if (field.status === 'Approved for production' || q0 <= 0) { kind = 'new'; startIndex = ov.startIndex ?? (field.status === 'Producing' ? 0 : 1); plateau = remBoe / 9; plateauYears = 3; }
     else if (first && first >= lastFullYear - 1) { kind = 'ramp'; plateau = Math.max(q0, remBoe / 9); plateauYears = 3; }
     else if ((field.outlook && field.outlook.plateau === 'plateau') || ov.plateauYears > 0) {
       // Plateau: hold the typical recent rate (median of the last three years), then decline at a normal tail rate.
@@ -344,7 +344,7 @@
     const fd = facilityDecom(field);
     const decomTotal = ov.decomPerBoe != null ? ov.decomPerBoe * recBoe : fd != null ? Math.max(fd, 0.5 * recBoe) * fxCost : null;
     return { histCit, histSpt, tempUplift: tempPackage(field) && !first, remBoe, remSodir, recBoe, q0, kind, startIndex, plateau, plateauYears, plateauSource, opexBoe, fixedOpex, varOpex, opexBasis, capexBoe, refRate, opexCap: OPEX_CAP_NOK / a.usdnok,
-      capexBasis, devCapex: kind === 'new' ? plan.devCapex : 0, invGap: plan.gap, decomPerBoe: ov.decomPerBoe, decomTotal, decomBasis: ov.decomPerBoe != null ? 'user' : fd != null ? 'facilities' : 'perBoe' };
+      capexBasis, devCapex: kind === 'new' ? plan.devCapex : 0, devYears: ov.devYears || null, invGap: plan.gap, decomPerBoe: ov.decomPerBoe, decomTotal, decomBasis: ov.decomPerBoe != null ? 'user' : fd != null ? 'facilities' : 'perBoe' };
   }
 
   function simulate(field, a, s, d, record) {
@@ -359,7 +359,10 @@
       const y = a.startYear + i;
       let capex = 0;
       if (s.kind === 'new' && i < s.startIndex) {
-        q = 0; capex = s.devCapex;
+        // Development spending is spread over the construction years just before start-up (all pre-production
+        // years unless set: a discovery first needs a PDO, then builds).
+        const devYears = Math.min(s.startIndex, s.devYears || s.startIndex);
+        q = 0; capex = i >= s.startIndex - devYears ? s.devCapex / devYears : 0;
       } else {
         const k = i - s.startIndex;
         if (s.kind === 'decline') q = s.q0 * Math.pow(1 - d, k + 1);
@@ -625,5 +628,36 @@
     return [...m.entries()].map(([name, n]) => ({ name, fields: n })).sort((a, b) => a.name.localeCompare(b.name, 'nb'));
   }
 
-  return { DEFAULTS, MARGINAL, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
+  // ----- Discoveries without a PDO (the "Nye funn" page) -----
+  // A discovery is valued as a field that has not started yet, with the existing model:
+  //   volumes = Sodir's resource estimate (no reserve growth on top: the estimate is already a central one);
+  //   investment = the estimated development cost (build-discoveries.js), 80 % before start-up, the rest as wells and
+  //   upkeep per barrel – the same split the model uses for Sodir's expected investments in approved fields;
+  //   facilities for opex and removal: a tie-back gets seabed templates and subsea wells and pays the host a
+  //   processing tariff; a standalone development also gets a production ship (FPSO);
+  //   first production: DISCOVERY_LEAD years ahead – time to a PDO (shorter the further Sodir's status has come)
+  //   plus about 3 years to build a tie-back and 5 for a standalone development (recent projects on the shelf).
+  const DISCOVERY_LEAD = {
+    'Production in clarification phase': 1, 'Production likely but unclarified': 2, 'Production not evaluated': 3,
+  };
+  function discoveryAsField(d, a) {
+    const mmboe = d.mmboe || 0;
+    const wells = Math.max(2, Math.round(mmboe / 8));
+    const tie = d.concept === 'tieback';
+    return {
+      slug: 'funn-' + d.id, name: d.name, status: 'Approved for production', hc: d.hc || 'OIL', operator: d.operator, owners: [],
+      rem: d.rec, rec: d.rec, prod: [], inv: [],
+      invExp: d.capex ? { mnok: d.capex.usdM * a.usdnok, year: a.startYear } : null,
+      fac: { own: { gbs: 0, steelLarge: 0, steelSmall: 0, floater: tie ? 0 : 1, onshore: 0, template: Math.max(1, Math.ceil(wells / 4)) }, wells: { platform: 0, subsea: wells }, tieback: tie, host: tie && d.host ? d.host.name : null },
+    };
+  }
+  function valueDiscovery(d, assumptions = {}, lastFullYear) {
+    if (!d || !(d.mmboe > 0) || !d.rec || !d.concept) return null;
+    const a = { ...DEFAULTS, ...assumptions, reserveGrowth: 1 };
+    const lead = (DISCOVERY_LEAD[d.status] ?? 2) + (d.concept === 'tieback' ? 3 : 5);
+    const v = valueField(discoveryAsField(d, a), a, lastFullYear, { startIndex: lead, devYears: d.concept === 'tieback' ? 3 : 5 });
+    return { ...v, firstYear: a.startYear + lead };
+  }
+
+  return { DEFAULTS, MARGINAL, valueDiscovery, DISCOVERY_LEAD, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
 });

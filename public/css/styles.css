@@ -686,3 +686,5 @@ body.kb-open .mnav { display: none; }
 .fut-use.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .leaflet-tooltip.term-label { background: none; border: 0; box-shadow: none; padding: 0; }
 .leaflet-tooltip.term-label::before { display: none; }
+.finds-tbl td.col-npv { white-space: nowrap; }
+@media (max-width: 1440px) { .finds-tbl .col-concept { display: none; } }

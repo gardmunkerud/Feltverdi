@@ -61,6 +61,7 @@ The page lists every discovery that has no plan for development and operation (P
 - **Concept:** a discovery is a tie-back to the nearest field with its own platform or FPSO, producing or approved, when that field is within 50 km (80 km for gas) and the discovery holds under 300 million boe. Otherwise it is a standalone development.
   - Gas discoveries only tie back to fields that handle gas.
   - Snøhvit and Ormen Lange count as gas hubs, even though their plants are on land.
+- **Net present value:** each discovery is valued in the browser with `V.valueDiscovery`, using the same model as the fields and the user's assumptions. It is treated as a field that has not started. Volumes are Sodir's estimate with no reserve growth. Investment is the estimate above: 80 % spread over the build years (3 for a tie-back, 5 for a standalone development, set with the `devYears` override), the rest as drilling per barrel. Opex and removal cost come from seabed templates and subsea wells (about one well per 8 million boe), plus an FPSO for a standalone development; tie-backs pay the host's tariff. First production is 1–3 years to a PDO (by Sodir status) plus the build time, set with the `startIndex` override. The value is for 100 % of the discovery and is shown as a column and as a total next to the development cost.
 - **Checks:** Wisting comes out as a standalone development at about USD 11 bn (NOK 114 bn), close to public estimates of around NOK 100 bn. Tie-backs land at USD 13–22 per boe, like Tyrving, Symra and Ørn.
 
 ## Futures

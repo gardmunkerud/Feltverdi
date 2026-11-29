@@ -368,3 +368,22 @@ test('futures: scenario data is sourced and consistent, pipelines include the ex
   for (const n of ['Langeled', 'Europipe I', 'Europipe II', 'Franpipe', 'Zeepipe I', 'Vesterled', 'Polarled', 'Baltic Pipe']) assert.ok(names.has(n), n);
   assert.ok(P.terminals.some((x) => x.name === 'Kårstø' && Math.abs(x.lat - 59.27) < 0.1));
 });
+
+// Nye funn: discoveries are valued as fields that have not started, with development spent only in the build years.
+test('discoveries: net present value with a realistic start, build-year spending and no reserve growth', () => {
+  const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'discoveries.json'), 'utf8')).discoveries;
+  const w = D.find((d) => d.name === 'Wisting');
+  const v = V.valueDiscovery(w, {}, LAST);
+  assert.ok(v.firstYear >= V.DEFAULTS.startYear + 5, `first production ${v.firstYear}`);
+  // Development investment is spent once: 80 % of the estimate over the 5 build years, nothing before.
+  const dev = v.years.filter((r) => r.q === 0 && r.capex > 0);
+  assert.equal(dev.length, 5);
+  assert.ok(Math.abs(dev.reduce((s, r) => s + r.capex, 0) - 0.8 * w.capex.usdM) < 1, 'development capex counted once');
+  assert.ok(Math.abs(v.cum - w.mmboe) < 0.5, 'volume = Sodir estimate (no reserve growth)');
+  assert.ok(v.npv > 0, `Wisting NPV ${v.npv}`);
+  // Value rises with the oil price; a single-well discovery is not worth developing.
+  assert.ok(V.valueDiscovery(w, { brent: 85 }, LAST).npv > v.npv);
+  assert.ok(V.valueDiscovery(D.find((d) => d.name === 'Nøkken'), {}, LAST).npv < 0);
+  // No estimate, no value.
+  assert.equal(V.valueDiscovery(D.find((d) => d.mmboe == null), {}, LAST), null);
+});

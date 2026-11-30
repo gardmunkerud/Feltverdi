@@ -937,10 +937,11 @@
         <div class="kpi hl"><div class="l">${t('findsKpiNpv')}</div><div class="v">${money(sumNpv)}</div><div class="s">${t('findsKpiNpvSub', nPos, vals.size, pct(state.a.discount * 100, 0), state.a.brent)}</div></div>
       </div>
       <div class="card section-gap">
-        <div class="card-head"><h2>${t('findsMap')}</h2><span class="muted">${t('findsMapSub')}</span></div>
+        <div class="card-head"><h2>${t('findsMap')}</h2></div>
         <div class="finds-map-grid">
           <div><div id="finds-map" class="map finds-map" role="img" aria-label="${esc(t('findsMap'))}"></div>
-            <div class="legend"><span><i class="dot" style="background:${COLORS.oil}"></i>${t('legOil')}</span><span><i class="dot" style="background:${COLORS.gas}"></i>${t('legGas')}</span><span><i class="dot" style="background:${COLORS.mixed}"></i>${t('legMixed')}</span><span><i class="dot" style="background:transparent;border:1px solid ${COLORS.text};opacity:.6"></i>${t('findsMapFields')}</span></div></div>
+            <div class="legend"><span><i class="dot" style="background:${COLORS.oil}"></i>${t('legOil')}</span><span><i class="dot" style="background:${COLORS.gas}"></i>${t('legGas')}</span><span><i class="dot" style="background:${COLORS.mixed}"></i>${t('legMixed')}</span><span><i class="dot" style="background:transparent;border:1px solid ${COLORS.text};opacity:.6"></i>${t('findsMapFields')}</span></div>
+            <p class="muted small finds-map-sub">${t('findsMapSub')}</p></div>
           <aside class="finds-side">
             <h3>${t('findsByArea')}</h3><p class="muted small">${t('findsSideUnit')}</p>${sideList(byArea)}
             <h3>${t('findsByProduct')}</h3><p class="muted small">${t('findsSideUnit')}</p>${sideList(byProduct)}

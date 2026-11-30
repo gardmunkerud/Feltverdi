@@ -30,7 +30,7 @@
   const DEFAULT_A = { brent: V.DEFAULTS.brent, gasEur: V.DEFAULTS.gasEur, gasDecline: V.DEFAULTS.gasDecline, usdnok: V.DEFAULTS.usdnok, discount: V.DEFAULTS.discount, reserveGrowth: V.DEFAULTS.reserveGrowth };
   const state = {
     data: null, vals: null, companies: [],
-    lang: store.get('lang', (navigator.language || 'nb').startsWith('en') ? 'en' : 'nb'),
+    lang: store.get('lang', 'nb'), // Norwegian for everyone until they pick EN (saved only when they use the NO/EN switch)
     cur: store.get('cur', 'NOK'),
     a: { ...DEFAULT_A, ...store.get('a', {}) },
     overrides: store.get('ov', {}), dealViews: store.get('dv', {}), findOv: store.get('fov', {}), findShares: {},

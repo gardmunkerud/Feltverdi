@@ -52,6 +52,7 @@ tests/                  node --test
 - The bottom tab bar is built by `app.js` from the desktop menu (`<nav class="nav">` in `index.html`): the first four items go in the bar and the rest under "Mer", in the same order. Change the menu only in `index.html`; never hand-write phone menu items.
 - Tables use the full card width with compact cells. A table still wider than the screen keeps its first column fixed while the rest scrolls, with a fade on the right edge (`markScrollTables`). Main list tables (Rangering, Nye funn) hide secondary columns so they fit without scrolling.
 - The "i" icons and reference marks get a finger-sized tap area on touch screens.
+- Charts with years along the bottom use `yearTicks()` for the x-axis ticks: round years only (every 1, 2, 5, 10, 20 … years), never tilted, at most 6 labels on a phone and 12 on a wider screen. Use it for every new year chart instead of `maxTicksLimit`.
 - Check a new page at 390 px width (iPhone) before shipping: no sideways page scroll, no clipped labels, readable text.
 
 ## New discoveries ("Nye funn")

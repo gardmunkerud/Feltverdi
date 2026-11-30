@@ -397,7 +397,7 @@
       ] },
       options: {
         maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { stacked: true, title: { display: true, text: t('homeProdAxis') }, ticks: { callback: (x) => nf(x) } } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: yearTicks() }, y: { stacked: true, title: { display: true, text: t('homeProdAxis') }, ticks: { callback: (x) => nf(x) } } },
         plugins: {
           legend: { labels: { filter: (i) => i.datasetIndex < 3, boxWidth: 12 }, onClick: (e, item, lg) => { const ch = lg.chart; [item.datasetIndex, item.datasetIndex + 3].forEach((k) => ch.setDatasetVisibility(k, !ch.isDatasetVisible(k))); ch.update(); } },
           tooltip: { callbacks: {
@@ -706,7 +706,7 @@
       options: {
         maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 12 } },
+          x: { stacked: true, grid: { display: false }, ticks: yearTicks() },
           y: { beginAtZero: true, title: { display: true, text: t('mmboe') }, ticks: { callback: (x) => nf(x) } },
           y1: { position: 'right', beginAtZero: true, stacked: true, grid: { display: false }, title: { display: true, text: t('kboed') }, ticks: { callback: (x) => nf(x) } },
         },
@@ -745,7 +745,7 @@
       },
       options: {
         maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { stacked: true, beginAtZero: true, ticks: { callback: (x) => nf(x) } } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: yearTicks() }, y: { stacked: true, beginAtZero: true, ticks: { callback: (x) => nf(x) } } },
         plugins: { tooltip: { callbacks: { label: (c) => c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 1)}` } } },
       },
     }));
@@ -764,7 +764,7 @@
       options: {
         maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         scales: {
-          x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+          x: { grid: { display: false }, ticks: yearTicks() },
           y: { ticks: { callback: (x) => nf(x) } },
           y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => nf(x) } },
         },
@@ -1063,7 +1063,7 @@
     charts.push(new Chart($('#c-fprod'), {
       type: 'bar',
       data: { labels: yrs.map((r) => r.year), datasets: [{ label: t('forecast'), data: yrs.map((r) => kboed(r.q * k)), backgroundColor: COLORS.accentSoft, borderColor: COLORS.accent, borderWidth: 1, borderRadius: 2 }] },
-      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${nf(c.raw, 1)} ${t('kboed')}` } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { beginAtZero: true, ticks: { callback: (x) => nf(x, Number.isInteger(x) ? 0 : 1) } } } },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${nf(c.raw, 1)} ${t('kboed')}` } } }, scales: { x: { grid: { display: false }, ticks: yearTicks() }, y: { beginAtZero: true, ticks: { callback: (x) => nf(x, Number.isInteger(x) ? 0 : 1) } } } },
     }));
     let cum = 0;
     const cumPv = v.years.map((r) => { cum += r.pv * k; return toCur(cum); });
@@ -1075,7 +1075,7 @@
           { type: 'line', label: t('cumPv'), data: cumPv, borderColor: COLORS.ink, borderWidth: 2, pointRadius: 0, tension: 0.2 },
         ],
       },
-      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { ticks: { callback: (x) => nf(x) } } },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { grid: { display: false }, ticks: yearTicks() }, y: { ticks: { callback: (x) => nf(x) } } },
         plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${nf(c.raw, 0)}` } } } },
     }));
 
@@ -1311,7 +1311,7 @@
       type: 'line',
       data: { labels: years, datasets: dem.rows.map((r) => ({ label: `${r.org} – ${r.scenario[state.lang] || r.scenario.nb}`, data: years.map((y) => (r.points.find((p) => p[0] === y) || [])[1] ?? null), borderColor: col[r.org] || COLORS.text, backgroundColor: col[r.org] || COLORS.text, spanGaps: true, borderWidth: 2.4, pointRadius: 4, tension: 0 })) },
       options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
-        scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } }, y: { suggestedMin: 80, suggestedMax: 130, ticks: { callback: (x) => nf(x) } } },
+        scales: { x: { grid: { display: false }, ticks: yearTicks() }, y: { suggestedMin: 80, suggestedMax: 130, ticks: { callback: (x) => nf(x) } } },
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 1)} ${t('futDemandUnit')}`) } } } },
     }));
   }
@@ -1354,7 +1354,7 @@
       data: { labels, datasets: ds },
       options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 13 } },
+          x: { stacked: true, grid: { display: false }, ticks: yearTicks() },
           y: { stacked: true, beginAtZero: true, title: { display: true, text: 'EJ' }, ticks: { callback: (x) => nf(x) } },
           y1: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: (x) => `${x} %` } },
         },
@@ -1376,6 +1376,18 @@
       <p class="muted small">${t('futEODef')}</p>
     </div>`;
   }
+  // Year axis for every chart with years along the bottom: round years only (every 1, 2, 5, 10, 20 … years), flat,
+  // at most 6 labels on a phone and 12 on a wider screen, so labels never crowd, tilt or land on odd years.
+  function yearTicks() {
+    return { autoSkip: false, maxRotation: 0, minRotation: 0,
+      callback(v) {
+        const lab = this.getLabelForValue(v); const y = Number(lab);
+        if (!Number.isInteger(y)) return lab;
+        const ls = this.chart.data.labels; const span = Math.max(1, Number(ls[ls.length - 1]) - Number(ls[0]));
+        const step = [1, 2, 5, 10, 20, 25, 50].find((s) => span / s <= (this.chart.width < 560 ? 6 : 12)) || 50;
+        return y % step === 0 ? String(y) : '';
+      } };
+  }
   function drawEnergyOutlook(O, E) {
     const cv = $('#c-fut-eo');
     if (!cv || !window.Chart) return;
@@ -1391,7 +1403,7 @@
     charts.push(new Chart(cv, {
       data: { labels: years, datasets: ds },
       options: { maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
-        scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, callback: (v, i) => (years[i] % 10 === 0 ? years[i] : '') } }, y: { beginAtZero: true, title: { display: true, text: 'EJ' }, ticks: { callback: (x) => nf(x) } } },
+        scales: { x: { grid: { display: false }, ticks: yearTicks() }, y: { beginAtZero: true, title: { display: true, text: 'EJ' }, ticks: { callback: (x) => nf(x) } } },
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)} EJ`) } } } },
     }));
   }
@@ -1689,7 +1701,7 @@
         },
         options: {
           maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 12 } }, y: { stacked: true, ticks: { callback: (x) => nf(x, 1) } } },
+          scales: { x: { stacked: true, grid: { display: false }, ticks: yearTicks() }, y: { stacked: true, ticks: { callback: (x) => nf(x, 1) } } },
           plugins: {
             legend: { labels: { filter: (i) => i.datasetIndex < 3 }, onClick: (e, item, lg) => { const ch = lg.chart; [item.datasetIndex, item.datasetIndex + 3].forEach((k) => ch.setDatasetVisibility(k, !ch.isDatasetVisible(k))); ch.update(); } },
             tooltip: { callbacks: {
@@ -1710,7 +1722,7 @@
         },
         options: {
           maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 12 } }, y: { stacked: true, ticks: { callback: (x) => nf(x) } }, y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => '$' + nf(x) } } },
+          scales: { x: { stacked: true, grid: { display: false }, ticks: yearTicks() }, y: { stacked: true, ticks: { callback: (x) => nf(x) } }, y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => '$' + nf(x) } } },
           plugins: { tooltip: { callbacks: { label: (c) => c.raw == null ? null : c.dataset.yAxisID === 'y1' ? `${c.dataset.label}: $${nf(c.raw, 0)}` : `${c.dataset.label}: ${nf(c.raw, 1)} ${t('bn')}` } } },
         },
       }));
@@ -2548,7 +2560,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     charts.push(new Chart(canvas, {
       data: { labels, datasets },
       options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 14 } },
+        scales: { x: { grid: { display: false }, ticks: yearTicks() },
           y: { ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${t('fcf')} (${state.cur} ${t('mn')})` } },
           y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${t('ddCumPv')} (${state.cur} ${t('mn')})` } } },
         plugins: { tooltip: { callbacks: { title: (c) => `${c[0].label}${+c[0].label <= last ? ` · ${t('ddHist')}` : ` · ${t('ddFc')}`}`, label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)}`) } } } },

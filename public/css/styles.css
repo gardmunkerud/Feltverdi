@@ -715,6 +715,25 @@ body.kb-open .mnav { display: none; }
 .pop-check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; font-size: 13px; line-height: 1.4; cursor: pointer; }
 .pop-check input { margin-top: 2px; }
 
+/* Nye funn: map with resources per area and per product beside it */
+.finds-map-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr); gap: 36px; align-items: start; }
+.finds-side h3 { font-size: 17px; margin: 0 0 2px; letter-spacing: -0.01em; }
+.finds-side h3:not(:first-child) { margin-top: 26px; }
+.finds-side > p.muted.small { margin: 0 0 12px; font-size: 13px; }
+.fs-row .muted.small { font-size: 13px; }
+.finds-side > p.muted.small.fs-note { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 12.5px; line-height: 1.5; }
+.finds-map-grid .finds-map { height: 620px; }
+@media (max-width: 900px) { .finds-map-grid .finds-map { height: 460px; } }
+@media (max-width: 700px) { .finds-map-grid .finds-map { height: 380px; } }
+.fs-list { display: grid; gap: 14px; }
+.fs-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; }
+.fs-name { font-weight: 600; }
+.fs-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fs-val .muted { font-weight: 500; margin-left: 4px; }
+.fs-track { height: 8px; border-radius: 4px; background: var(--surface-2); margin: 6px 0 4px; overflow: hidden; }
+.fs-track > div { height: 100%; border-radius: 4px; }
+@media (max-width: 900px) { .finds-map-grid { grid-template-columns: 1fr; gap: 24px; } }
+
 /* Futures: price history and outlook, 2000–2050 */
 .fut-price { height: 420px; }
 .fut-price-head { align-items: flex-start; gap: 12px; }

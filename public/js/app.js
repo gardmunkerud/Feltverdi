@@ -910,6 +910,25 @@
     const sumNpv = [...vals.values()].reduce((s, v) => s + v.npv, 0);
     const nPos = [...vals.values()].filter((v) => v.npv > 0).length;
     const m = state.finds.model;
+    // Next to the map: resources (all discoveries with an estimate) per sea area and per product, in million boe.
+    // Sodir units → boe: oil, condensate and gas (bn Sm³ = mn Sm³ o.e.) × 6.29; NGL tonnes × 1.9 Sm³ o.e. per tonne.
+    const BBL = 6.29; const sumBy = (f) => est.reduce((s, d) => s + (d.rec ? f(d.rec) || 0 : 0), 0);
+    const byArea = ['North sea', 'Norwegian sea', 'Barents sea'].map((a) => {
+      const ds = est.filter((d) => d.area === a);
+      return { name: tmap('area', a), v: ds.reduce((s, d) => s + d.mmboe, 0), sub: t('findsNFinds', ds.length), color: COLORS.accent };
+    });
+    const byProduct = [
+      { name: t('prodGas'), v: sumBy((r) => r.gas) * BBL, sub: t('unitBcm', nf(sumBy((r) => r.gas), 0)), color: COLORS.gas },
+      { name: t('prodOilCond'), v: sumBy((r) => (r.oil || 0) + (r.cond || 0)) * BBL, sub: t('unitMcm', nf(sumBy((r) => (r.oil || 0) + (r.cond || 0)), 0)), color: COLORS.oil },
+      { name: 'NGL', v: sumBy((r) => r.ngl) * 1.9 * BBL, sub: t('unitMt', nf(sumBy((r) => r.ngl), 1)), color: COLORS.ngl },
+    ];
+    const sideList = (items) => {
+      const tot = items.reduce((s, i) => s + i.v, 0) || 1; const max = Math.max(...items.map((i) => i.v), 1);
+      return `<div class="fs-list">${items.map((i) => `<div class="fs-row">
+        <div class="fs-top"><span class="fs-name">${esc(i.name)}</span><span class="fs-val">${nf(i.v, 0)} <span class="muted">${pct(i.v / tot * 100, 0)}</span></span></div>
+        <div class="fs-track"><div style="width:${(i.v / max * 100).toFixed(1)}%;background:${i.color}"></div></div>
+        <div class="muted small">${esc(i.sub)}</div></div>`).join('')}</div>`;
+    };
     el.innerHTML = `<div class="title-row"><div><h1>${t('findsTitle')}</h1><p class="lead">${t('findsLead')}</p></div></div>
       <div class="kpis">
         <div class="kpi"><div class="l">${t('findsKpiN')}</div><div class="v">${all.length}</div><div class="s">${t('findsKpiNSub', est.length)}</div></div>
@@ -919,8 +938,15 @@
       </div>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('findsMap')}</h2><span class="muted">${t('findsMapSub')}</span></div>
-        <div id="finds-map" class="map finds-map" role="img" aria-label="${esc(t('findsMap'))}"></div>
-        <div class="legend"><span><i class="dot" style="background:${COLORS.oil}"></i>${t('legOil')}</span><span><i class="dot" style="background:${COLORS.gas}"></i>${t('legGas')}</span><span><i class="dot" style="background:${COLORS.mixed}"></i>${t('legMixed')}</span><span><i class="dot" style="background:transparent;border:1px solid ${COLORS.text};opacity:.6"></i>${t('findsMapFields')}</span></div>
+        <div class="finds-map-grid">
+          <div><div id="finds-map" class="map finds-map" role="img" aria-label="${esc(t('findsMap'))}"></div>
+            <div class="legend"><span><i class="dot" style="background:${COLORS.oil}"></i>${t('legOil')}</span><span><i class="dot" style="background:${COLORS.gas}"></i>${t('legGas')}</span><span><i class="dot" style="background:${COLORS.mixed}"></i>${t('legMixed')}</span><span><i class="dot" style="background:transparent;border:1px solid ${COLORS.text};opacity:.6"></i>${t('findsMapFields')}</span></div></div>
+          <aside class="finds-side">
+            <h3>${t('findsByArea')}</h3><p class="muted small">${t('findsSideUnit')}</p>${sideList(byArea)}
+            <h3>${t('findsByProduct')}</h3><p class="muted small">${t('findsSideUnit')}</p>${sideList(byProduct)}
+            <p class="muted small fs-note">${t('findsSideNote', est.length, nf(sumRes, 0))}</p>
+          </aside>
+        </div>
       </div>
       <div class="card section-gap">
         <div class="filters">

@@ -715,6 +715,12 @@ body.kb-open .mnav { display: none; }
 .pop-check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; font-size: 13px; line-height: 1.4; cursor: pointer; }
 .pop-check input { margin-top: 2px; }
 
+/* Futures: price history and outlook, 2000–2050 */
+.fut-price { height: 420px; }
+.fut-price-head { align-items: flex-start; gap: 12px; }
+.fut-price-head h2 { margin-bottom: 2px; }
+@media (max-width: 560px) { .fut-price { height: 360px; } .fut-price-head .seg { margin-top: 4px; } .fut-price-head .seg button { font-size: 13px; padding: 7px 12px; } }
+
 /* ===== Phones: polish (keep this block last so it wins) =====
    Tables use the full card width (edge-to-edge rows, like iOS lists), compact cells; tables that are still wider
    than the screen keep their first column in place while the rest scrolls, with a fade showing there is more. */

@@ -178,6 +178,8 @@ async function main() {
 // ---------- Historical prices, exchange rates and inflation (for the "Historisk" page) ----------
 // World Bank Commodity Price Data (Pink Sheet), annual nominal: Crude oil Brent ($/bbl) and Natural gas Europe ($/mmbtu)
 const WB_URL = 'https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Annual.xlsx';
+// Same source, monthly (fallback address; the build looks up the current one)
+const WB_MONTHLY_URL = 'https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx';
 // US CPI-U, all items (BLS), via FRED – used to express everything in real 2026 dollars
 const CPI_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL';
 // Norges Bank official exchange rates, annual average USD/NOK
@@ -203,6 +205,25 @@ async function buildHistory(useCache, lastFullYear) {
   const prices = rows.filter((r) => /^\d{4}$/.test(String(r[0])) && +r[0] >= 1960 && +r[0] <= lastFullYear)
     .map((r) => [+r[0], Math.round(+r[ib] * 100) / 100, Math.round(+r[ig] * 100) / 100]);
 
+  // This year so far (Futures charts): the average of the months the World Bank has published in its monthly file.
+  // The monthly file's address changes with each release, so it is read from the commodity markets page.
+  let ytd = null;
+  try {
+    let url = WB_MONTHLY_URL;
+    if (!(useCache && fs.existsSync(path.join(RAW, 'wb-monthly.xlsx')))) {
+      const page = await (await fetch('https://www.worldbank.org/en/research/commodity-markets', { headers: { 'User-Agent': 'feltverdi-data-build' } })).text();
+      const m = page.match(/https:\/\/thedocs\.worldbank\.org\/[^"']*CMO-Historical-Data-Monthly\.xlsx/);
+      if (m) url = m[0];
+    }
+    const mrows = readXlsx(await fetchRaw('wb-monthly.xlsx', url, useCache, true)).rows('Monthly Prices');
+    const mh = mrows.find((r) => r.includes('Crude oil, Brent'));
+    const mb = mh.indexOf('Crude oil, Brent'), mg = mh.indexOf('Natural gas, Europe');
+    const year = lastFullYear + 1;
+    const months = mrows.filter((r) => String(r[0]).startsWith(`${year}M`) && Number.isFinite(parseFloat(r[mb])) && Number.isFinite(parseFloat(r[mg])));
+    const avg = (i) => Math.round(months.reduce((s, r) => s + parseFloat(r[i]), 0) / months.length * 100) / 100;
+    if (months.length) ytd = { year, months: months.length, brent: avg(mb), gas: avg(mg) };
+  } catch (e) { console.warn('Prices so far this year unavailable:', e.message); }
+
   const cpiRows = (await fetchRaw('fred_cpi.csv', CPI_URL, useCache)).trim().split(/\r?\n/).slice(1).map((l) => l.split(','));
   const byYear = new Map();
   // Skip missing months (FRED leaves the value empty or '.', e.g. October 2025, which BLS never published because of the
@@ -217,7 +238,7 @@ async function buildHistory(useCache, lastFullYear) {
 
   const cpiBaseYear = Math.max(...cpi.map((c) => c[0]));
   const out = {
-    generated: new Date().toISOString().slice(0, 10), cpiBaseYear, prices, usdnok, cpi,
+    generated: new Date().toISOString().slice(0, 10), cpiBaseYear, prices, ytd, usdnok, cpi,
     sources: [
       { key: 'prices', name: 'World Bank – Commodity Price Data (The Pink Sheet), annual prices, nominal US dollars', series: 'Crude oil, UK Brent 38° API ($/bbl); Natural gas, Europe ($/mmbtu) – import border price, from April 2015 Netherlands TTF', url: 'https://www.worldbank.org/en/research/commodity-markets', note: `Updated ${updated}` },
       { key: 'fx', name: 'Norges Bank – official exchange rates, annual average', series: 'USD/NOK (EXR A.USD.NOK.SP)', url: 'https://www.norges-bank.no/en/topics/Statistics/exchange_rates/', note: '' },

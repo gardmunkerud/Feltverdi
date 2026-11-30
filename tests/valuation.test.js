@@ -348,6 +348,16 @@ test('new discoveries: cost model calibrated on real developments, sensible conc
 });
 
 // Futures page: every price series is sourced, dated and has a known price basis; the pipeline map has the main export routes.
+test('futures: price history from 2000 to this year (annual + year to date) for the 2000–2050 charts', () => {
+  const H = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'history.json'), 'utf8'));
+  const yrs = H.prices.filter((p) => p[0] >= 2000).map((p) => p[0]);
+  for (let y = 2000; y <= yrs[yrs.length - 1]; y++) assert.ok(yrs.includes(y), `price history missing ${y}`);
+  for (const [y, b, g] of H.prices.filter((p) => p[0] >= 2000)) assert.ok(b > 10 && b < 200 && g > 1 && g < 60, `${y}: Brent ${b}, gas ${g}`);
+  assert.ok(H.ytd && H.ytd.year === yrs[yrs.length - 1] + 1, 'this year so far follows the last full year');
+  assert.ok(H.ytd.months >= 1 && H.ytd.months <= 12 && H.ytd.brent > 10 && H.ytd.gas > 1, JSON.stringify(H.ytd));
+  assert.ok(H.cpi.some((c) => c[0] === 2025) && H.cpi.some((c) => c[0] === H.ytd.year), 'CPI for the 2025-dollar conversion');
+});
+
 test('futures: scenario data is sourced and consistent, pipelines include the export routes', () => {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', f), 'utf8'));
   const F = read('futures.json');

@@ -1060,6 +1060,7 @@
 
 
   // ----- Futures: price outlooks for oil and European gas, their effect on the shelf, and the gas pipelines -----
+  const FUT = { real: true }; // Futures price charts: history in real 2025 dollars (true) or nominal
   function viewFutures(el) {
     const F = state.futures;
     if (!F) { el.innerHTML = `<div class="empty">${t('loadError')}</div>`; return; }
@@ -1103,19 +1104,36 @@
     const C = dem.context || {};
     const E = state.energy;
 
+    // Price history (World Bank Pink Sheet, annual averages from 2000, plus this year so far) shown before the outlooks.
+    // Real: US CPI to 2025 dollars, the basis of the IEA and EIA scenarios; nominal: as traded.
+    const H = state.hist;
+    const cpiAt = new Map(((H && H.cpi) || []).map((c) => [c[0], c[1]]));
+    const defl = (y) => (FUT.real && cpiAt.get(2025) && cpiAt.get(y) ? cpiAt.get(2025) / cpiAt.get(y) : 1);
+    const histRows = ((H && H.prices) || []).filter((r) => r[0] >= 2000).map((r) => ({ y: r[0], b: r[1], g: r[2] }));
+    if (H && H.ytd) histRows.push({ y: H.ytd.year, b: H.ytd.brent, g: H.ytd.gas, ytd: true });
+    const histVal = (r, k) => (k === 'g' ? r.g * V.MMBTU_PER_BOE_GAS : r.b) * defl(r.y); // gas: USD/MMBtu → USD/boe
+    const histPoint = (k, key) => {
+      if (!histRows.length) return '';
+      const full = histRows.filter((r) => !r.ytd); const peak = full.reduce((m, r) => (histVal(r, k) > histVal(m, k) ? r : m));
+      const low = full.filter((r) => r.y >= 2010).reduce((m, r) => (histVal(r, k) < histVal(m, k) ? r : m));
+      const last = full[full.length - 1]; const now = histRows.find((r) => r.ytd);
+      return t(key, { peak: r0(histVal(peak, k)), peakY: peak.y, low: r0(histVal(low, k)), lowY: low.y, last: r0(histVal(last, k)), lastY: last.y,
+        now: now ? r0(histVal(now, k)) : null, nowY: now ? now.y : null, months: H.ytd ? H.ytd.months : 0, real: FUT.real });
+    };
+    const priceHead = (title, sub) => `<div class="card-head fut-price-head"><div><h2>${t(title)}</h2><span class="muted">${sub}</span></div>
+      <div class="seg seg-sm" role="group" aria-label="${esc(t('futDollars'))}"><button type="button" data-fut-real="1" class="${FUT.real ? 'on' : ''}">${t('futReal')}</button><button type="button" data-fut-real="0" class="${FUT.real ? '' : 'on'}">${t('futNominal')}</button></div></div>`;
+
     el.innerHTML = `<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
       <div class="kpis">
         <div class="kpi"><div class="l">${t('futKpiOil', 2028)}</div><div class="v">$${r1(at(ecbO, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r1(at(ecbO, 2026))}</div></div>
         <div class="kpi"><div class="l">${t('futKpiGas', 2028)}</div><div class="v">$${r0(gasBoe(ecbG, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r0(gasBoe(ecbG, 2026))}</div></div>
         <div class="kpi hl"><div class="l">${t('futKpiRange')}</div><div class="v">$${r0(at(steps, 2035))} / $${r0(at(steps, 2050))}</div><div class="s">${t('futKpiRangeSub')}</div></div>
       </div>
-      <div class="grid g-2 section-gap">
-        <div class="card"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-oil"></canvas></div>
-          <ul class="fut-points">${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(steps, 2035)), r0(at(steps, 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(ieaDem[0]))}</ul></div>
-        <div class="card"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div><div class="chart-box" style="height:340px"><canvas id="c-fut-gas"></canvas></div>
-          <ul class="fut-points">${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2050)))}</ul></div>
-      </div>
-      <p class="muted small">${t('futPoints')}</p>
+      <div class="card section-gap">${priceHead('futOilHist', t('futOilHistSub'))}<div class="chart-box fut-price"><canvas id="c-fut-oil"></canvas></div>
+        <ul class="fut-points">${histPoint('b', 'futHistOil')}${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(steps, 2035)), r0(at(steps, 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(ieaDem[0]))}</ul></div>
+      <div class="card section-gap">${priceHead('futGasHist', t('futGasSub', nf(eurusd, 2)))}<div class="chart-box fut-price"><canvas id="c-fut-gas"></canvas></div>
+        <ul class="fut-points">${histPoint('g', 'futHistGas')}${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2050)))}</ul></div>
+      <p class="muted small">${t('futPoints')} ${t('futHistNote', FUT.real, H && H.ytd ? H.ytd.months : 0)}</p>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('futValue')}</h2><span class="muted">${t('futValueSub')}</span></div>
         <div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColScen')}</th><th class="r">${t('futColOilP')}</th><th class="r">${t('futColGasP')}</th><th class="r">${t('futColShelf')}</th><th class="r">${t('futColVsNow')}</th><th></th></tr></thead><tbody>
@@ -1149,23 +1167,45 @@
       </div>`;
 
     // Charts: one line per source; years where a source gives no value are bridged (the points are the data).
-    const years = []; for (let y = 2025; y <= 2050; y++) years.push(y);
+    const years = []; for (let y = 2000; y <= 2050; y++) years.push(y);
+    const nowY = H && H.ytd ? H.ytd.year : new Date().getFullYear();
     const palette = { 'iea-steps': COLORS.accent, 'eia-cb': COLORS.ngl, wb: COLORS.text, ecb: COLORS.ink, nb: COLORS.neg };
+    // History: one solid line of annual averages; this year so far as an open circle.
+    const histLine = (k, color) => ({
+      type: 'line', label: t('futHistLbl'), data: years.map((y) => { const r = histRows.find((h) => h.y === y); return r ? histVal(r, k) : null; }),
+      borderColor: color, backgroundColor: color, borderWidth: 3, cubicInterpolationMode: 'monotone', order: -1, ytdYear: H && H.ytd ? H.ytd.year : null,
+      pointRadius: years.map((y) => (H && H.ytd && y === H.ytd.year ? 5 : 0)), pointBackgroundColor: COLORS.surface, pointBorderWidth: 2.5, pointHoverRadius: 5,
+    });
+    // "Today": a dashed line, with History to the left and Outlook to the right, and the outlook years shaded.
+    const todayLine = { id: 'futToday', beforeDatasetsDraw(ch) {
+      const i = years.indexOf(nowY); if (i < 0) return;
+      const x = ch.scales.x.getPixelForValue(i); const { top, bottom, right } = ch.chartArea; const g = ch.ctx;
+      g.save(); g.fillStyle = COLORS.grid; g.globalAlpha = 0.35; g.fillRect(x, top, right - x, bottom - top); g.globalAlpha = 1;
+      g.strokeStyle = COLORS.text; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke(); g.setLineDash([]);
+      g.fillStyle = COLORS.text; g.font = '600 11px Inter, system-ui, sans-serif'; g.textBaseline = 'top';
+      g.textAlign = 'right'; g.fillText(`← ${t('futHistory')}`, x - 6, top + 4); g.textAlign = 'left'; g.fillText(`${t('futOutlook')} →`, x + 6, top + 4);
+      g.restore();
+    } };
     const line = (s, val) => ({
       type: 'line', label: label(s), data: years.map((y) => { const v = at(s, y); return v == null ? null : val(v, s); }),
       borderColor: palette[s.id] || COLORS.text, backgroundColor: palette[s.id] || COLORS.text, spanGaps: true, tension: 0,
       borderWidth: s.kind === 'futures' ? 2.6 : 2, borderDash: s.kind === 'scenario' ? [6, 4] : s.kind === 'forecast' ? [2, 3] : [], pointRadius: 3.5, pointHoverRadius: 5,
     });
-    const yours = (v) => ({ type: 'line', label: t('futYours'), data: years.map(() => v), borderColor: COLORS.text, borderWidth: 1.5, borderDash: [2, 5], pointRadius: 0 });
+    const yours = (f) => ({ type: 'line', label: t('futYours'), data: years.map((y) => (y >= 2025 ? f(y) : null)), borderColor: COLORS.text, borderWidth: 1.5, borderDash: [2, 5], pointRadius: 0 });
     const opts = (unit, d) => ({
       maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
-      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 9 } }, y: { beginAtZero: true, ticks: { callback: (x) => nf(x) } } },
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, d)} ${unit}`) } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, callback(v, i) { const y = years[i]; return y % (this.chart.width < 560 ? 10 : 5) === 0 ? y : ''; } } },
+        y: { beginAtZero: true, ticks: { callback: (x) => nf(x) } },
+      },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}${c.dataset.ytdYear && years[c.dataIndex] === c.dataset.ytdYear ? ` (${t('futYtd', H.ytd.months)})` : ''}: ${nf(c.raw, d)} ${unit}`) } } },
     });
     if (window.Chart) {
-      charts.push(new Chart($('#c-fut-oil'), { data: { labels: years, datasets: [...oil.map((s) => line(s, (v) => v)), yours(state.a.brent)] }, options: opts('USD/bbl', 0) }));
-      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [...gas.map((s) => line(s, (v, x) => toUsdBoe(v, x.unit))), { ...yours(0), data: years.map((y) => gasUsd(V.gasEurAt({ ...V.DEFAULTS, ...state.a }, y))) }] }, options: opts('USD/boe', 0) }));
+      charts.push(new Chart($('#c-fut-oil'), { data: { labels: years, datasets: [histLine('b', COLORS.oil), ...oil.map((s) => line(s, (v) => v)), yours(() => state.a.brent)] }, options: opts('USD/bbl', 0), plugins: [todayLine] }));
+      charts.push(new Chart($('#c-fut-gas'), { data: { labels: years, datasets: [histLine('g', COLORS.gas), ...gas.map((s) => line(s, (v, x) => toUsdBoe(v, x.unit))), yours((y) => gasUsd(V.gasEurAt({ ...V.DEFAULTS, ...state.a }, y)))] }, options: opts('USD/boe', 0), plugins: [todayLine] }));
     }
+    $$('[data-fut-real]', el).forEach((b) => b.addEventListener('click', () => { FUT.real = b.dataset.futReal === '1'; route({ keepScroll: true }); }));
 
     // Use a scenario as the model's price assumptions.
     $$('.fut-use', el).forEach((b) => b.addEventListener('click', () => {

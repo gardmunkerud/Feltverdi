@@ -1500,7 +1500,7 @@
       <div class="card section-gap">
         <div class="card-head"><h2>${t('infraLines')}</h2><span class="muted">${t('infraLinesSub')}</span></div>
         <div class="tbl-wrap"><table class="infra-tbl"><thead><tr><th>${t('infraColLine')}</th><th class="col-med">${t('infraColMed')}</th><th>${t('infraColRoute')}</th><th class="r">${t('infraColKm')}</th><th class="r col-dim">${t('infraColDim')}</th><th class="col-op">${t('colOperator')}</th></tr></thead><tbody>
-          ${main.map((g) => `<tr><td>${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name.replace(/ Gassledning$/, ''))}</a>` : esc(g.name)}${g.building ? ` <span class="tag">${t('infraBuilding')}</span>` : ''}<span class="muted small infra-med-m">${esc(medium(g.medium))}</span></td>
+          ${main.map((g) => `<tr><td><strong class="infra-name">${esc(g.name.replace(/ Gassledning$/, ''))}</strong>${g.building ? ` <span class="tag">${t('infraBuilding')}</span>` : ''}<span class="muted small infra-med-m">${esc(medium(g.medium))}</span></td>
             <td class="col-med"><i class="med-dot" style="background:${g.medium === 'gas' ? COLORS.gas : g.medium === 'oil' ? COLORS.oil : COLORS.ngl}"></i>${esc(medium(g.medium))}</td>
             <td>${esc(g.from)} → ${esc(g.to)}${g.via.length ? `<span class="muted small infra-via">${t('infraVia', g.via.map(esc).join(', '))}</span>` : ''}</td><td class="r">${nf(g.km, 0)}</td><td class="r col-dim">${g.dim ? `${nf(g.dim, 0)}"` : '–'}</td><td class="col-op">${esc(shortCompany(g.operator || '–'))}</td></tr>`).join('')}
         </tbody></table></div>
@@ -1615,7 +1615,7 @@
     // Plants in Norway (squares) and receiving terminals abroad (circles).
     // Label sides chosen so terminal names stay clear of the pipeline and hub labels: the UK terminals and Dunkerque to the
     // west (over land), Kollsnes below its marker and Mongstad above (Sture sits between them).
-    const TERM_DIR = { 'St Fergus': narrow ? 'bottom' : 'left', Teesside: 'left', Easington: 'left', Dunkerque: 'left', Kollsnes: 'bottom', Mongstad: 'top', Emden: 'bottom' }; // Emden below, Dornum (30 km north) beside
+    const TERM_DIR = { 'St Fergus': narrow ? 'bottom' : 'left', Teesside: narrow ? 'right' : 'left', Easington: 'left', Dunkerque: 'left', Kollsnes: 'bottom', Mongstad: 'top', Emden: 'bottom' }; // Emden below, Dornum (30 km north) beside
     const OFFSET = { left: [-7, 0], right: [7, 0], bottom: [0, 6], top: [0, -6] };
     for (const tm of P.terminals) {
       const home = tm.country === 'NO';

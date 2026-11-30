@@ -737,7 +737,8 @@ body.kb-open .mnav { display: none; }
 @media (max-width: 900px) { .finds-map-grid { grid-template-columns: 1fr; gap: 24px; } }
 
 /* Infrastruktur: big pipeline map with layer switches, markers for platforms and riser platforms, pipeline table */
-.infra-map { height: 720px; border-radius: 14px; overflow: hidden; background: var(--bg); }
+.infra-map { height: 580px; border-radius: 14px; overflow: hidden; background: var(--bg); }
+.infra-tbl .infra-name { font-weight: 600; }
 .infra-layers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .infra-layer { appearance: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--surface); color: var(--text-2); font: inherit; font-size: 13.5px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
 .infra-layer.on { background: var(--surface-2); color: var(--text); border-color: transparent; font-weight: 600; }
@@ -763,9 +764,9 @@ i.mk.term-mark { width: 10px; height: 10px; }
 .infra-tbl td.r { white-space: nowrap; }
 .infra-tbl .med-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
 .infra-tbl .infra-med-m { display: none; }
-@media (max-width: 900px) { .infra-map { height: 560px; } .infra-tbl .col-op { display: none; } }
+@media (max-width: 900px) { .infra-map { height: 480px; } .infra-tbl .col-op { display: none; } }
 @media (max-width: 560px) {
-  .infra-map { height: 480px; }
+  .infra-map { height: 420px; }
   .infra-layers { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 0 20px 2px; scrollbar-width: none; }
   .infra-layers::-webkit-scrollbar { display: none; }
   .infra-layer { flex: none; padding: 8px 13px; }

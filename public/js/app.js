@@ -535,6 +535,7 @@
     const recBoe = f.rec ? f.rec.oe * BOE : 0;
     const facDec = V.facilityDecom(f);
     const decomAutoBoe = facDec != null && recBoe > 0 ? Math.max(facDec, 0.5 * recBoe) / recBoe : V.DEFAULTS.decomPerBoe;
+    const locField = { key: 'f:' + f.slug, name: f.name, lat: f.lat, lon: f.lon, hc: f.hc, area: f.area };
     el.innerHTML = explorerHead('field') + `
       <div class="title-row">
         <div>
@@ -564,6 +565,7 @@
       ${f.statusText ? (state.lang === 'nb' && f.statusTextNb
         ? `<figure class="sodir-status"><figcaption>${t('sodirStatusNb')}</figcaption><blockquote lang="nb">${esc(f.statusTextNb)}</blockquote></figure>`
         : `<figure class="sodir-status"><figcaption>${t('sodirStatus')}</figcaption><blockquote lang="en">${esc(f.statusText)}</blockquote></figure>`) : ''}
+      ${locCard(locField)}
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('prodChart')}</h2><span class="muted">${t('prodChartSub')}</span></div><div class="chart-box"><canvas id="c-prod"></canvas></div></div>
         <div class="card"><div class="card-head"><h2>${t('cfChart')}</h2><span class="muted">${t('cfChartSub', state.cur)}</span></div><div class="chart-box"><canvas id="c-cf"></canvas></div></div>
@@ -622,6 +624,7 @@
     $('#ov-reset', el).addEventListener('click', () => { delete state.overrides[slug]; store.set('ov', state.overrides); recompute(); route({ keepScroll: true }); });
     $('#csv', el).addEventListener('click', () => downloadCsv(f, v, k));
     drawFieldCharts(f, v, k);
+    drawLocMap(locField);
   }
 
   // Explains how the decline rate was chosen for a field in ordinary decline
@@ -1006,6 +1009,8 @@
     const plateauRate = prodYears.length ? Math.max(...prodYears.map((r) => kboed(r.q))) : 0;
     const lastYear = prodYears.length ? prodYears[prodYears.length - 1].year : null;
     const dev = v.devCostUsdM ?? (d.capex ? d.capex.usdM : 0);
+    const locFind = { key: 'd:' + d.id, name: d.name, lat: d.lat, lon: d.lon, hc: d.hc, area: d.area, depth: d.waterDepth,
+      host: d.concept === 'tieback' && d.host ? { ...d.host } : null };
     el.innerHTML = head + `
       <div class="kpis k6">
         <div class="kpi hl"><div class="l">${t('colNpv')}${k < 1 ? ` (${pct(k * 100, 1)})` : ''}</div><div class="v ${v.npv < 0 ? 'neg' : ''}">${money(v.npv * k)}</div><div class="s">${perBoe(v.npv, d.mmboe)} ${t('perBoe')}</div></div>
@@ -1016,6 +1021,7 @@
         <div class="kpi"><div class="l">${t('findKpiCost')}</div><div class="v">${money(dev * k)}</div><div class="s">${perBoe(dev, d.mmboe)} ${t('perBoe')}${ov.devCostUsdM != null ? ` · ${t('findYours')}` : ''}</div></div>
       </div>
       <p class="model-note">${t('findNote', v.firstYear, v.firstYear - (d.concept === 'tieback' ? 3 : 5), d.concept === 'tieback' ? 3 : 5, v.plateauYears, nf(v.decline * 100, 1), nf(d.mmboe, 0))}</p>
+      ${locCard(locFind)}
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('findProdChart')}</h2><span class="muted">${t('kboed')}</span></div><div class="chart-box"><canvas id="c-fprod"></canvas></div></div>
         <div class="card"><div class="card-head"><h2>${t('cfChart')}</h2><span class="muted">${t('cfChartSub', state.cur)}</span></div><div class="chart-box"><canvas id="c-fcf"></canvas></div></div>
@@ -1050,6 +1056,7 @@
     $('#fov-plat', el).addEventListener('change', (e) => setOv('plateauYears', e.target.value));
     $('#fov-dec', el).addEventListener('change', (e) => setOv('decline', e.target.value, 0.01));
     $('#fov-reset', el).addEventListener('click', () => { delete state.findOv[d.id]; store.set('fov', state.findOv); recompute(); route({ keepScroll: true }); });
+    drawLocMap(locFind);
 
     if (!window.Chart) return;
     const yrs = v.years.filter((r) => r.year <= (lastYear || v.firstYear) + 2);
@@ -1463,6 +1470,74 @@
   }
 
 
+
+  // ----- Location card on field and discovery pages: a map around the asset and the nearest fields and discoveries -----
+  const kmBetween = (a, b) => {
+    const R = 6371, rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  // Everything that can be on the map: fields not shut down and discoveries, each with its page link.
+  function locPlaces() {
+    const fields = state.data.fields.filter((f) => Number.isFinite(f.lat) && f.status !== 'Shut down')
+      .map((f) => ({ key: 'f:' + f.slug, name: f.name, lat: f.lat, lon: f.lon, href: `#/felt/${f.slug}`, kind: 'field', hc: f.hc, sub: tmap('status', f.status) }));
+    const finds = ((state.finds && state.finds.discoveries) || []).filter((d) => Number.isFinite(d.lat))
+      .map((d) => ({ key: 'd:' + d.id, name: d.name, lat: d.lat, lon: d.lon, href: `#/funn/${d.id}`, kind: 'find', hc: d.hc, sub: t('searchFind') }));
+    return fields.concat(finds);
+  }
+  // asset: { key, name, lat, lon, hc, area, depth?, host? ({ name, slug, km }) }
+  function locCard(a) {
+    if (!Number.isFinite(a.lat)) return '';
+    const near = locPlaces().filter((p) => p.key !== a.key).map((p) => ({ ...p, km: kmBetween(a, p) })).sort((x, y) => x.km - y.km).slice(0, 6);
+    const ns = (v, pos, neg) => `${nf(Math.abs(v), 2)}° ${v >= 0 ? pos : neg}`;
+    const sub = [tmap('area', a.area), `${ns(a.lat, 'N', 'S')}, ${ns(a.lon, t('east'), t('west'))}`, a.depth ? t('locDepth', nf(a.depth, 0)) : ''].filter(Boolean).join(' · ');
+    return `<div class="card section-gap">
+      <div class="card-head"><h2>${t('locTitle')}</h2><span class="muted">${esc(sub)}</span></div>
+      <div class="loc-grid">
+        <div id="loc-map" class="loc-map" role="img" aria-label="${esc(t('locTitle'))}: ${esc(a.name)}"></div>
+        <aside class="loc-side">
+          ${a.host ? `<p class="loc-host">${t('locHost', `<a href="#/felt/${esc(a.host.slug)}">${esc(a.host.name)}</a>`, a.host.km, !!a.host.planned)}</p>` : ''}
+          <h3>${t('locNear')}</h3>
+          <ul class="loc-near">${near.map((p) => `<li><a href="${p.href}">${esc(p.name)}</a><span class="muted">${esc(p.sub)}</span><span class="km">${nf(p.km, 0)} km</span></li>`).join('')}</ul>
+        </aside>
+      </div>
+    </div>`;
+  }
+  function drawLocMap(a) {
+    const box = $('#loc-map');
+    if (!box || !window.L) return;
+    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 11, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] })
+      .setView([a.lat, a.lon], 6.5); // a view first: Leaflet needs one before lines are added
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> · Sodir');
+    if (state.coast) L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map);
+    // Neighbours: fields as small grey dots, discoveries as dashed rings; hover for the name, click to open.
+    for (const p of locPlaces()) {
+      if (p.key === a.key) continue;
+      const find = p.kind === 'find';
+      L.circleMarker([p.lat, p.lon], { radius: find ? 4 : 4.5, color: COLORS.text, weight: 1, opacity: 0.5, fillColor: COLORS.text, fillOpacity: find ? 0 : 0.25, dashArray: find ? '2 2' : null }).addTo(map)
+        .bindTooltip(`${esc(p.name)} · ${esc(p.sub)}`, { className: 'fv-tip', direction: 'top' })
+        .on('click', () => { location.hash = p.href; });
+    }
+    // Planned host of a tie-back: a dashed line to it, labelled.
+    let host = null;
+    if (a.host) host = state.data.fields.find((f) => f.slug === a.host.slug && Number.isFinite(f.lat));
+    if (host) {
+      L.polyline([[a.lat, a.lon], [host.lat, host.lon]], { color: COLORS.accent, weight: 2, dashArray: '6 5', opacity: 0.9, interactive: false }).addTo(map);
+      L.circleMarker([host.lat, host.lon], { radius: 6, color: COLORS.accent, weight: 2, fillColor: COLORS.surface, fillOpacity: 1 }).addTo(map)
+        .bindTooltip(esc(host.name), { permanent: true, direction: 'right', offset: [8, 0], className: 'term-label' })
+        .on('click', () => { location.hash = `#/felt/${host.slug}`; });
+    }
+    // The asset itself: a halo, a solid dot in its type colour and its name.
+    const c = hcColor({ hc: a.hc || 'OIL', status: 'Producing' });
+    L.circleMarker([a.lat, a.lon], { radius: 16, stroke: false, fillColor: c, fillOpacity: 0.18, interactive: false }).addTo(map);
+    L.circleMarker([a.lat, a.lon], { radius: 8, color: COLORS.surface, weight: 2.5, fillColor: c, fillOpacity: 1 }).addTo(map)
+      .bindTooltip(`<strong>${esc(a.name)}</strong>`, { permanent: true, direction: 'top', offset: [0, -10], className: 'term-label loc-label' });
+    // View: the asset (and its host) with enough sea and coast around it to see where it is.
+    const pts = [[a.lat, a.lon]]; if (host) pts.push([host.lat, host.lon]);
+    map.fitBounds(L.latLngBounds(pts).pad(host ? 0.6 : 0), { padding: [40, 40], maxZoom: 7 });
+    if (!host) map.setView([a.lat, a.lon], box.clientWidth < 500 ? 6 : 6.5);
+  }
 
   // Map of the discoveries on the Nye funn page: circles sized by resources, coloured by type; producing fields faint.
   function drawFindsMap(rows) {

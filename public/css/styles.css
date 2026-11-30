@@ -734,6 +734,20 @@ body.kb-open .mnav { display: none; }
 .fs-track > div { height: 100%; border-radius: 4px; }
 @media (max-width: 900px) { .finds-map-grid { grid-template-columns: 1fr; gap: 24px; } }
 
+/* Location card on field and discovery pages: map left, nearest fields and discoveries right */
+.loc-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(240px, 1fr); gap: 32px; align-items: start; }
+.loc-map { height: 400px; border-radius: 14px; overflow: hidden; background: var(--bg); }
+.loc-side h3 { font-size: 15px; margin: 0 0 8px; letter-spacing: -0.01em; }
+.loc-host { margin: 0 0 18px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.45; }
+.loc-near { list-style: none; margin: 0; padding: 0; }
+.loc-near li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
+.loc-near li:last-child { border-bottom: 0; }
+.loc-near a { font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loc-near .muted { grid-column: 1; font-size: 12.5px; }
+.loc-near .km { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.leaflet-tooltip.loc-label { font-size: 13px; }
+@media (max-width: 900px) { .loc-grid { grid-template-columns: 1fr; gap: 20px; } .loc-map { height: 340px; } }
+
 /* Futures: price history and outlook, 2000–2050 */
 .fut-price { height: 420px; }
 .fut-price-head { align-items: flex-start; gap: 12px; }

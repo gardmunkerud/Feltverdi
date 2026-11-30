@@ -621,7 +621,7 @@ th .info { text-transform: none; letter-spacing: 0; }
 
 /* Rankings on phones: name, value and value per boe only – the rest is secondary and pushed the value off-screen */
 @media (max-width: 560px) {
-  .rank-tbl .col-area, .rank-tbl .col-status, .rank-tbl .col-operator, .rank-tbl .col-prod, .rank-tbl .col-end, .rank-tbl .col-rem, .rank-tbl .col-operated { display: none; }
+  .rank-tbl .col-area, .rank-tbl .col-status, .rank-tbl .col-operator, .rank-tbl .col-prod, .rank-tbl .col-end, .rank-tbl .col-operated, .rank-companies .col-rem { display: none; }
   .rank-tbl td.col-name { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (max-width: 560px) {

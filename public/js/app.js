@@ -835,13 +835,13 @@
     const tabs = `<div class="seg" role="tablist"><button type="button" data-tab="fields" class="${R.tab === 'fields' ? 'on' : ''}">${t('rankFields')}</button><button type="button" data-tab="companies" class="${R.tab === 'companies' ? 'on' : ''}">${t('rankCompanies')}</button></div>`;
     let rows, cols;
     if (R.tab === 'fields') {
-      rows = state.data.fields.map((f) => { const v = state.vals.get(f.slug); return { href: `#/felt/${f.slug}`, name: f.name, area: tmap('area', f.area), areaKey: f.area, status: tmap('status', f.status), statusKey: f.status, operator: shortCompany(f.operator), rem: v.remBoe, prod: kboed(v.q0), npv: v.npv, perBoe: v.remBoe > 0 ? v.npv / v.remBoe : -Infinity, end: v.endYear || 0 }; })
+      rows = state.data.fields.map((f) => { const v = state.vals.get(f.slug); return { href: `#/felt/${f.slug}`, name: f.name, area: tmap('area', f.area), areaKey: f.area, status: tmap('status', f.status), statusKey: f.status, operator: shortCompany(f.operator), rem: v.remBoe, prod: kboed(v.q0), npv: v.npv, end: v.endYear || 0 }; })
         .filter((r) => (!R.q || r.name.toLowerCase().includes(R.q.toLowerCase())) && (!R.area || r.areaKey === R.area) && (!R.status || r.statusKey === R.status));
-      cols = [['name', t('colField')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValue'), 'r'], ['perBoe', t('colPerBoe'), 'r'], ['end', t('colEnd'), 'r']];
+      cols = [['name', t('colField')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValue'), 'r'], ['end', t('colEnd'), 'r']];
     } else {
-      rows = state.companies.map((c) => { const v = companyValue(c.name); return { href: `#/selskap/${c.slug}`, name: c.name, fields: v.rows.length, operated: v.operated, finds: v.findsNpv, nFinds: v.finds.length, total: v.total, rem: v.remBoe, prod: kboed(v.q0), npv: v.npv, perBoe: v.remBoe > 0 ? v.npv / v.remBoe : -Infinity }; })
+      rows = state.companies.map((c) => { const v = companyValue(c.name); return { href: `#/selskap/${c.slug}`, name: c.name, fields: v.rows.length, operated: v.operated, finds: v.findsNpv, nFinds: v.finds.length, total: v.total, rem: v.remBoe, prod: kboed(v.q0), npv: v.npv }; })
         .filter((r) => (r.fields || r.nFinds) && (!R.q || r.name.toLowerCase().includes(R.q.toLowerCase())));
-      cols = [['name', t('company')], ['fields', t('colFields'), 'r'], ['operated', t('operator'), 'r'], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValueFields'), 'r'], ['finds', t('colFinds'), 'r'], ['total', t('colTotal'), 'r'], ['perBoe', t('colPerBoe'), 'r']];
+      cols = [['name', t('company')], ['fields', t('colFields'), 'r'], ['operated', t('operator'), 'r'], ['rem', t('colRem'), 'r'], ['prod', t('colProd', y), 'r'], ['npv', t('colValueFields'), 'r'], ['finds', t('colFinds'), 'r'], ['total', t('colTotal'), 'r']];
     }
     const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : R.tab === 'companies' ? 'total' : 'npv';
     rows.sort((a, b) => { const x = a[sortKey], z = b[sortKey]; const c = typeof x === 'string' ? x.localeCompare(z, 'nb') : x - z; return R.asc ? c : -c; });
@@ -850,7 +850,6 @@
       if (k === 'finds') return r.nFinds ? `<span class="${r.finds < 0 ? 'neg' : ''}" title="${esc(t('nFindsTip', r.nFinds))}">${money(r.finds, { bare: true })}</span>` : '–';
       if (k === 'total') return `<strong class="${r.total < 0 ? 'neg' : ''}">${money(r.total, { bare: true })}</strong>`;
       if (k === 'npv') return `<span class="${r.npv < 0 ? 'neg' : ''}">${money(r.npv, { bare: true })}</span>`;
-      if (k === 'perBoe') return Number.isFinite(r.perBoe) ? nf(toCur(r.perBoe), state.cur === 'NOK' ? 0 : 1) : '–';
       if (k === 'rem') return nf(r.rem, 1);
       if (k === 'prod') return nf(r.prod, 1);
       if (k === 'end') return r.end || '–';
@@ -862,9 +861,8 @@
           <input type="search" id="rq" placeholder="${t('search')}" value="${esc(R.q)}" aria-label="${t('search')}">
           ${R.tab === 'fields' ? `<select id="ra" aria-label="${t('filterArea')}"><option value="">${t('filterArea')}</option>${['North sea', 'Norwegian sea', 'Barents sea'].map((a) => `<option value="${a}"${R.area === a ? ' selected' : ''}>${tmap('area', a)}</option>`).join('')}</select>
           <select id="rs" aria-label="${t('filterStatus')}"><option value="">${t('filterStatus')}</option>${['Producing', 'Approved for production', 'Shut down'].map((s) => `<option value="${s}"${R.status === s ? ' selected' : ''}>${tmap('status', s)}</option>`).join('')}</select>` : ''}
-          <span class="muted" style="align-self:center;margin-left:auto">${rows.length} · ${state.cur} ${t('mn')}/${t('bn')}</span>
         </div>
-        <div class="tbl-wrap"><table class="rank-tbl"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
+        <div class="tbl-wrap"><table class="rank-tbl rank-${R.tab}"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map((r) => `<tr class="link" data-href="${r.href}">${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>
       </div>`;
     $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { R.tab = b.dataset.tab; R.sort = R.tab === 'companies' ? 'total' : 'npv'; R.asc = false; route(); }));

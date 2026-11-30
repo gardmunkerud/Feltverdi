@@ -358,7 +358,9 @@
       </div>`;
     animateBars(el);
     const items = fields.map((f) => ({ name: f.name, sub: `${t('modeField')} · ${tmap('area', f.area)}`, href: `#/felt/${f.slug}` }))
-      .concat(state.companies.map((c) => ({ name: c.name, sub: `${t('modeCompany')} · ${c.fields} ${t('nFields').toLowerCase()}`, href: `#/selskap/${c.slug}` })));
+      .concat(state.companies.map((c) => ({ name: c.name, sub: `${t('modeCompany')} · ${c.fields} ${t('nFields').toLowerCase()}`, href: `#/selskap/${c.slug}` })))
+      // Discoveries without a PDO (Nye funn), also found by their well code (e.g. 7324/8-1)
+      .concat(((state.finds && state.finds.discoveries) || []).map((d) => ({ name: d.name, alt: d.wellName, sub: `${t('searchFind')} · ${tmap('area', d.area)}`, href: `#/funn/${d.id}` })));
     picker($('#hero-picker', el), items, t('heroSearchPh'), (i) => { location.hash = i.href; }, 'hero-list');
     $('#all-companies', el).addEventListener('click', () => { state.rank.tab = 'companies'; state.rank.sort = 'total'; state.rank.asc = false; });
     drawMap();
@@ -454,7 +456,8 @@
     const draw = () => {
       const q = fold(input.value.trim());
       // matches at the start of the name (or a word) rank first; æøå match ae/o/a too
-      const score = (i) => { const n = fold(i.name); if (!q) return 1; if (n.startsWith(q)) return 3; if (n.includes(' ' + q)) return 2; return n.includes(q) ? 1 : 0; };
+      const sc = (s) => { const n = fold(s); if (!q) return 1; if (n.startsWith(q)) return 3; if (n.includes(' ' + q)) return 2; return n.includes(q) ? 1 : 0; };
+      const score = (i) => Math.max(sc(i.name), i.alt ? sc(i.alt) : 0); // alt: another name to match on (a discovery's well code)
       shown = items.map((i) => [i, score(i)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).map(([i]) => i).slice(0, 60);
       list.innerHTML = shown.map((i, n) => `<button type="button" role="option" data-n="${n}" class="${n === hi ? 'hi' : ''}"><span>${esc(i.name)}</span><span class="sub">${esc(i.sub || '')}</span></button>`).join('') || `<div class="empty">–</div>`;
       list.hidden = false; input.setAttribute('aria-expanded', 'true');

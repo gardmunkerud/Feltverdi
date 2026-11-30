@@ -16,7 +16,8 @@
     "build:discoveries": "node scripts/build-discoveries.js",
     "build:pipelines": "node scripts/build-pipelines.js",
     "build:energy": "node scripts/build-energy.js",
-    "build:prices": "node scripts/build-prices.js"
+    "build:prices": "node scripts/build-prices.js",
+    "build:coast-detail": "node scripts/build-coast-detail.js"
   },
   "engines": {
     "node": ">=20"

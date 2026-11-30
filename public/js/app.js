@@ -261,6 +261,12 @@
     charts.forEach((c) => c.destroy()); charts = [];
     if (map) { map.remove(); map = null; }
   }
+  // Maps: a click on a map (its zoom buttons included) gives the map keyboard focus, and the browser then scrolls the
+  // page to show the whole map when it does not fit on screen – the page jumped. Focus without scrolling, on every map.
+  if (window.L) L.Map.addInitHook(function () {
+    const c = this._container;
+    c.focus = (opts) => HTMLElement.prototype.focus.call(c, { ...(opts || {}), preventScroll: true });
+  });
   if (window.Chart) {
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.color = COLORS.text;
@@ -1425,6 +1431,7 @@
   function pipelineGroups(P) {
     const by = new Map();
     for (const f of P.features) {
+      if (f.properties.connector) continue; // the unmapped last stretches are not counted in lengths or routes
       const p = f.properties; const k = p.name;
       if (!by.has(k)) by.set(k, { name: k, medium: p.medium, km: 0, dim: 0, segs: [], operator: p.operator, url: p.url, building: true });
       const g = by.get(k);
@@ -1504,20 +1511,62 @@
   // A text label on the map, placed to one side of its point (pl-l, pl-r, pl-t). The text sits in an inner element:
   // Leaflet positions the marker itself with a CSS transform, which would override the side offset.
   const mapLabel = (text, cls) => L.divIcon({ className: 'map-label-anchor', html: `<span class="pipe-label ${cls}">${esc(text)}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] });
+  // Zoomed in close over a plant or terminal (zoom 9+), the base map's Natural Earth outline is far too coarse – it puts
+  // Kårstø and Kollsnes in the sea. There the detailed coastline (OpenStreetMap, built into data/coast/ per area by
+  // scripts/build-coast-detail.js) is drawn instead, as a fine outline; the area is loaded only when first needed.
+  const COAST_DETAIL_ZOOM = 9;
+  function wireCoastDetail(m, coarse) {
+    const detail = L.layerGroup().addTo(m); const renderer = L.canvas({ padding: 0.4 });
+    const files = state.coastFiles || (state.coastFiles = new Map());
+    let shown = ''; let busy = false; let credited = false;
+    const update = async () => {
+      if (busy || !m._loaded) return;
+      const c = m.getCenter(); const z = m.getZoom();
+      let areas = [];
+      if (z >= COAST_DETAIL_ZOOM) {
+        if (!state.coastIndex) {
+          busy = true;
+          try { const r = await fetch(dataUrl('coast/index.json')); state.coastIndex = r.ok ? await r.json() : { areas: [] }; } catch { state.coastIndex = { areas: [] }; }
+          busy = false; if (map !== m) return;
+        }
+        areas = state.coastIndex.areas.filter((a) => c.lat >= a.bbox[0] && c.lat <= a.bbox[2] && c.lng >= a.bbox[1] && c.lng <= a.bbox[3]);
+      }
+      const key = areas.map((a) => a.file).join('|');
+      if (key === shown) return;
+      for (const a of areas) {
+        if (files.has(a.file)) continue;
+        busy = true;
+        try { const r = await fetch(dataUrl('coast/' + a.file)); files.set(a.file, r.ok ? await r.json() : { lines: [] }); } catch { files.set(a.file, { lines: [] }); }
+        busy = false; if (map !== m) return;
+      }
+      shown = key; detail.clearLayers();
+      for (const a of areas) L.polyline(files.get(a.file).lines.map((l) => l.map(([x, y]) => [y, x])), { renderer, color: COLORS.text, weight: 1.1, opacity: 0.75, interactive: false }).addTo(detail);
+      if (coarse) coarse.setStyle({ fillOpacity: areas.length ? 0 : 1 });
+      if (areas.length && !credited) { m.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'); credited = true; }
+      if (!areas.length && credited) { m.attributionControl.removeAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'); credited = false; }
+      update(); // the view may have moved while an area was loading
+    };
+    m.on('moveend zoomend', update);
+  }
   function drawInfraMap() {
     const box = $('#infra-map');
     const P = state.pipelines;
     if (!box || !window.L || !P) return;
     const narrow = box.clientWidth < 560;
-    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 11, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
+    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 13, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
     map.attributionControl.setPrefix(false);
     map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> · Sodir');
-    if (state.coast) L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map);
-    const tip = (p) => `<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${esc([p.from, p.to].filter(Boolean).map(facTitle).join(' → '))}${p.operator ? `<br>${esc(shortCompany(p.operator))}` : ''}`;
+    const coarse = state.coast ? L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map) : null;
+    wireCoastDetail(map, coarse);
+    // A connector is the last stretch into a plant that Sodir's map leaves out (e.g. Kalstø–Kårstø): drawn as a thin
+    // dashed straight line and labelled as such.
+    const tip = (p) => `<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${p.connector ? esc(t('infraConnector', nf(p.gapKm, 1), p.terminal)) : esc([p.from, p.to].filter(Boolean).map(facTitle).join(' → '))}${p.operator ? `<br>${esc(shortCompany(p.operator))}` : ''}`;
+    const conn = (f, style) => (f.properties.connector ? { ...style, weight: Math.min(style.weight, 2), opacity: 0.75, dashArray: '2 5' } : style);
     const lineLayer = (features, style) => L.geoJSON({ type: 'FeatureCollection', features }, {
-      style, onEachFeature: (f, l) => { l.bindTooltip(tip(f.properties), { className: 'fv-tip', sticky: true }); if (f.properties.url) l.on('click', () => window.open(f.properties.url, '_blank', 'noopener')); },
+      style: (f) => conn(f, style(f)), onEachFeature: (f, l) => { l.bindTooltip(tip(f.properties), { className: 'fv-tip', sticky: true }); if (f.properties.url) l.on('click', () => window.open(f.properties.url, '_blank', 'noopener')); },
     });
     const gas = P.features.filter((f) => f.properties.medium === 'gas');
+    const gasMapped = gas.filter((f) => !f.properties.connector); // for placing labels
     const layers = {
       liquids: lineLayer(P.features.filter((f) => f.properties.medium !== 'gas'), (f) => ({ color: f.properties.medium === 'oil' ? COLORS.oil : COLORS.ngl, weight: f.properties.dim >= 20 ? 2.4 : 1.6, opacity: 0.85, dashArray: f.properties.building ? '4 4' : null })),
       gas: L.layerGroup([
@@ -1536,7 +1585,7 @@
     for (const [name, [la, lo, side]] of Object.entries(LABEL_AT)) {
       if (narrow && (name === 'Langeled' || name === 'Vesterled')) continue;
       let best = null;
-      for (const x of gas.filter((g) => g.properties.name === name)) for (const line of x.geometry.coordinates) for (const [lon, lat] of line) {
+      for (const x of gasMapped.filter((g) => g.properties.name === name)) for (const line of x.geometry.coordinates) for (const [lon, lat] of line) {
         const d = (lat - la) ** 2 + ((lon - lo) * Math.cos((la * Math.PI) / 180)) ** 2;
         if (!best || d < best.d) best = { d, lat, lon };
       }
@@ -1566,7 +1615,7 @@
     // Plants in Norway (squares) and receiving terminals abroad (circles).
     // Label sides chosen so terminal names stay clear of the pipeline and hub labels: the UK terminals and Dunkerque to the
     // west (over land), Kollsnes below its marker and Mongstad above (Sture sits between them).
-    const TERM_DIR = { 'St Fergus': narrow ? 'bottom' : 'left', Teesside: 'left', Easington: 'left', Dunkerque: 'left', Kollsnes: 'bottom', Mongstad: 'top' };
+    const TERM_DIR = { 'St Fergus': narrow ? 'bottom' : 'left', Teesside: 'left', Easington: 'left', Dunkerque: 'left', Kollsnes: 'bottom', Mongstad: 'top', Emden: 'bottom' }; // Emden below, Dornum (30 km north) beside
     const OFFSET = { left: [-7, 0], right: [7, 0], bottom: [0, 6], top: [0, -6] };
     for (const tm of P.terminals) {
       const home = tm.country === 'NO';

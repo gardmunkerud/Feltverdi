@@ -12,7 +12,11 @@ const RAW = path.join(__dirname, '..', 'data', 'raw', 'pipelines.geojson');
 // Landing terminals for Norwegian gas, oil and condensate, with their positions. (Taken from a fixed list: Sodir
 // draws some pipelines from the terminal outwards, so a pipeline's last point is not always the terminal.)
 const TERMINALS = {
-  EMDEN: { name: 'Emden/Dornum', country: 'DE', lat: 53.5, lon: 7.3 }, DUNKERQUE: { name: 'Dunkerque', country: 'FR', lat: 51.03, lon: 2.2 },
+  // Emden takes Norpipe; Europipe I and II land at the Europipe terminal in Dornum, 30 km north (Sodir names both lines'
+  // destination EMDEN, but they end 2 km from the Dornum terminal). Dunkerque: the Franpipe terminal at Loon-Plage, where
+  // the line ends – Sodir's point for DUNKERQUE lies 14 km east of it, so this one keeps its fixed position.
+  EMDEN: { name: 'Emden', country: 'DE', lat: 53.38, lon: 7.22 }, DORNUM: { name: 'Dornum', country: 'DE', lat: 53.669, lon: 7.438, sodir: 'EUROPIPE' },
+  DUNKERQUE: { name: 'Dunkerque', country: 'FR', lat: 51.0456, lon: 2.2514, keep: true },
   ZEEBRUGGE: { name: 'Zeebrugge', country: 'BE', lat: 51.33, lon: 3.2 }, EASINGTON: { name: 'Easington', country: 'GB', lat: 53.65, lon: 0.12 },
   'ST.FERGUS': { name: 'St Fergus', country: 'GB', lat: 57.57, lon: -1.84 }, TEESSIDE: { name: 'Teesside', country: 'GB', lat: 54.62, lon: -1.17 },
   KÅRSTØ: { name: 'Kårstø', country: 'NO', lat: 59.27, lon: 5.52 }, KOLLSNES: { name: 'Kollsnes', country: 'NO', lat: 60.55, lon: 4.84 },
@@ -21,19 +25,25 @@ const TERMINALS = {
   STURE: { name: 'Sture', country: 'NO', lat: 60.62, lon: 4.85 }, 'Niechorze-Pogorzelica, Polen': { name: 'Niechorze (Baltic Pipe)', country: 'PL', lat: 54.1, lon: 15.07 },
 };
 
-// Fewer points: keep a vertex only when it is ~1 km from the last one kept; 3 decimals (~100 m).
-function thin(line) {
-  const out = [];
-  for (const [x, y] of line) {
-    const p = [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
-    const prev = out[out.length - 1];
-    if (!prev || Math.hypot((p[0] - prev[0]) * Math.cos((p[1] * Math.PI) / 180), p[1] - prev[1]) > 0.009) out.push(p);
-  }
-  const last = line[line.length - 1];
-  const end = [Math.round(last[0] * 1000) / 1000, Math.round(last[1] * 1000) / 1000];
-  if (out.length < 2 || out[out.length - 1][0] !== end[0] || out[out.length - 1][1] !== end[1]) out.push(end);
-  return out;
+// Every vertex Sodir maps (about 4 200 for the whole network), at 5 decimals (~1 m): the lines stay true when zoomed in
+// to a plant. (An earlier version kept one point per km at ~100 m precision, so lines stopped short of the terminals.)
+const full = (line) => line.map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]);
+const kmBetween = ([x1, y1], [x2, y2]) => {
+  const r = Math.PI / 180; const h = Math.sin(((y2 - y1) * r) / 2) ** 2 + Math.cos(y1 * r) * Math.cos(y2 * r) * Math.sin(((x2 - x1) * r) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+// Terminal positions from Sodir's own facility register (the fixed list above is the fallback).
+function sodirPositions() {
+  const file = path.join(__dirname, '..', 'data', 'raw', 'facility_fixed.csv');
+  if (!fs.existsSync(file)) return new Map();
+  const deg = (d, m, s, code) => (+d + +m / 60 + +s / 3600) * (/[SW]/.test(code) ? -1 : 1);
+  return new Map(parseCsv(fs.readFileSync(file, 'utf8')).filter((r) => r.fclKind === 'ONSHORE FACILITY')
+    .map((r) => [r.fclName.trim(), { lat: +deg(r.fclNsDeg, r.fclNsMin, r.fclNsSec, r.fclNsCode).toFixed(5), lon: +deg(r.fclEwDeg, r.fclEwMin, r.fclEwSec, r.fclEwCode).toFixed(5) }]));
 }
+// Sodir maps some pipelines only to their landfall: Statpipe, Åsgard Transport and the Sleipner condensate line stop at
+// Kalstø on Karmøy, about 20 km from the Kårstø plant they belong to. Such a missing last stretch (over CONNECT_KM) is
+// added as a separate, marked connector – a straight dashed line from the end Sodir maps to the terminal.
+const CONNECT_KM = 0.3;
 
 // Offshore installations on the Norwegian shelf in service, from Sodir's facility list (data/raw/facility_fixed.csv,
 // fetched by build-data). Platforms and floating units that process, drill or produce, and the riser platforms of the
@@ -89,25 +99,39 @@ async function build({ useCache = false } = {}) {
   }
   const features = [];
   const terminals = new Map();
+  const pos = sodirPositions();
+  const termAt = (key) => {
+    const t = TERMINALS[key]; if (!t) return null;
+    const s = !t.keep && pos.get(t.sodir || key);
+    const { sodir, keep, ...rest } = t; void sodir; void keep;
+    return s ? { ...rest, lat: s.lat, lon: s.lon } : rest;
+  };
+  const connectors = [];
   for (const f of gj.features ?? []) {
     const p = f.properties ?? {};
     if (!f.geometry || !['IN SERVICE', 'INSTALLATION'].includes(p.pplCurrentPhase)) continue;
     if (!['Gas', 'Oil', 'Condensate'].includes(p.pplMedium)) continue; // CO2 injection lines are not export routes
-    const lines = (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates).map(thin).filter((l) => l.length > 1);
+    const lines = (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates).map(full).filter((l) => l.length > 1);
     if (!lines.length) continue;
     const name = ((p.pplMapLabel || p.pplBelongsToName || '').trim() || (p.fclNameTo && /Polen/.test(p.fclNameTo) ? 'Baltic Pipe' : p.pplName)).replace(/^Statpipie$/, 'Statpipe'); // Sodir has a typo on one segment
-    features.push({
-      type: 'Feature',
-      properties: { name, medium: p.pplMedium.toLowerCase(), dim: p.pplDimension || null, from: p.fclNameFrom || null, to: p.fclNameTo || null, operator: p.cmpLongName || null, building: p.pplCurrentPhase === 'INSTALLATION', url: p.pplFactPageUrl || null },
-      geometry: { type: 'MultiLineString', coordinates: lines },
-    });
-    const t = TERMINALS[p.fclNameTo];
-    if (t) {
-      const k = t.name;
-      if (!terminals.has(k)) terminals.set(k, { ...t, media: new Set() });
-      terminals.get(k).media.add(p.pplMedium.toLowerCase());
+    const props = { name, medium: p.pplMedium.toLowerCase(), dim: p.pplDimension || null, from: p.fclNameFrom || null, to: p.fclNameTo === 'EMDEN' && /^Europipe/.test(name) ? 'DORNUM' : p.fclNameTo || null, operator: p.cmpLongName || null, building: p.pplCurrentPhase === 'INSTALLATION', url: p.pplFactPageUrl || null };
+    features.push({ type: 'Feature', properties: props, geometry: { type: 'MultiLineString', coordinates: lines } });
+    for (const raw of [p.fclNameTo, p.fclNameFrom]) {
+      const key = raw === 'EMDEN' && /^Europipe/.test(name) ? 'DORNUM' : raw;
+      const t = termAt(key);
+      if (!t) continue;
+      if (raw === p.fclNameTo) {
+        if (!terminals.has(t.name)) terminals.set(t.name, { ...t, media: new Set() });
+        terminals.get(t.name).media.add(p.pplMedium.toLowerCase());
+      }
+      // The vertex nearest the terminal; if it is more than CONNECT_KM away, Sodir's map stops short of it.
+      let best = null;
+      for (const l of lines) for (const v of l) { const d = kmBetween(v, [t.lon, t.lat]); if (!best || d < best.d) best = { d, v }; }
+      if (best && best.d > CONNECT_KM) connectors.push({ type: 'Feature', properties: { ...props, connector: true, gapKm: Math.round(best.d * 10) / 10, terminal: t.name }, geometry: { type: 'MultiLineString', coordinates: [[best.v, [t.lon, t.lat]]] } });
     }
   }
+  features.push(...connectors);
+  for (const c of connectors) console.log(`  connector: ${c.properties.name} → ${c.properties.terminal}, ${c.properties.gapKm} km not mapped by Sodir`);
   const installations = readInstallations();
   const out = {
     generated: new Date().toISOString().slice(0, 10), source: 'Sokkeldirektoratet (Sodir) FactMaps – Pipelines, and FactPages – Facilities, NLOD',

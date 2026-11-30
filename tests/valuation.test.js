@@ -358,6 +358,25 @@ test('futures: price history from 2000 to this year (annual + year to date) for 
   assert.ok(H.cpi.some((c) => c[0] === 2025) && H.cpi.some((c) => c[0] === H.ytd.year), 'CPI for the 2025-dollar conversion');
 });
 
+test('infrastructure: pipelines reach their terminals; unmapped last stretches are marked connectors', () => {
+  const P = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'pipelines.json'), 'utf8'));
+  const km = ([x1, y1], [x2, y2]) => { const r = Math.PI / 180; const h = Math.sin(((y2 - y1) * r) / 2) ** 2 + Math.cos(y1 * r) * Math.cos(y2 * r) * Math.sin(((x2 - x1) * r) / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
+  const term = (n) => P.terminals.find((t) => t.name === n);
+  for (const n of ['Kårstø', 'Kollsnes', 'Nyhamna', 'Emden', 'Dornum', 'Easington', 'Dunkerque']) assert.ok(term(n), `terminal ${n}`);
+  // Every terminal is reached: a mapped line or a connector ends within 0.3 km of it.
+  for (const t of P.terminals) {
+    const near = Math.min(...P.features.flatMap((f) => f.geometry.coordinates.flat()).map((v) => km(v, [t.lon, t.lat])));
+    assert.ok(near <= 0.3, `${t.name}: nearest line point ${near.toFixed(2)} km away`);
+  }
+  const conn = P.features.filter((f) => f.properties.connector);
+  assert.ok(conn.length && conn.every((f) => f.properties.gapKm > 0.3 && f.geometry.coordinates[0].length === 2), 'connectors are marked straight two-point lines');
+  assert.ok(conn.some((f) => f.properties.name === 'Statpipe' && f.properties.terminal === 'Kårstø' && f.properties.gapKm > 15), 'Statpipe Kalstø–Kårstø connector');
+  assert.ok(P.features.some((f) => /^Europipe/.test(f.properties.name) && f.properties.to === 'DORNUM'), 'Europipe lands at Dornum');
+  assert.ok(P.installations.filter((i) => i.type === 'riser').some((i) => /^Draupner/.test(i.name)), 'Draupner riser platform');
+  const v = P.features.filter((f) => !f.properties.connector).reduce((s, f) => s + f.geometry.coordinates.flat().length, 0);
+  assert.ok(v > 2500, `full detail kept (${v} vertices; thinning to ~1 km left about 2 100)`);
+});
+
 test('futures: daily Brent and monthly European gas history from 2000 (prices.json)', () => {
   const P = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'prices.json'), 'utf8'));
   assert.ok(P.brent.start.startsWith('2000-01') && P.brent.d.length > 6000, `Brent daily: ${P.brent.start}, ${P.brent.d.length} days`);

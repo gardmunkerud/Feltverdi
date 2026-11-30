@@ -887,10 +887,10 @@
       status: (t('findStatus') || {})[d.status] || d.status, statusKey: d.status, operator: shortCompany(d.operator || '–'),
       year: d.year || 0, hc: tmap('hc', d.hc || ''), res: d.mmboe ?? -1,
       concept: d.concept === 'tieback' ? t('conceptTie', d.host.name, d.host.km) : d.concept === 'standalone' ? t('conceptAlone') : '',
-      cost: d.capex ? d.capex.usdM : -1, costBoe: d.capex && d.mmboe ? d.capex.usdM / d.mmboe : -1,
+      cost: d.capex ? d.capex.usdM : -1,
       npv: vals.get(d.id)?.npv ?? -Infinity, first: vals.get(d.id)?.firstYear ?? null,
     })).filter((r) => (!R.q || `${r.name} ${r.well} ${r.operator}`.toLowerCase().includes(R.q.toLowerCase())) && (!R.area || r.areaKey === R.area) && (!R.status || r.statusKey === R.status));
-    const cols = [['name', t('colFind')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['res', t('colRes'), 'r'], ['concept', t('colConcept')], ['cost', t('colCost'), 'r'], ['costBoe', t('colCostBoe'), 'r'], ['npv', t('colNpv'), 'r']];
+    const cols = [['name', t('colFind')], ['area', t('colArea')], ['status', t('colStatus')], ['operator', t('colOperator')], ['res', t('colRes'), 'r'], ['concept', t('colConcept')], ['cost', t('colCost'), 'r'], ['npv', t('colNpv'), 'r']];
     const sortKey = cols.some((c) => c[0] === R.sort) ? R.sort : 'res';
     rows.sort((a, b) => { const x = a[sortKey], z = b[sortKey]; const c = typeof x === 'string' ? x.localeCompare(z, 'nb') : x - z; return R.asc ? c : -c; });
     const cell = (r, k) => {
@@ -900,7 +900,6 @@
       if (k === 'year') return r.year || '–';
       if (k === 'res') return r.res >= 0 ? nf(r.res, r.res < 10 ? 1 : 0) : `<span class="muted">${t('noEstimate')}</span>`;
       if (k === 'cost') return r.cost >= 0 ? `<span title="${esc(t('costRange', money(r.d.capex.low, { bare: true }), money(r.d.capex.high, { bare: true })))}">${money(r.cost, { bare: true })}</span>` : '–';
-      if (k === 'costBoe') return r.costBoe >= 0 ? nf(toCur(r.costBoe), state.cur === 'NOK' ? 0 : 1) : '–';
       if (k === 'npv') return Number.isFinite(r.npv) ? `<span class="${r.npv < 0 ? 'neg' : ''}" title="${esc(t('npvTip', r.first))}">${money(r.npv, { bare: true })}</span>` : '–';
       return esc(String(r[k] ?? ''));
     };

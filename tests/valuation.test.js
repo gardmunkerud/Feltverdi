@@ -358,6 +358,16 @@ test('futures: price history from 2000 to this year (annual + year to date) for 
   assert.ok(H.cpi.some((c) => c[0] === 2025) && H.cpi.some((c) => c[0] === H.ytd.year), 'CPI for the 2025-dollar conversion');
 });
 
+test('futures: daily Brent and monthly European gas history from 2000 (prices.json)', () => {
+  const P = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'prices.json'), 'utf8'));
+  assert.ok(P.brent.start.startsWith('2000-01') && P.brent.d.length > 6000, `Brent daily: ${P.brent.start}, ${P.brent.d.length} days`);
+  for (let i = 1; i < P.brent.d.length; i++) assert.ok(P.brent.d[i][0] > P.brent.d[i - 1][0] && P.brent.d[i][0] - P.brent.d[i - 1][0] <= 14, `Brent dates in order without long gaps at ${i}`);
+  assert.ok(P.brent.d.every(([, v]) => v > 5 && v < 200), 'Brent within USD 5–200');
+  assert.equal(P.gas.m[0][0], '2000-01');
+  assert.ok(P.gas.m.length >= 12 * 26 && P.gas.m.every(([ym, v]) => /^\d{4}-\d{2}$/.test(ym) && v > 1 && v < 100), 'European gas monthly');
+  assert.ok(/public domain/.test(P.brent.source) && /CC BY/.test(P.gas.source), 'open licences stated');
+});
+
 test('futures: scenario data is sourced and consistent, pipelines include the export routes', () => {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', f), 'utf8'));
   const F = read('futures.json');

@@ -100,6 +100,10 @@ The Futures page shows the outlook for oil and European gas prices (the market w
   - **Demand:** OPEC's World Oil Outlook 2026 publishes demand only (124.1 mb/d in 2050), which is compared with the IEA scenarios.
 - **Updating:** refresh futures.json when a new edition is published. That is the IEA in November, the EIA in spring, the World Bank in April and October, the ECB quarterly, the National Budget in October and OPEC in summer. A test checks that every series has a source, a date and a known price basis.
 - **Gas units:** USD/MBtu is converted to EUR/MWh with 1 MBtu = 0.293071 MWh and the model's EURUSD rate.
+- **Price history in the oil and gas charts (2000 to today, then the outlooks to 2050):** [scripts/build-prices.js](scripts/build-prices.js) writes public/data/prices.json. build-data runs it at the end, or run `npm run build:prices`. The page loads it the first time Futures opens.
+  - **Brent:** daily spot prices from the EIA (public domain), via FRED series DCOILBRENTEU.
+  - **European gas:** monthly averages from the World Bank Pink Sheet (TTF from April 2015, CC BY 4.0). Daily TTF is not available as open data (ICE and EEX exchange data is licensed), so monthly is the finest open resolution.
+  - **Real dollars:** the "Faste 2025-$" toggle deflates with US CPI, interpolated between annual averages so daily prices have no step at New Year. Outlook values are annual averages, plotted mid-year.
 - **What it means for the shelf:** the value of every field is computed with a flat price equal to each scenario's level (IEA in 2035; futures and the budget in 2028). "Bruk" (Use) sets that price as the model's assumption.
 - **Oil demand and peak oil:**
   - `futures.json` → `demand` holds OPEC's World Oil Outlook 2026 (105.1 / 113.3 / 121.7 / 124.1 mb/d in 2025 / 2030 / 2040 / 2050) and IEA STEPS (102 / 103 / 102 / 96 in 2025 / 2030 / 2035 / 2050).

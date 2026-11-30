@@ -15,7 +15,8 @@
     "validate:deals": "node scripts/validate-deals.js",
     "build:discoveries": "node scripts/build-discoveries.js",
     "build:pipelines": "node scripts/build-pipelines.js",
-    "build:energy": "node scripts/build-energy.js"
+    "build:energy": "node scripts/build-energy.js",
+    "build:prices": "node scripts/build-prices.js"
   },
   "engines": {
     "node": ">=20"

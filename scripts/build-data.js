@@ -173,6 +173,8 @@ async function main() {
   await require('./build-pipelines').build({ useCache });
   // World energy use by source for the Futures page.
   await require('./build-energy').build({ useCache });
+  // Daily Brent and monthly European gas for the Futures price charts (uses the World Bank file fetched above).
+  await require('./build-prices').build({ useCache });
 }
 
 // ---------- Historical prices, exchange rates and inflation (for the "Historisk" page) ----------

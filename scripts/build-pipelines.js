@@ -1,5 +1,6 @@
 // Builds public/data/pipelines.json: the transport pipelines on the Norwegian shelf and to Europe (Gassled and others)
-// from Sodir FactMaps (layer "Pipelines", NLOD), with the landing terminals. Used by the map on the Futures page.
+// from Sodir FactMaps (layer "Pipelines", NLOD), with the landing terminals and the offshore installations (platforms,
+// floaters and riser platforms, from Sodir FactPages). Used by the Infrastruktur page.
 // Run: npm run build:pipelines (also run at the end of build-data).
 const fs = require('fs');
 const path = require('path');
@@ -34,6 +35,48 @@ function thin(line) {
   return out;
 }
 
+// Offshore installations on the Norwegian shelf in service, from Sodir's facility list (data/raw/facility_fixed.csv,
+// fetched by build-data). Platforms and floating units that process, drill or produce, and the riser platforms of the
+// transport system (Draupner, Sleipner R: pipelines meet and gas is routed on – the trunk lines' junctions).
+// Wind turbines, flare stacks, bridge supports and subsea templates are left out.
+const FLOATING = /FPSO|FSU|SPAR|SEMISUB|TLP|MOPU/;
+function parseCsv(text) {
+  const rows = []; let row = []; let cell = ''; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [h, ...data] = rows;
+  return data.filter((r) => r.length === h.length).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+}
+const title = (s) => s.toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Fpso|Fpu|Fsu|Lq|Rp|Dp|Pdq|Ppd)\b/gi, (m) => m.toUpperCase());
+function readInstallations() {
+  const file = path.join(__dirname, '..', 'data', 'raw', 'facility_fixed.csv');
+  if (!fs.existsSync(file)) { console.warn('installations: data/raw/facility_fixed.csv missing – run npm run build:data'); return []; }
+  const deg = (d, m, s, code) => (+d + +m / 60 + +s / 3600) * (/[SW]/.test(code) ? -1 : 1);
+  return parseCsv(fs.readFileSync(file, 'utf8'))
+    .filter((r) => ['IN SERVICE', 'INSTALLATION'].includes(r.fclPhase) && r.fclSurface === 'Y' && r.fclNationName === 'Norway'
+      && !/ONSHORE|LANDFALL|WIND TURBINE/.test(r.fclKind) && /PROCESSING|DRILLING|RISER|PRODUCER|WELLHEAD|EXPORT|STORAGE/.test(r.fclFunctions))
+    .map((r) => {
+      const riser = /RISER/.test(r.fclFunctions) && !/DRILLING/.test(r.fclFunctions);
+      return {
+        name: title(r.fclName), type: riser ? 'riser' : FLOATING.test(r.fclKind) ? 'floating' : 'fixed',
+        kind: r.fclKind, functions: r.fclFunctions.split(/\s+-\s+/).filter(Boolean),
+        field: r.fclBelongsToKind === 'FIELD' ? title(r.fclBelongsToName) : null, system: r.fclBelongsToKind === 'TUF' ? title(r.fclBelongsToName) : /^DRAUPNER/.test(r.fclName) ? 'Gassled' : null, // Sodir links only Draupner S to Gassled; Draupner E is the same hub
+        operator: r.fclCurrentOperatorName || null, start: +(r.fclStartupDate || '').slice(-4) || null, depth: +r.fclWaterDepth || null,
+        lat: +deg(r.fclNsDeg, r.fclNsMin, r.fclNsSec, r.fclNsCode).toFixed(4), lon: +deg(r.fclEwDeg, r.fclEwMin, r.fclEwSec, r.fclEwCode).toFixed(4),
+        url: r.fclFactPageUrl || null,
+      };
+    })
+    .filter((i) => Number.isFinite(i.lat) && Number.isFinite(i.lon))
+    .sort((a, b) => a.name.localeCompare(b.name, 'nb'));
+}
+
 async function build({ useCache = false } = {}) {
   let gj;
   if (useCache && fs.existsSync(RAW)) gj = JSON.parse(fs.readFileSync(RAW, 'utf8'));
@@ -65,13 +108,15 @@ async function build({ useCache = false } = {}) {
       terminals.get(k).media.add(p.pplMedium.toLowerCase());
     }
   }
+  const installations = readInstallations();
   const out = {
-    generated: new Date().toISOString().slice(0, 10), source: 'Sokkeldirektoratet (Sodir) FactMaps – Pipelines, NLOD',
+    generated: new Date().toISOString().slice(0, 10), source: 'Sokkeldirektoratet (Sodir) FactMaps – Pipelines, and FactPages – Facilities, NLOD',
     type: 'FeatureCollection', features,
     terminals: [...terminals.values()].map((t) => ({ ...t, media: [...t.media] })),
+    installations,
   };
   fs.writeFileSync(OUT, JSON.stringify(out));
-  console.log(`Wrote ${features.length} pipelines (${features.filter((f) => f.properties.medium === 'gas').length} gas) and ${out.terminals.length} terminals to public/data/pipelines.json (${(fs.statSync(OUT).size / 1024).toFixed(0)} kB)`);
+  console.log(`Wrote ${features.length} pipelines (${features.filter((f) => f.properties.medium === 'gas').length} gas), ${out.terminals.length} terminals and ${installations.length} offshore installations (${installations.filter((i) => i.type === 'riser').length} riser platforms) to public/data/pipelines.json (${(fs.statSync(OUT).size / 1024).toFixed(0)} kB)`);
 }
 
 module.exports = { build };

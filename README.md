@@ -117,12 +117,19 @@ The Futures page shows the outlook for oil and European gas prices (the market w
   - **IEA STEPS:** total energy supply 667 / 719 / 731 / 756 EJ in 2025 / 2035 / 2040 / 2050 (WEO 2026 table A.1b), with CPS (847) and NZE (570) for 2050 in the text. Annex A is CC BY-NC-SA; only a few figures are cited.
   - **DNV:** Energy Transition Outlook 2025 total, peaking at 696 EJ around 2040 and 670 EJ in 2060. The 2024 point is derived (peak +8 %). The 2026 edition gives only oil, gas and the fossil share (about 80 % → 51 % in 2050 → under 40 % in 2060).
   - **Definitions:** the IEA includes traditional biomass and the Energy Institute does not, so levels differ while trends are comparable.
-- **Pipeline map layout:**
-  - **Lines:** the export trunk lines to the UK and the continent are bold and labelled (labels placed at sea, snapped to each line). Trunk lines in Norway are blue; other gas lines are thin.
-  - **Plants and terminals:** processing plants in Norway are squares and receiving terminals abroad are circles, with the country named.
-  - **Gas fields:** sized by last year's gas output, linking to the field pages.
-  - **Oil and condensate:** lines and terminals (Mongstad, Sture, Teesside) appear only when the toggle is on.
-- **Pipeline map:** [scripts/build-pipelines.js](scripts/build-pipelines.js) fetches Sodir FactMaps' Pipelines layer (layer 311, GeoJSON, NLOD) and writes public/data/pipelines.json, with export pipelines that are in service or being installed and the landing terminals. Terminal positions come from a fixed list, because Sodir draws some pipelines starting at the terminal. build-data runs it at the end, or you can run `npm run build:pipelines`.
+## Infrastructure ("Infrastruktur")
+
+The page after Futures in the menu: the oil and gas pipeline network from the Norwegian shelf to Europe, with platforms, riser platforms and terminals.
+
+- **Data:** [scripts/build-pipelines.js](scripts/build-pipelines.js) writes public/data/pipelines.json. build-data runs it at the end, or run `npm run build:pipelines`. The page loads it the first time it opens.
+  - **Pipelines:** Sodir FactMaps' Pipelines layer (layer 311, GeoJSON, NLOD), gas, oil and condensate lines in service or being installed.
+  - **Terminals:** landing terminals from a fixed list of positions, because Sodir draws some pipelines starting at the terminal.
+  - **Installations:** Sodir FactPages' fixed facilities (data/raw/facility_fixed.csv, fetched by build-data): surface installations on the Norwegian shelf in service that process, drill, produce, store or carry risers. Wind turbines, flare stacks, bridge supports and subsea templates are left out. Riser platforms (riser function, no drilling) are the transport hubs: Draupner E and S, Sleipner R and Johan Sverdrup RP.
+- **Map:** five layers that can be switched on and off: gas pipelines, oil and condensate, riser platforms, platforms and terminals.
+  - **Lines:** the export trunk lines to the UK and the continent are bold and labelled (labels placed at sea, snapped to each line). Trunk lines in Norway are blue, other gas lines thin, oil orange and condensate purple. Lines under construction are dashed.
+  - **Markers:** riser platforms are blue diamonds, labelled once per hub (Draupner, Sleipner). Fixed platforms are small squares and floaters hollow diamonds; a click opens the field page. Processing plants in Norway are squares and receiving terminals abroad circles.
+  - **Labels:** marker shapes and map labels sit in an inner element, because Leaflet positions markers with a CSS transform that would undo a rotation or a side offset. Label sides are chosen so names stay clear of each other; phones leave out the Langeled and Vesterled labels around Draupner.
+- **Pipeline table:** pipelines over 100 km, grouped by name (Sodir stores each segment separately), with length measured along the mapped route, largest diameter, operator and the route. The route follows the longest path through the segments along the largest diameter, with places on the way listed as "via" (tie-in and connection points are left out).
 
 ## History ("Historisk")
 

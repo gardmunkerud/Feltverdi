@@ -212,6 +212,7 @@
     rank: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
     finds: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>',
     futures: '<path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/>',
+    infra: '<path d="M3 7h6l3 5h9"/><path d="M3 17h7l2-5"/><circle cx="20.5" cy="12" r="1.5"/>',
     hist: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     wiki: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.01"/>',
     method: '<path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/>',
@@ -1214,14 +1215,7 @@
         <div class="card"><div class="card-head"><h2>${t('futEnergySrcTitle')}</h2></div><p class="muted small">${t('futEnergySrc')}</p></div>
       </div>
       <div class="card section-gap"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div>${table(oil, (v) => r0(v))}</div>
-      <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gas, (v, s) => `${r0(toUsdBoe(v, s.unit))}<div class="muted small">${s.unit === 'USD/MBtu' ? `$${r1(v)}/MBtu` : `€${r1(v)}/MWh`}</div>`)}</div>
-      <div class="card section-gap">
-        <div class="card-head"><h2>${t('futMap')}</h2><span class="muted">${t('futMapSub')}</span></div>
-        <div id="fut-map" role="img" aria-label="${esc(t('futMap'))}"></div>
-        <div class="fut-legend"><span><i style="border-color:${COLORS.accent};border-top-width:4px"></i>${t('futMapExport')}</span><span><i style="border-color:${COLORS.gas};border-top-width:4px"></i>${t('futMapTrunk')}</span><span><i style="border-color:${COLORS.gas};opacity:.6"></i>${t('futMapFeeder')}</span><span><i class="sq"></i>${t('futMapPlant')}</span><span><i class="dot" style="border-color:${COLORS.ink}"></i>${t('futMapTerm')}</span><span><i class="dot" style="border-color:${COLORS.gas};background:${COLORS.gas}33"></i>${t('futMapFields')}</span>
-          <label class="fut-toggle"><input type="checkbox" id="fut-liquids"> ${t('futMapLiquids')}</label></div>
-        <p class="muted small" id="fut-map-text" style="margin-top:10px"></p>
-      </div>`;
+      <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gas, (v, s) => `${r0(toUsdBoe(v, s.unit))}<div class="muted small">${s.unit === 'USD/MBtu' ? `$${r1(v)}/MBtu` : `€${r1(v)}/MWh`}</div>`)}</div>`;
 
     // Charts on a time axis in (fractional) years, so daily, monthly and annual series share one chart: Brent daily,
     // European gas monthly (prices.json, loaded when the page first opens), and the outlooks' annual values plotted
@@ -1298,7 +1292,6 @@
     drawDemandChart(F.demand);
     if (E) drawEnergyChart(E);
     if (F.energyOutlook) drawEnergyOutlook(F.energyOutlook, E);
-    drawPipelineMap();
   }
 
   // Oil demand to 2050: OPEC and the IEA's main scenario (points are the years the sources give).
@@ -1408,80 +1401,193 @@
     }));
   }
 
-  // Map of the gas transport system (Sodir): the export trunk lines to the UK and the continent are drawn bold and
-  // labelled; feeder lines between fields and plants thinner. Processing plants in Norway (squares) are told apart from
-  // receiving terminals abroad (circles). Gas-producing fields are the sources (sized by last year's gas output).
-  // Oil and condensate lines are shown on request.
+  // ----- Infrastruktur: the pipeline network from the Norwegian shelf to Europe, with platforms, riser platforms and
+  // terminals (Sodir FactMaps pipelines and FactPages facilities, built into pipelines.json) -----
+  // Gas: the export trunk lines to the UK and the continent are drawn bold and labelled; feeder lines thinner.
+  // Processing plants in Norway are squares, receiving terminals abroad circles.
   const TRUNK_LINES = new Set(['Langeled', 'Europipe I', 'Europipe II', 'Franpipe', 'Zeepipe I', 'Norpipe Gassledning', 'Vesterled', 'Baltic Pipe', 'Polarled', 'Åsgard Transport', 'Statpipe', 'Zeepipe II A', 'Zeepipe II B', 'Haltenpipe', 'Snøhvit Gassrør']);
   const EXPORT_LINES = new Set(['Langeled', 'Europipe I', 'Europipe II', 'Franpipe', 'Zeepipe I', 'Norpipe Gassledning', 'Vesterled', 'Baltic Pipe']);
-  async function drawPipelineMap() {
-    const box = $('#fut-map');
-    if (!box || !window.L) return;
-    if (!state.pipelines) {
-      try { const r = await fetch(dataUrl('pipelines.json')); if (r.ok) state.pipelines = await r.json(); } catch { /* map without pipelines */ }
-      if (!$('#fut-map')) return; // the user left the page meanwhile
+  const INFRA = { gas: true, liquids: true, platforms: true, risers: true, terminals: true }; // map layers shown
+  const lineKm = (f) => f.geometry.coordinates.reduce((s, line) => s + line.slice(1).reduce((a, p, i) => a + kmBetween({ lat: line[i][1], lon: line[i][0] }, { lat: p[1], lon: p[0] }), 0), 0);
+  // Sodir's start and end points as readers know them: "ÅSGARD ERB" → Åsgard, "HEIMDAL HRP" → Heimdal,
+  // "AASTA HANSTEEN PLEM" → Aasta Hansteen, "NYBRO TEE" → Nybro, "ST.FERGUS" → St Fergus, the Polish landfall → Niechorze.
+  const facTitle = (raw) => {
+    let s = String(raw || '').trim();
+    if (/STATPIPE PLEM/i.test(s)) return 'Statpipe';
+    if (/^Niechorze/i.test(s)) return 'Niechorze';
+    if (/^NORPIPE Y$/i.test(s)) return state.lang === 'en' ? 'Norpipe (Ekofisk area)' : 'Norpipe (Ekofisk-området)';
+    s = s.replace(/\s+(PLEM|ERB|HRP|TEE|SSTC)$/i, '').replace(/^ST\.\s*/i, 'ST ');
+    return s.toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Rp|Dp|Lq|Fpso|Fpu|Bp)\b/g, (m) => m.toUpperCase());
+  };
+  const codePoint = (raw) => /SSTC|PLEM|TEE|SCP|-T$|\sY$/i.test(String(raw || '')); // tie-ins, valve and connection points, not places
+  // Pipelines grouped by name (Sodir stores each segment separately): medium, length, largest diameter and the route –
+  // followed from its first point along the largest-diameter segments (Statpipe: Statfjord B → Kårstø → Draupner S → …).
+  function pipelineGroups(P) {
+    const by = new Map();
+    for (const f of P.features) {
+      const p = f.properties; const k = p.name;
+      if (!by.has(k)) by.set(k, { name: k, medium: p.medium, km: 0, dim: 0, segs: [], operator: p.operator, url: p.url, building: true });
+      const g = by.get(k);
+      const km = lineKm(f);
+      g.km += km; g.dim = Math.max(g.dim, p.dim || 0); if (p.from && p.to) g.segs.push({ ...p, km }); g.building = g.building && p.building;
     }
-    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 9, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
+    // The route: from each first point, follow the largest-diameter segment onwards; keep the longest such route
+    // (Statpipe: Statfjord B → Kårstø → Draupner S → Ekofisk, not the Heimdal branch).
+    const walk = (segs, start) => {
+      const path = []; let cur = start; let km = 0; const used = new Set();
+      while (cur && !path.includes(cur)) {
+        path.push(cur);
+        const next = segs.filter((s) => s.from === cur && !used.has(s)).sort((a, b) => (b.dim || 0) - (a.dim || 0))[0];
+        if (!next) break; used.add(next); km += next.km; cur = next.to;
+      }
+      if (cur && !path.includes(cur)) path.push(cur);
+      return { path, km };
+    };
+    return [...by.values()].map((g) => {
+      const tos = new Set(g.segs.map((s) => s.to));
+      const starts = [...new Set(g.segs.filter((s) => !tos.has(s.from)).map((s) => s.from))];
+      const { path } = (starts.length ? starts : [(g.segs[0] || {}).from]).map((s) => walk(g.segs, s)).sort((a, b) => b.km - a.km)[0] || { path: [] };
+      const via = path.slice(1, -1).filter((x) => !codePoint(x)).map(facTitle);
+      return { ...g, operator: /^ingen/i.test(g.operator || '') ? null : g.operator,
+        from: facTitle(path[0]), to: facTitle(path[path.length - 1]), via };
+    });
+  }
+  function viewInfra(el) {
+    if (!state.pipelines) {
+      el.innerHTML = `<div class="loading">${t('infraLoading')}</div>`;
+      fetch(dataUrl('pipelines.json')).then((r) => (r.ok ? r.json() : null)).then((p) => {
+        if (!p) throw new Error('pipelines');
+        state.pipelines = p; if (location.hash.startsWith('#/infrastruktur')) route({ keepScroll: true });
+      }).catch(() => { if ($('#view .loading')) $('#view').innerHTML = `<div class="empty">${t('loadError')}</div>`; });
+      return;
+    }
+    const P = state.pipelines; const I = P.installations || [];
+    const groups = pipelineGroups(P);
+    const gasG = groups.filter((g) => g.medium === 'gas'); const liqG = groups.filter((g) => g.medium !== 'gas');
+    const sumKm = (gs) => gs.reduce((s, g) => s + g.km, 0);
+    const risers = I.filter((i) => i.type === 'riser'); const platforms = I.filter((i) => i.type !== 'riser');
+    const abroad = P.terminals.filter((x) => x.country !== 'NO'); const home = P.terminals.filter((x) => x.country === 'NO');
+    const main = groups.filter((g) => g.km >= 100).sort((a, b) => b.km - a.km);
+    const medium = (m) => t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[m]);
+    const layer = (k, label, swatch) => `<button type="button" class="infra-layer${INFRA[k] ? ' on' : ''}" data-layer="${k}" aria-pressed="${INFRA[k]}">${swatch}${esc(label)}</button>`;
+    el.innerHTML = `<div class="title-row"><div><h1>${t('infraTitle')}</h1><p class="lead">${t('infraLead')}</p></div></div>
+      <div class="kpis">
+        <div class="kpi hl"><div class="l">${t('infraKpiGas')}</div><div class="v">${nf(sumKm(gasG), 0)} km</div><div class="s">${t('infraKpiLines', gasG.length)}</div></div>
+        <div class="kpi"><div class="l">${t('infraKpiLiq')}</div><div class="v">${nf(sumKm(liqG), 0)} km</div><div class="s">${t('infraKpiLines', liqG.length)}</div></div>
+        <div class="kpi"><div class="l">${t('infraKpiInst')}</div><div class="v">${platforms.length}</div><div class="s">${t('infraKpiInstSub', risers.length)}</div></div>
+        <div class="kpi"><div class="l">${t('infraKpiTerm')}</div><div class="v">${abroad.length}</div><div class="s">${t('infraKpiTermSub', home.length)}</div></div>
+      </div>
+      <div class="card section-gap">
+        <div class="card-head"><h2>${t('infraMap')}</h2><span class="muted">${t('infraMapSub')}</span></div>
+        <div class="infra-layers" role="group" aria-label="${esc(t('infraLayers'))}">
+          ${layer('gas', t('infraLayerGas'), `<i class="ln" style="border-color:${COLORS.accent}"></i>`)}
+          ${layer('liquids', t('infraLayerLiq'), `<i class="ln" style="border-color:${COLORS.oil}"></i>`)}
+          ${layer('risers', t('infraLayerRiser'), '<i class="mk riser-mark"></i>')}
+          ${layer('platforms', t('infraLayerPlat'), '<i class="mk inst-fixed"></i>')}
+          ${layer('terminals', t('infraLayerTerm'), '<i class="mk term-mark"></i>')}
+        </div>
+        <div id="infra-map" class="infra-map" role="img" aria-label="${esc(t('infraMap'))}"></div>
+        <div class="fut-legend"><span><i style="border-color:${COLORS.accent};border-top-width:4px"></i>${t('futMapExport')}</span><span><i style="border-color:${COLORS.gas};border-top-width:4px"></i>${t('futMapTrunk')}</span><span><i style="border-color:${COLORS.gas};opacity:.6"></i>${t('futMapFeeder')}</span><span><i style="border-color:${COLORS.oil}"></i>${t('futMapOil')}</span><span><i style="border-color:${COLORS.ngl}"></i>${t('futMapCond')}</span><span><i class="mk riser-mark"></i>${t('infraRiser')}</span><span><i class="mk inst-fixed"></i>${t('infraFixed')}</span><span><i class="mk inst-float"></i>${t('infraFloat')}</span><span><i class="sq"></i>${t('futMapPlant')}</span><span><i class="dot" style="border-color:${COLORS.accent}"></i>${t('futMapTerm')}</span></div>
+        <p class="muted small infra-text">${t('futMapText', gasG.length, abroad.filter((x) => x.media.includes('gas')).length)} ${t('infraRiserText', risers.map((r) => r.name).join(', '))}</p>
+      </div>
+      <div class="card section-gap">
+        <div class="card-head"><h2>${t('infraLines')}</h2><span class="muted">${t('infraLinesSub')}</span></div>
+        <div class="tbl-wrap"><table class="infra-tbl"><thead><tr><th>${t('infraColLine')}</th><th class="col-med">${t('infraColMed')}</th><th>${t('infraColRoute')}</th><th class="r">${t('infraColKm')}</th><th class="r col-dim">${t('infraColDim')}</th><th class="col-op">${t('colOperator')}</th></tr></thead><tbody>
+          ${main.map((g) => `<tr><td>${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name.replace(/ Gassledning$/, ''))}</a>` : esc(g.name)}${g.building ? ` <span class="tag">${t('infraBuilding')}</span>` : ''}<span class="muted small infra-med-m">${esc(medium(g.medium))}</span></td>
+            <td class="col-med"><i class="med-dot" style="background:${g.medium === 'gas' ? COLORS.gas : g.medium === 'oil' ? COLORS.oil : COLORS.ngl}"></i>${esc(medium(g.medium))}</td>
+            <td>${esc(g.from)} → ${esc(g.to)}${g.via.length ? `<span class="muted small infra-via">${t('infraVia', g.via.map(esc).join(', '))}</span>` : ''}</td><td class="r">${nf(g.km, 0)}</td><td class="r col-dim">${g.dim ? `${nf(g.dim, 0)}"` : '–'}</td><td class="col-op">${esc(shortCompany(g.operator || '–'))}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <p class="muted small section-gap">${t('infraSource')}</p>`;
+    drawInfraMap();
+  }
+  // A text label on the map, placed to one side of its point (pl-l, pl-r, pl-t). The text sits in an inner element:
+  // Leaflet positions the marker itself with a CSS transform, which would override the side offset.
+  const mapLabel = (text, cls) => L.divIcon({ className: 'map-label-anchor', html: `<span class="pipe-label ${cls}">${esc(text)}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] });
+  function drawInfraMap() {
+    const box = $('#infra-map');
+    const P = state.pipelines;
+    if (!box || !window.L || !P) return;
+    const narrow = box.clientWidth < 560;
+    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 11, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
     map.attributionControl.setPrefix(false);
     map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> · Sodir');
     if (state.coast) L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map);
-    const P = state.pipelines;
-    if (!P) return;
-    // Gas fields: producing fields with gas, sized by last year's gas production.
-    const y0 = state.data.lastFullYear;
-    const gasFields = state.data.fields.filter((f) => f.lat && f.status === 'Producing' && /GAS/.test(f.hc)).map((f) => ({ f, g: (f.prod.find((p) => p[0] === y0) || [])[2] || 0 })).filter((x) => x.g > 0.05);
-    const maxG = Math.max(...gasFields.map((x) => x.g), 1);
-    const fieldLayer = L.layerGroup().addTo(map);
-    for (const { f, g } of gasFields) {
-      const rad = 2.5 + 11 * Math.sqrt(g / maxG);
-      L.circleMarker([f.lat, f.lon], { radius: rad, color: COLORS.gas, weight: 1, opacity: 0.55, fillColor: COLORS.gas, fillOpacity: 0.18 }).addTo(fieldLayer)
-        .bindTooltip(`<strong>${esc(f.name)}</strong><br>${t('futMapFieldGas', nf(g, 1), y0)}`, { className: 'fv-tip', direction: 'top', offset: [0, -rad] })
-        .on('click', () => { location.hash = `#/felt/${f.slug}`; });
-    }
-    const tip = (p) => `<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${esc([p.from, p.to].filter(Boolean).join(' → '))}${p.operator ? `<br>${esc(shortCompany(p.operator))}` : ''}`;
+    const tip = (p) => `<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${esc([p.from, p.to].filter(Boolean).map(facTitle).join(' → '))}${p.operator ? `<br>${esc(shortCompany(p.operator))}` : ''}`;
     const lineLayer = (features, style) => L.geoJSON({ type: 'FeatureCollection', features }, {
       style, onEachFeature: (f, l) => { l.bindTooltip(tip(f.properties), { className: 'fv-tip', sticky: true }); if (f.properties.url) l.on('click', () => window.open(f.properties.url, '_blank', 'noopener')); },
     });
     const gas = P.features.filter((f) => f.properties.medium === 'gas');
-    const liquids = lineLayer(P.features.filter((f) => f.properties.medium !== 'gas'), (f) => ({ color: f.properties.medium === 'oil' ? COLORS.oil : COLORS.ngl, weight: 1.6, opacity: 0.8, dashArray: f.properties.building ? '4 4' : null }));
-    const feeders = lineLayer(gas.filter((f) => !TRUNK_LINES.has(f.properties.name)), (f) => ({ color: COLORS.gas, weight: 1.4, opacity: 0.55, dashArray: f.properties.building ? '4 4' : null })).addTo(map);
-    const trunks = lineLayer(gas.filter((f) => TRUNK_LINES.has(f.properties.name)), (f) => ({ color: EXPORT_LINES.has(f.properties.name) ? COLORS.accent : COLORS.gas, weight: Math.max(2.4, (f.properties.dim || 30) / 10), opacity: 0.95, dashArray: f.properties.building ? '5 4' : null })).addTo(map);
+    const layers = {
+      liquids: lineLayer(P.features.filter((f) => f.properties.medium !== 'gas'), (f) => ({ color: f.properties.medium === 'oil' ? COLORS.oil : COLORS.ngl, weight: f.properties.dim >= 20 ? 2.4 : 1.6, opacity: 0.85, dashArray: f.properties.building ? '4 4' : null })),
+      gas: L.layerGroup([
+        lineLayer(gas.filter((f) => !TRUNK_LINES.has(f.properties.name)), (f) => ({ color: COLORS.gas, weight: 1.4, opacity: 0.55, dashArray: f.properties.building ? '4 4' : null })),
+        lineLayer(gas.filter((f) => TRUNK_LINES.has(f.properties.name)), (f) => ({ color: EXPORT_LINES.has(f.properties.name) ? COLORS.accent : COLORS.gas, weight: Math.max(2.4, (f.properties.dim || 30) / 10), opacity: 0.95, dashArray: f.properties.building ? '5 4' : null })),
+      ]),
+      platforms: L.layerGroup(), risers: L.layerGroup(), terminals: L.layerGroup(),
+    };
     // Labels on the export lines: each placed at sea near a chosen spot (snapped to the nearest point of that line) and
     // on a chosen side, so lines that run side by side (Franpipe and Zeepipe I) keep their labels apart.
-    // Phones: the same map at a third of the width, so terminal labels drop the country (and the "(Baltic Pipe)" note),
-    // Easington and Dunkerque move to the left of their marker and the Franpipe label moves south.
-    const narrow = ($('#fut-map') || {}).clientWidth < 560;
-    const LABEL_AT = { Langeled: [57.2, 1.7, 'l'], Vesterled: [58.7, 0.4, 't'], 'Europipe I': [56.6, 3.5, 'r'], 'Europipe II': [57.3, 5.6, 'r'], Franpipe: narrow ? [54.3, 2.6, 'l'] : [55.9, 2.4, 'l'], 'Zeepipe I': [53.1, 3.2, 'r'], 'Norpipe Gassledning': [54.6, 6.0, 'r'], 'Baltic Pipe': [55.4, 11.0, 't'] };
-    const TERM_LEFT = narrow ? ['Easington', 'Dunkerque'] : [];
+    // Phones: terminal labels drop the country (and the "(Baltic Pipe)" note), Easington and Dunkerque move to the left
+    // of their marker and the Franpipe label moves south.
+    const LABEL_AT = { Langeled: [57.2, 1.7, 'l'], Vesterled: [59.0, 0.7, 't'], 'Europipe I': [56.6, 3.5, 'r'], 'Europipe II': [57.3, 5.6, 'r'], Franpipe: narrow ? [55.6, 2.3, 'l'] : [55.9, 2.4, 'l'], 'Zeepipe I': [53.1, 3.2, 'r'], 'Norpipe Gassledning': [54.6, 6.0, 'r'], 'Baltic Pipe': [55.4, 11.0, 't'] };
+    // (phones: the area around Draupner and Sleipner is only a few millimetres wide, so Langeled and Vesterled go unlabelled
+    // there – the lines still show and name themselves on touch)
     for (const [name, [la, lo, side]] of Object.entries(LABEL_AT)) {
+      if (narrow && (name === 'Langeled' || name === 'Vesterled')) continue;
       let best = null;
       for (const x of gas.filter((g) => g.properties.name === name)) for (const line of x.geometry.coordinates) for (const [lon, lat] of line) {
         const d = (lat - la) ** 2 + ((lon - lo) * Math.cos((la * Math.PI) / 180)) ** 2;
         if (!best || d < best.d) best = { d, lat, lon };
       }
-      if (best) L.marker([best.lat, best.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: `pipe-label pl-${side}`, html: esc(name.replace(/ Gassledning$/, '')), iconSize: null }) }).addTo(map);
+      if (best) L.marker([best.lat, best.lon], { interactive: false, keyboard: false, icon: mapLabel(name.replace(/ Gassledning$/, ''), `pl-${side}`) }).addTo(layers.gas);
+    }
+    // Platforms and floating units (small squares and diamonds), and the riser platforms of the transport system
+    // (larger, labelled once per hub: Draupner E and S are one label). Click: the field page, or Sodir's page.
+    const fnText = (fs) => [...new Set(fs.map((x) => (t('instFn') || {})[x] || x.toLowerCase()))].join(', ');
+    const fieldOf = (name) => name && state.data.fields.find((f) => f.name.toLowerCase() === name.toLowerCase());
+    const labelled = new Set();
+    for (const i of P.installations || []) {
+      const riser = i.type === 'riser';
+      const f = fieldOf(i.field);
+      // (the shape sits in an inner element: Leaflet positions the marker with a CSS transform, which would undo a rotation)
+      const icon = L.divIcon({ className: 'inst-icon', html: `<span class="${riser ? 'riser-mark' : i.type === 'floating' ? 'inst-float' : 'inst-fixed'}"></span>`, iconSize: riser ? [14, 14] : [8, 8], iconAnchor: riser ? [7, 7] : [4, 4] });
+      const m = L.marker([i.lat, i.lon], { icon, keyboard: false, riseOnHover: true }).addTo(riser ? layers.risers : layers.platforms)
+        .bindTooltip(`<strong>${esc(i.name)}</strong><br>${esc(t(riser ? 'infraRiser' : i.type === 'floating' ? 'infraFloat' : 'infraFixed'))}${i.system || i.field ? ` · ${esc(i.system || i.field)}` : ''}<br>${esc(fnText(i.functions))}${i.start ? `<br>${t('infraSince', i.start)}${i.depth ? ` · ${t('locDepth', nf(i.depth, 0))}` : ''}` : ''}${i.operator ? `<br>${esc(shortCompany(i.operator))}` : ''}`, { className: 'fv-tip', direction: 'top', offset: [0, riser ? -7 : -4] })
+        .on('click', () => { if (f) location.hash = `#/felt/${f.slug}`; else if (i.url) window.open(i.url, '_blank', 'noopener'); });
+      // One label per hub: Draupner to the east, Sleipner to the west, so the two (35 km apart) do not collide.
+      const hub = i.name.split(' ')[0];
+      if (riser && !labelled.has(hub) && hub !== 'Johan') {
+        labelled.add(hub);
+        L.marker([i.lat, i.lon], { interactive: false, keyboard: false, icon: mapLabel(hub, `riser-label ${hub === 'Sleipner' ? 'pl-l' : 'pl-r'}`) }).addTo(layers.risers);
+      }
+      void m;
     }
     // Plants in Norway (squares) and receiving terminals abroad (circles).
-    const liquidTerms = L.layerGroup();
+    // Label sides chosen so terminal names stay clear of the pipeline and hub labels: the UK terminals and Dunkerque to the
+    // west (over land), Kollsnes below its marker and Mongstad above (Sture sits between them).
+    const TERM_DIR = { 'St Fergus': narrow ? 'bottom' : 'left', Teesside: 'left', Easington: 'left', Dunkerque: 'left', Kollsnes: 'bottom', Mongstad: 'top' };
+    const OFFSET = { left: [-7, 0], right: [7, 0], bottom: [0, 6], top: [0, -6] };
     for (const tm of P.terminals) {
       const home = tm.country === 'NO';
+      const dir = Object.entries(TERM_DIR).find(([n]) => tm.name.startsWith(n))?.[1] || 'right';
       const icon = L.divIcon({ className: home ? 'plant-mark' : 'term-mark', iconSize: [11, 11], iconAnchor: [5.5, 5.5] });
-      L.marker([tm.lat, tm.lon], { icon, keyboard: false }).addTo(tm.media.includes('gas') ? map : liquidTerms)
+      L.marker([tm.lat, tm.lon], { icon, keyboard: false }).addTo(layers.terminals)
         .bindTooltip(`${esc(narrow ? tm.name.replace(/ \(.*\)$/, '') : tm.name)}${home || narrow ? '' : ` · ${esc(new Intl.DisplayNames([state.lang === 'en' ? 'en' : 'nb'], { type: 'region' }).of(tm.country))}`}`,
-          TERM_LEFT.some((n) => tm.name.startsWith(n)) ? { permanent: true, direction: 'left', offset: [-7, 0], className: 'term-label' }
-            : { permanent: true, direction: 'right', offset: [7, 0], className: 'term-label' });
+          { permanent: true, direction: dir, offset: OFFSET[dir], className: 'term-label' });
     }
-    // Start on the North Sea and the continent (Snøhvit and Melkøya are further north; zoom out to see them).
-    // (phones: framed a little further east so the Niechorze label fits to the right of Poland's coast)
-    map.fitBounds(narrow ? [[50.8, -2.4], [66.2, 18.2]] : [[50.8, -3.2], [66.2, 15.5]], { padding: [10, 10] });
-    const toggle = $('#fut-liquids');
-    if (toggle) toggle.addEventListener('change', () => { if (toggle.checked) { liquids.addTo(map); liquidTerms.addTo(map); trunks.bringToFront(); } else { map.removeLayer(liquids); map.removeLayer(liquidTerms); } });
-    const gasLines = new Set(gas.map((f) => f.properties.name)).size;
-    const abroad = P.terminals.filter((x) => x.country !== 'NO' && x.media.includes('gas')).length;
-    const txt = $('#fut-map-text'); if (txt) txt.textContent = t('futMapText', gasLines, abroad);
+    const order = ['liquids', 'gas', 'platforms', 'risers', 'terminals']; // drawn bottom to top
+    const show = () => { for (const k of order) { if (INFRA[k]) layers[k].addTo(map); else map.removeLayer(layers[k]); } };
+    show();
+    // The North Sea and the continent, up to the Norwegian Sea (zoom out for the Barents Sea).
+    map.fitBounds(narrow ? [[50.8, -2.4], [66.2, 18.2]] : [[51, -2.6], [66.8, 14.5]], { padding: [10, 10] });
+    $$('.infra-layer').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.layer; INFRA[k] = !INFRA[k];
+      b.classList.toggle('on', INFRA[k]); b.setAttribute('aria-pressed', String(INFRA[k]));
+      for (const x of order) map.removeLayer(layers[x]);
+      show();
+    }));
   }
-
-
 
   // ----- Location card on field and discovery pages: a map around the asset and the nearest fields and discoveries -----
   const kmBetween = (a, b) => {
@@ -2710,6 +2816,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     else if (page === 'funn' && arg) { nav = 'finds'; viewFind(view, decodeURIComponent(arg)); }
     else if (page === 'funn') { nav = 'finds'; viewFinds(view); }
     else if (page === 'futures') { nav = 'futures'; viewFutures(view); }
+    else if (page === 'infrastruktur') { nav = 'infra'; viewInfra(view); }
     else if (page === 'metode') { nav = 'method'; viewMethod(view); }
     else if (page === 'historisk') { nav = 'hist'; viewHistory(view); }
     else if (page === 'wiki') { nav = 'wiki'; viewWiki(view, arg ? decodeURIComponent(arg) : null); }

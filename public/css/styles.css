@@ -736,6 +736,43 @@ body.kb-open .mnav { display: none; }
 .fs-track > div { height: 100%; border-radius: 4px; }
 @media (max-width: 900px) { .finds-map-grid { grid-template-columns: 1fr; gap: 24px; } }
 
+/* Infrastruktur: big pipeline map with layer switches, markers for platforms and riser platforms, pipeline table */
+.infra-map { height: 720px; border-radius: 14px; overflow: hidden; background: var(--bg); }
+.infra-layers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.infra-layer { appearance: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--surface); color: var(--text-2); font: inherit; font-size: 13.5px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.infra-layer.on { background: var(--surface-2); color: var(--text); border-color: transparent; font-weight: 600; }
+.infra-layer:not(.on) i { opacity: .35; }
+.infra-layer i.ln, .fut-legend i.ln { display: inline-block; width: 18px; height: 0; border-top: 3px solid; }
+i.mk { display: inline-block; vertical-align: middle; position: static; }
+.leaflet-marker-icon.inst-icon { background: none; border: 0; }
+.leaflet-marker-icon.map-label-anchor { background: none; border: 0; overflow: visible; }
+.map-label-anchor > .pipe-label { position: absolute; left: 0; top: 0; display: inline-block; }
+.inst-icon > span { display: block; box-sizing: border-box; }
+.inst-icon > .inst-fixed, .inst-icon > .inst-float { width: 8px; height: 8px; }
+.inst-icon > .riser-mark { width: 12px; height: 12px; margin: 1px; }
+.infra-via { display: block; }
+.inst-fixed { width: 7px; height: 7px; background: var(--text-2); border: 1px solid var(--surface-solid); border-radius: 1px; }
+.inst-float { width: 7px; height: 7px; background: var(--surface-solid); border: 1.5px solid var(--text-2); transform: rotate(45deg); }
+.riser-mark { width: 13px; height: 13px; background: var(--accent); border: 2px solid var(--surface-solid); transform: rotate(45deg); box-shadow: 0 0 0 1px var(--accent); }
+i.mk.inst-fixed, i.mk.inst-float { width: 8px; height: 8px; margin-right: 2px; }
+i.mk.riser-mark { width: 10px; height: 10px; margin-right: 3px; }
+i.mk.term-mark { width: 10px; height: 10px; }
+.pipe-label.riser-label { color: var(--text); font-size: 12px; }
+.infra-text { margin-top: 12px; line-height: 1.55; max-width: 1000px; }
+.infra-tbl td { white-space: normal; }
+.infra-tbl td.r { white-space: nowrap; }
+.infra-tbl .med-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.infra-tbl .infra-med-m { display: none; }
+@media (max-width: 900px) { .infra-map { height: 560px; } .infra-tbl .col-op { display: none; } }
+@media (max-width: 560px) {
+  .infra-map { height: 480px; }
+  .infra-layers { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 0 20px 2px; scrollbar-width: none; }
+  .infra-layers::-webkit-scrollbar { display: none; }
+  .infra-layer { flex: none; padding: 8px 13px; }
+  .infra-tbl .col-med, .infra-tbl .col-dim { display: none; }
+  .infra-tbl .infra-med-m { display: block; }
+}
+
 /* Location card on field and discovery pages: map left, nearest fields and discoveries right */
 .loc-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(240px, 1fr); gap: 32px; align-items: start; }
 .loc-map { height: 400px; border-radius: 14px; overflow: hidden; background: var(--bg); }

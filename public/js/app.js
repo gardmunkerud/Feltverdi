@@ -954,7 +954,6 @@
           <input type="search" id="fq" placeholder="${t('search')}" value="${esc(R.q)}" aria-label="${t('search')}">
           <select id="fa" aria-label="${t('filterArea')}"><option value="">${t('filterArea')}</option>${['North sea', 'Norwegian sea', 'Barents sea'].map((a) => `<option value="${a}"${R.area === a ? ' selected' : ''}>${tmap('area', a)}</option>`).join('')}</select>
           <select id="fs" aria-label="${t('filterStatus')}"><option value="">${t('filterStatus')}</option>${Object.keys(t('findStatus')).map((s) => `<option value="${s}"${R.status === s ? ' selected' : ''}>${esc(t('findStatusLong')[s])}</option>`).join('')}</select>
-          <span class="muted" style="align-self:center;margin-left:auto">${rows.length} · ${state.cur} ${t('mn')}/${t('bn')}</span>
         </div>
         <div class="tbl-wrap"><table class="rank-tbl finds-tbl"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map((r) => `<tr class="link" data-href="#/funn/${esc(r.d.id)}">${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>

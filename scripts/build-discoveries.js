@@ -103,6 +103,13 @@ function build() {
   const hosts = fields.filter((f) => (isStandalone(f) || SHORE_HUBS.has(f.slug)) && ['Producing', 'Approved for production'].includes(f.status) && Number.isFinite(f.lat))
     .map((f) => ({ name: f.name, slug: f.slug, lat: f.lat, lon: f.lon, gas: f.hc !== 'OIL' }));
 
+  // Development cost from the fitted model: tie-back or standalone, by size; Barents Sea developments cost more.
+  const costOf = (concept, mmboe, area) => {
+    const m = model[concept];
+    const mid = m.a * Math.max(mmboe, 1) ** m.b * (area === 'Barents sea' ? BARENTS : 1);
+    return { usdM: Math.round(mid), low: Math.round(mid * Math.exp(-m.sd)), high: Math.round(mid * Math.exp(m.sd)) };
+  };
+
   const out = [];
   for (const d of read('discovery')) {
     if (!STATUSES.includes(d.dscCurrentActivityStatus)) continue;
@@ -122,10 +129,7 @@ function build() {
     if (mmboe != null && mmboe > 0) {
       const tie = host && host.km <= (gas ? HOST_KM_GAS : HOST_KM) && mmboe < TIEBACK_MAX_MMBOE;
       concept = tie ? 'tieback' : 'standalone';
-      const m = model[concept];
-      const area = d.nmaName === 'Barents sea' ? BARENTS : 1;
-      const mid = m.a * Math.max(mmboe, 1) ** m.b * area;
-      cost = { usdM: Math.round(mid), low: Math.round(mid * Math.exp(-m.sd)), high: Math.round(mid * Math.exp(m.sd)) };
+      cost = costOf(concept, mmboe, d.nmaName);
     }
     out.push({
       id: d.dscNpdidDiscovery, name: label, wellName: d.dscName, slugName: d.dscName,
@@ -147,9 +151,17 @@ function build() {
   for (const d of out) {
     const x = fixes[d.id];
     if (!x) continue;
-    if (x.operator) { d.sodirOperator = d.operator; d.operator = x.operator; }
+    if (x.operator) { d.sodirOperator = d.operator; d.operator = x.operator; console.log(`Override for ${d.name}: operator ${d.sodirOperator} → ${d.operator}`); }
+    // A host the licensees have announced (field slug): a tie-back to that field, whatever the nearest host is.
+    if (x.host) {
+      const f = fields.find((g) => g.slug === x.host);
+      if (!f) throw new Error(`discovery-overrides: unknown host field "${x.host}" for ${d.name}`);
+      d.host = { name: f.name, slug: f.slug, km: Number.isFinite(f.lat) && d.lat ? Math.round(km({ lat: d.lat, lon: d.lon }, f)) : null, planned: true };
+      d.concept = 'tieback';
+      if (d.mmboe > 0) d.capex = costOf('tieback', d.mmboe, d.area);
+      console.log(`Override for ${d.name}: host ${d.host.name} (${d.host.km} km), tie-back`);
+    }
     if (x.note) d.note = x.note;
-    console.log(`Override for ${d.name}: operator ${d.sodirOperator} → ${d.operator}`);
   }
   out.sort((a, b) => (b.mmboe ?? -1) - (a.mmboe ?? -1));
   const file = path.join(PUB, 'discoveries.json');

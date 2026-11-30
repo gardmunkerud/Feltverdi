@@ -5,5 +5,11 @@
     "operator": "Vår Energi ASA",
     "note": { "nb": "Vår Energi har tatt over som operatør (ikke ennå registrert hos Sodir).", "en": "Vår Energi has taken over as operator (not yet registered by Sodir)." },
     "date": "2026-11-29"
+  },
+  "42002520": {
+    "name": "Vidsyn",
+    "host": "njord",
+    "note": { "nb": "Planlagt utbygd som havbunnsutbygging knyttet til Njord.", "en": "Planned as a subsea tie-back to Njord." },
+    "date": "2026-11-30"
   }
 }

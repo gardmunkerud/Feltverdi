@@ -407,7 +407,9 @@ th .info { text-transform: none; letter-spacing: 0; }
 
 /* Deals page */
 .deal-types { justify-content: flex-start; margin: 0; }
-.deal-year { display: grid; grid-template-columns: 80px 1fr; gap: 20px; padding: 22px 0; border-top: 1px solid var(--hairline); }
+.deal-year { display: grid; grid-template-columns: 112px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid var(--hairline); }
+/* The year: its own column, clear of the cards, and it stays in view while that year's deals scroll past */
+.deal-year > .az-letter { font-size: 34px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text-2); position: sticky; top: 124px; align-self: start; padding-top: 14px; }
 .deal-list { display: grid; gap: 14px; }
 .deal { border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 18px 20px; background: var(--surface); transition: border-color .2s, box-shadow .2s; }
 .deal.focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
@@ -441,7 +443,7 @@ th .info { text-transform: none; letter-spacing: 0; }
 .verdict-legend { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; align-items: center; font-size: 13px; margin-top: 6px; }
 .deal-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--hairline); font-size: 14px; }
 .deal-val { font-weight: 650; font-size: 16px; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { .deal-year { grid-template-columns: 1fr; gap: 8px; } }
+@media (max-width: 560px) { .deal-year { grid-template-columns: 1fr; gap: 14px; padding: 24px 0; } .deal-year > .az-letter { position: static; padding-top: 0; font-size: 30px; } }
 
 /* Deal analysis page */
 .deal-links { display: inline-flex; gap: 16px; align-items: baseline; }

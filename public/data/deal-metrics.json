@@ -2,8 +2,8 @@
  "generated": "2026-12-01",
  "baseYear": 2026,
  "discount": 0.08,
- "baseline": 1.09,
- "n": 20,
+ "baseline": 1.08,
+ "n": 19,
  "typical": {
   "irr": 0.057,
   "be8": 72.5,
@@ -321,7 +321,7 @@
    },
    "ratio": 1.28,
    "reserveGrowth": 1,
-   "relative": 1.17,
+   "relative": 1.19,
    "ref": {
     "irr": -0.027,
     "be8": 81
@@ -398,8 +398,8 @@
    "perFlowing": 72895,
    "perBoe": 15.77,
    "perBoePctBrent": 22.8,
-   "hindsightValue": 1121,
-   "ducValueUsdM": 921,
+   "hindsightValue": 1648,
+   "ducValueUsdM": 1448,
    "taxInheritedUsdM": 0,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -432,13 +432,25 @@
      ]
     ]
    },
-   "ratio": 2.43,
+   "ratio": 1.65,
    "reserveGrowth": null,
-   "ref": {
-    "irr": -0.094,
-    "be8": 107
+   "shareDeal": {
+    "varModelUsdM": 8791,
+    "varMarketEvUsdM": 14705,
+    "varMarketCapUsdM": 11317,
+    "varNibdUsdM": 3388,
+    "k": 0.598,
+    "priceInModelUsdM": 1625,
+    "ratio": 0.99
    },
-   "relative": 2.23
+   "extProb": 0.5,
+   "ducBaseUsdM": 1418,
+   "ducExtUsdM": 1478,
+   "ref": {
+    "irr": -0.045,
+    "be8": 91
+   },
+   "relative": 0.99
   },
   "2026-var-pandion": {
    "year": 2026,
@@ -545,7 +557,7 @@
    },
    "ratio": 0.6,
    "reserveGrowth": 1,
-   "relative": 0.55,
+   "relative": 0.56,
    "estDisc": [
     {
      "id": "est:Sierra Solberg Rodrigues",
@@ -717,7 +729,7 @@
    },
    "ratio": 1.44,
    "reserveGrowth": 0.5,
-   "relative": 1.32,
+   "relative": 1.33,
    "ref": {
     "irr": 0.012,
     "be8": 84
@@ -1351,7 +1363,7 @@
    },
    "ratio": 1.1,
    "reserveGrowth": 1.05,
-   "relative": 1.01,
+   "relative": 1.02,
    "ref": {
     "irr": 0.042,
     "be8": 71
@@ -1993,7 +2005,7 @@
    },
    "ratio": 1.08,
    "reserveGrowth": 1.15,
-   "relative": 0.99,
+   "relative": 1,
    "ref": {
     "irr": 0.056,
     "be8": 73
@@ -2202,7 +2214,7 @@
    },
    "ratio": 0.96,
    "reserveGrowth": 1.11,
-   "relative": 0.88,
+   "relative": 0.89,
    "ref": {
     "irr": 0.09,
     "be8": 61
@@ -2298,7 +2310,7 @@
    },
    "ratio": 0.58,
    "reserveGrowth": 1.41,
-   "relative": 0.53,
+   "relative": 0.54,
    "ref": {
     "irr": 0.547,
     "be8": 10
@@ -3465,7 +3477,7 @@
    },
    "ratio": 1.67,
    "reserveGrowth": 1.04,
-   "relative": 1.53,
+   "relative": 1.55,
    "ref": {
     "irr": -0.005,
     "be8": 145
@@ -3834,7 +3846,7 @@
    },
    "ratio": 1.03,
    "reserveGrowth": 1.52,
-   "relative": 0.94,
+   "relative": 0.95,
    "ref": {
     "irr": 0.072,
     "be8": 71
@@ -4157,7 +4169,7 @@
    },
    "ratio": 2.27,
    "reserveGrowth": 1.1,
-   "relative": 2.08,
+   "relative": 2.1,
    "ref": {
     "irr": -0.03,
     "be8": 185
@@ -4802,7 +4814,7 @@
    },
    "ratio": 1.13,
    "reserveGrowth": null,
-   "relative": 1.04,
+   "relative": 1.05,
    "ref": {
     "irr": 0.068,
     "be8": 72
@@ -4953,7 +4965,7 @@
    },
    "ratio": 0.92,
    "reserveGrowth": 2.84,
-   "relative": 0.84,
+   "relative": 0.85,
    "ref": {
     "irr": 0.117,
     "be8": 42
@@ -5140,7 +5152,7 @@
    },
    "ratio": 1.07,
    "reserveGrowth": 1.61,
-   "relative": 0.98,
+   "relative": 0.99,
    "ref": {
     "irr": 0.058,
     "be8": 85
@@ -5372,7 +5384,7 @@
    },
    "ratio": 0.55,
    "reserveGrowth": 1.37,
-   "relative": 0.5,
+   "relative": 0.51,
    "ref": {
     "irr": 0.309,
     "be8": 10
@@ -5711,7 +5723,7 @@
    },
    "ratio": 1.54,
    "reserveGrowth": 1.36,
-   "relative": 1.41,
+   "relative": 1.43,
    "ref": {
     "irr": 0.012,
     "be8": 203
@@ -5770,7 +5782,7 @@
    },
    "ratio": 1.37,
    "reserveGrowth": 4.17,
-   "relative": 1.26,
+   "relative": 1.27,
    "ref": {
     "irr": 0.048,
     "be8": 85
@@ -5993,7 +6005,7 @@
    },
    "ratio": 1.36,
    "reserveGrowth": 1.41,
-   "relative": 1.25,
+   "relative": 1.26,
    "ref": {
     "irr": 0.02,
     "be8": 154

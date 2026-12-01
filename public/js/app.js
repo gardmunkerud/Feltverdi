@@ -2044,7 +2044,7 @@
       if (m.perBoe) cells.push([t('dmPerBoe'), `USD ${nf(m.perBoe, 1)} <span class="muted">(${nf(m.perBoePctBrent, 0)} % ${t('dmOfBrent')})</span>`, t('dmT_perBoe')]);
       cells.push([t('dmHindsight', base), `USD ${usd(m.hindsightValue)}`, t('dmT_hindsight')]);
       if (m.findsValueUsdM > 0) cells.push([t('dmFinds'), `USD ${usd(m.findsValueUsdM)} <span class="muted">(${t('dmFindsN', m.finds.filter((x) => !x.undeveloped).length)})</span>`, t('dmT_finds')]);
-      if (m.ratio && !m.partial) cells.push([t('dmRatio'), `${nf(m.ratio, 2)}× <span class="muted">(${nf(m.relative, 2)}× ${t('dmMedian')})</span>`, t('dmT_ratio')]);
+      if (m.ratio && !m.partial) cells.push([t('dmRatio'), `${nf(m.ratio, 2)}× <span class="muted">(${nf(m.relative, 2)}× ${m.shareDeal ? t('dmOwnCcy') : t('dmMedian')})</span>`, m.shareDeal ? t('dmT_ownCcy') : t('dmT_ratio')]);
       if (m.reserveGrowth && m.year < state.data.lastFullYear) cells.push([t('dmGrowth'), `${nf(m.reserveGrowth, 2)}×`, t('dmT_growth')]);
     }
     return `<div class="deal-assess v-${a.verdict}">
@@ -2791,15 +2791,21 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const base = val(); const ext = val(null, { ext: true });
     const synPv = synPvAt(r);
     const price = Dl.evUsdM;
-    const V0 = base.npv, Vs = V0 + synPv;
+    // Best estimate: the licence extension to 2050 weighted by its probability
+    const pExt = D.extensionProbability || 0; const blend = (b, e) => b.npv + pExt * (e.npv - b.npv);
+    const V0 = blend(base, ext), Vs = V0 + synPv;
     const baseline = state.dealMetrics.baseline, typ = state.dealMetrics.typical;
     const Vtyp = Vs * baseline, vsTyp = price / Vtyp - 1;
+    // Paid mainly in Vår shares: the price in Vår's own currency (Vår's model value per dollar of market value, from the build)
+    const SD = m.shareDeal || { k: 1, varModelUsdM: 0, varMarketEvUsdM: 0 }; const ccy = price * SD.k / Vs;
     // buyer's real return and break-even Brent at 8 % (gas moving in proportion, flat)
-    const npvAt = (rate, extra) => val({ discount: rate, ...(extra || {}) }).npv + synPvAt(rate);
+    const npvAt = (rate, extra) => blend(val({ discount: rate, ...(extra || {}) }), val({ discount: rate, ...(extra || {}) }, { ext: true })) + synPvAt(rate);
     const bis = (f, lo, hi, n = 36) => { if (f(lo) * f(hi) > 0) return null; for (let k = 0; k < n; k++) { const mid = (lo + hi) / 2; if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid; } return (lo + hi) / 2; };
-    const irr = bis((x) => npvAt(x) - price, -0.15, 1.5);
+    // Share deal: return and break-even on the price in Vår's own currency (price × Vår's model/market multiple)
+    const pEff = m.shareDeal ? price * m.shareDeal.k : price;
+    const irr = bis((x) => npvAt(x) - pEff, -0.15, 1.5);
     const flatAt = (b) => ({ brent: b, gasEur: state.a.gasEur * b / state.a.brent, gasDecline: false });
-    const be8 = bis((b) => npvAt(DD_BE_RATE, flatAt(b)) - price, 20, 300, 28);
+    const be8 = bis((b) => npvAt(DD_BE_RATE, flatAt(b)) - pEff, 20, 300, 28);
     const pctTxt = (v) => (v == null ? '–' : v >= 1.5 ? '> 150 %' : pct(v * 100, 1));
     const usdTxt = (v) => `USD ${v >= 1000 ? nf(v / 1000, 2) + ' ' + t('bn') : nf(v, 0) + ' ' + t('mn')}`;
 
@@ -2819,9 +2825,9 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
         <div class="kpi"><div class="l">${t('ducKpiPaid')}${tipBtn(t('ducT_paid'))}</div><div class="v">${money(price)}</div><div class="s">${t('ducKpiPaidSub', usdTxt(Dl.equityUsdM), usdTxt(Dl.adjNibdUsdM))}</div></div>
         <div class="kpi"><div class="l">${t('ducKpiValue')}${tipBtn(t('ducT_value'))}</div><div class="v">${money(V0)}</div><div class="s">${t('ducKpiValueSub', from, pct(r * 100, 0))}</div></div>
         <div class="kpi"><div class="l">${t('ducKpiSyn')}${tipBtn(t('ducT_syn'))}</div><div class="v">${money(Vs)}</div><div class="s">${t('ducKpiSynSub', money(synPv))}</div></div>
-        <div class="kpi hl"><div class="l">${t('ddKpiVsTyp')}${tipBtn(t('ddT_vsTyp'))}</div><div class="v ${gainCls(-vsTyp)}">${vsTyp >= 0 ? '+' : '−'}${pct(Math.abs(vsTyp) * 100, 0)}</div><div class="s">${t('ddKpiVsTypSub', nf(price / Vs, 2), nf(baseline, 2))}</div></div>
-        <div class="kpi"><div class="l">${t('ddKpiIrr')}${tipBtn(t('ddT_irr', pct(r * 100, 0)))}</div><div class="v">${irr == null ? t('ddIrrNone') : irr < 0 ? t('ducIrrNeg') : pctTxt(irr)}</div><div class="s">${t('ddKpiIrrSub')}${typ && typ.irr != null ? ` · ${t('ddTypicalIrr', pct(typ.irr * 100, 1))}` : ''}</div></div>
-        <div class="kpi"><div class="l">${t('ducKpiBe')}${tipBtn(t('ducT_be'))}</div><div class="v">${be8 == null ? '> $300' : '$' + nf(be8, 0)}</div><div class="s">${t('ducKpiBeSub')}${typ && typ.be8 ? ` · ${t('ducTypicalBe', typ.be8)}` : ''}</div></div>
+        <div class="kpi hl"><div class="l">${t('ducKpiCcy')}${tipBtn(t('ducT_ccy'))}</div><div class="v ${gainCls(-(ccy - 1))}">${ccy >= 1 ? '+' : '−'}${pct(Math.abs(ccy - 1) * 100, 0)}</div><div class="s">${t('ducKpiCcySub', nf(price / Vs, 2), nf(1 / SD.k, 2))}</div></div>
+        <div class="kpi"><div class="l">${t('ddKpiIrr')}${tipBtn(t('ddT_irr', pct(r * 100, 0)))}</div><div class="v">${irr == null ? t('ddIrrNone') : irr < 0 ? t('ducIrrNeg') : pctTxt(irr)}</div><div class="s">${m.shareDeal ? t('ducCcyOn') : t('ddKpiIrrSub')}${typ && typ.irr != null ? ` · ${t('ddTypicalIrr', pct(typ.irr * 100, 1))}` : ''}</div></div>
+        <div class="kpi"><div class="l">${t('ducKpiBe')}${tipBtn(t('ducT_be'))}</div><div class="v">${be8 == null ? '> $300' : '$' + nf(be8, 0)}</div><div class="s">${t('ducKpiBeSub')}${m.shareDeal ? ' · ' + t('ducCcyOn') : ''}${typ && typ.be8 ? ` · ${t('ducTypicalBe', nf(typ.be8, 0))}` : ''}</div></div>
       </div>`;
 
     // Transaction: from equity value to enterprise value
@@ -2852,14 +2858,14 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
 
     // The DUC: hubs and projects
     const P = base.profile;
-    const totalRem = P.hubs.reduce((s, h) => s + h.rem2p, 0) + P.projects.reduce((s, p) => s + p.rem2p, 0);
+    const totalRem = P.hubs.reduce((s, h) => s + h.rem2p, 0) + P.projects.filter((p) => !p.contingent).reduce((s, p) => s + p.rem2p, 0);
     const hubs = `<div class="card section-gap">
         <div class="card-head"><h2>${t('ducH_assets')}</h2><span class="muted">${t('ducAssetsSub', nf(D.share, 1))}</span></div>
         ${intro('ducL_assets')}
         <div class="tbl-wrap"><table class="duc-hub-tbl"><thead><tr><th>${t('ducColHub')}</th><th class="r">${t('ducCol2p')}</th><th class="r col-1p">${t('ducCol1p')}</th><th class="r">${t('ducColProd')}</th><th class="r col-liq">${t('ducColLiq')}</th><th class="r col-dec">${t('ducColDecl')}</th></tr></thead><tbody>
           ${P.hubs.map((h) => `<tr><td><strong>${esc(h.name)}</strong><span class="muted small duc-fields">${esc(h.fields.join(', '))}</span><span class="muted small duc-role">${esc(h.role[state.lang] || h.role.nb)}</span></td><td class="r">${nf(h.rem2p, 1)}</td><td class="r col-1p">${nf(h.rem1p, 1)}</td><td class="r">${nf(h.h1_2026, 1)}</td><td class="r col-liq">${pct(h.liquidsShare * 100, 0)}</td><td class="r col-dec">${pct(h.decline * 100, 1)}</td></tr>`).join('')}
-          ${P.projects.map((p) => `<tr class="duc-proj"><td>${esc(p.name)} <span class="tag">${t('ducProjStart', p.start)}</span></td><td class="r">${nf(p.rem2p, 1)}</td><td class="r col-1p">${nf(p.rem1p, 1)}</td><td class="r">${t('ducProjPeak', nf(p.first, 1))}</td><td class="r col-liq">${pct(p.liquidsShare * 100, 0)}</td><td class="r col-dec">${pct(p.decline * 100, 0)}</td></tr>`).join('')}
-          <tr class="tot"><td><strong>${t('ducTotal')}</strong></td><td class="r"><strong>${nf(totalRem, 1)}</strong></td><td class="r col-1p">${nf([...P.hubs, ...P.projects].reduce((s, h) => s + (h.rem1p || 0), 0), 1)}</td><td class="r"><strong>${nf(Dl.prodH1_2026, 1)}</strong></td><td class="r col-liq">${pct((P.hubs.reduce((s, h) => s + h.rem2p * h.liquidsShare, 0) + P.projects.reduce((s, p) => s + p.rem2p * p.liquidsShare, 0)) / totalRem * 100, 0)}</td><td class="col-dec"></td></tr>
+          ${P.projects.map((p) => `<tr class="duc-proj"><td>${esc(state.lang === 'en' && p.nameEn ? p.nameEn : p.name)} <span class="tag">${p.contingent ? t('ducProj2c', pct(p.risk * 100, 0), p.start) : t('ducProjStart', p.start)}</span></td><td class="r">${nf(p.rem2p, 1)}</td><td class="r col-1p">${nf(p.rem1p, 1)}</td><td class="r">${t('ducProjPeak', nf(p.first, 1))}</td><td class="r col-liq">${pct(p.liquidsShare * 100, 0)}</td><td class="r col-dec">${pct(p.decline * 100, 0)}</td></tr>`).join('')}
+          <tr class="tot"><td><strong>${t('ducTotal')}</strong></td><td class="r"><strong>${nf(totalRem, 1)}</strong></td><td class="r col-1p">${nf([...P.hubs, ...P.projects.filter((p) => !p.contingent)].reduce((s, h) => s + (h.rem1p || 0), 0), 1)}</td><td class="r"><strong>${nf(Dl.prodH1_2026, 1)}</strong></td><td class="r col-liq">${pct((P.hubs.reduce((s, h) => s + h.rem2p * h.liquidsShare, 0) + P.projects.filter((p) => !p.contingent).reduce((s, p) => s + p.rem2p * p.liquidsShare, 0)) / totalRem * 100, 0)}</td><td class="col-dec"></td></tr>
         </tbody></table></div>
         <p class="muted dd-small">${esc(t('ducAssetsNote', D.partners.map(([n, s]) => `${n} ${nf(s, 1)} %`).join(', '), nf(D.resources2c, 1)))}</p>
         <div class="chart-box duc-chart"><canvas id="c-duc-prod"></canvas></div>
@@ -2919,7 +2925,17 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
         <p class="muted dd-small">${t('ddAdjSources')}: ${D.sources.map(([n, u], i) => `<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(n)}">${i + 1}</a>`).join(', ')}</p>
       </div>`;
 
-    el.innerHTML = ddHeader(d) + ddConclusion(d) + kpis + deal + hubs + tax + scenCard + method + ddGlossaryCard();
+    const ccyCard = m.shareDeal ? `<div class="card section-gap">
+        <div class="card-head"><h2>${t('ducH_ccy')}</h2><span class="muted">${t('ducCcySub')}</span></div>
+        ${intro('ducL_ccy')}
+        <div class="tbl-wrap"><table class="dd-tbl"><thead><tr><th></th><th class="r num">${t('ducCcyMarket')}</th><th class="r num">${t('ducCcyModel')}</th><th class="r num">${t('ducCcyMult')}</th></tr></thead><tbody>
+          <tr><td>${t('ducCcyVar')}</td><td class="r num">${money(SD.varMarketEvUsdM)}</td><td class="r num">${money(SD.varModelUsdM)}</td><td class="r num">${nf(1 / SD.k, 2)}×</td></tr>
+          <tr class="hl"><td>${t('ducCcyBn')}</td><td class="r num">${money(price)}</td><td class="r num">${money(Vs)}</td><td class="r num">${nf(price / Vs, 2)}×</td></tr>
+        </tbody></table></div>
+        <p class="dd-small">${t('ducCcyRes', nf(ccy, 2))}</p>
+        <p class="muted dd-small">${t('ducCcyNote', nf(price / Vs / baseline, 2))}</p>
+      </div>` : '';
+    el.innerHTML = ddHeader(d) + ddConclusion(d) + kpis + deal + ccyCard + hubs + tax + scenCard + method + ddGlossaryCard();
     $$('.ref-mark', el).forEach((b) => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.ref); if (x) { x.open = true; x.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
     if (!window.Chart) return;
     // Production by hub (kboe/d, net), the approved projects together; the licence extension as a dashed total line

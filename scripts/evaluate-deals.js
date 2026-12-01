@@ -412,7 +412,9 @@ const cpi2017f = cpiNow / cpi.get(2017);
 function ducMetrics(d) {
   const D = DUC.deal; const from = D.closingYear;
   const val = (a = {}, o = {}) => V.valueDuc(DUC, a, { cpi2017f, from, ...o });
-  const base = val();
+  const baseV = val(); const extV = val({}, { ext: true });
+  // Best estimate: the licence extension to 2050 weighted by its probability (the government has invited the DUC to apply)
+  const pExt = DUC.extensionProbability || 0; const base = { ...baseV, npv: baseV.npv + pExt * (extV.npv - baseV.npv) };
   const synYears = []; for (let y = from; y <= 2032; y++) synYears.push(y);
   const synRows = synYears.map((y) => [y, Math.round(D.synergiesUsdM[0] / synYears.length * 100) / 100]);
   const synPv = synRows.reduce((t, [y, v]) => t + v * Math.pow(1 + RATE, -(y - from + 0.5)), 0);
@@ -420,9 +422,20 @@ function ducMetrics(d) {
   // buyer's real return and break-even Brent (gas in proportion, flat) at 8 %
   const at = (r, b) => (b ? val({ brent: b, gasEur: V.DEFAULTS.gasEur * b / V.DEFAULTS.brent, gasDecline: false, discount: r }) : val({ discount: r })).npv + synRows.reduce((t, [y, v]) => t + v * Math.pow(1 + r, -(y - from + 0.5)), 0);
   const irr = at(1.5) > price ? 1.5 : bisect((x) => at(x) - price, -0.15, 1.5, 40);
+  // Paid mainly in Vår Energi shares: judge the price in Vår's own currency. Vår is valued with the same model (its Sodir
+  // stakes and discoveries on the announcement date, from closing) and against its market enterprise value at announcement
+  // (share price implied by the deal × shares before the issue, plus net debt Q2 2026). Fair if Vår paid the same multiple
+  // of model value for BlueNord as the market puts on Vår itself.
+  const H = holdingsAt(['Vår Energi ASA'], new Date(d.date + 'T00:00:00Z'));
+  const vp = evalPackage(H.st, from); const vf = evalFinds(H.fz, from);
+  const varModel = vp.hindsight + vf.v;
+  const perShare = (D.equityUsdM - D.cashUsdM) / D.newShares, sharesBefore = D.newShares / 0.0995;
+  const varMarketEv = perShare * sharesBefore + D.varNibdUsdM;
+  const k = varModel / varMarketEv; // model value per dollar of market value, for Vår
+  const rel = { varModelUsdM: Math.round(varModel), varMarketEvUsdM: Math.round(varMarketEv), varMarketCapUsdM: Math.round(perShare * sharesBefore), varNibdUsdM: D.varNibdUsdM, k: Math.round(k * 1000) / 1000, priceInModelUsdM: Math.round(price * k), ratio: Math.round(price * k / hindsight * 100) / 100 };
   const be = bisect((b) => at(RATE, b) - price, 20, 300, 30);
   const b = brent.get(2026) ?? brent.get(2025);
-  const rem = DUC.hubs.reduce((t, h) => t + h.rem2p, 0) + DUC.projects.reduce((t, p) => t + p.rem2p, 0);
+  const rem = DUC.hubs.reduce((t, h) => t + h.rem2p, 0) + DUC.projects.filter((p) => !p.contingent).reduce((t, p) => t + p.rem2p, 0); // 2P only
   return {
     year: 2026, valYear: from, duc: true, partial: false, note: null, items: [], finds: [], findsValueUsdM: 0,
     prodKboed: D.prod2025kboed, remMmboe: Math.round(rem * 10) / 10, brent: b,
@@ -430,7 +443,7 @@ function ducMetrics(d) {
     perFlowing: Math.round(price * 1e6 / (D.prod2025kboed * 1000)), perBoe: Math.round(price / rem * 100) / 100, perBoePctBrent: Math.round(price / rem / b * 1000) / 10,
     hindsightValue: Math.round(hindsight), ducValueUsdM: Math.round(base.npv), taxInheritedUsdM: 0, taxPositionUsdM: 0,
     synergy: { basis: 'announced', pvUsdM: Math.round(synPv), rows: synRows },
-    ratio: Math.round(price / hindsight * 100) / 100, reserveGrowth: null,
+    ratio: Math.round(price / hindsight * 100) / 100, reserveGrowth: null, shareDeal: rel, extProb: pExt, ducBaseUsdM: Math.round(baseV.npv), ducExtUsdM: Math.round(extV.npv),
     ref: { irr: irr == null ? null : Math.round(irr * 1000) / 1000, be8: be == null ? null : Math.round(be) },
   };
 }
@@ -510,9 +523,10 @@ for (const d of deals) {
 const verdictOf = (id) => (deals.find((x) => x.id === id) || {}).assessment?.verdict;
 // Swaps are valued with the same model on both sides (the model's caution cancels out): judged on their raw ratio and
 // kept out of the median.
-const ratios = Object.entries(out).filter(([id, m]) => m.ratio && !m.partial && !m.swap && verdictOf(id) !== 'early').map(([, m]) => m.ratio).sort((a, b) => a - b);
+const ratios = Object.entries(out).filter(([id, m]) => m.ratio && !m.partial && !m.swap && !m.shareDeal && verdictOf(id) !== 'early').map(([, m]) => m.ratio).sort((a, b) => a - b);
 const baseline = ratios.length ? (ratios.length % 2 ? ratios[(ratios.length - 1) / 2] : (ratios[ratios.length / 2 - 1] + ratios[ratios.length / 2]) / 2) : 1;
-for (const m of Object.values(out)) m.relative = m.ratio && !m.partial ? (m.swap ? m.ratio : Math.round(m.ratio / baseline * 100) / 100) : null;
+for (const m of Object.values(out)) m.relative = m.shareDeal ? m.shareDeal.ratio : m.ratio && !m.partial ? (m.swap ? m.ratio : Math.round(m.ratio / baseline * 100) / 100) : null;
+// (share deals are judged in the buyer's own currency – see ducMetrics – and kept out of the median, like swaps)
 // Estimated discoveries used by a deal (not in Nye funn), stored so the deal pages can value them live
 for (const m of Object.values(out)) {
   const ids = new Set([...(m.finds || []), ...(m.legs || []).flatMap((l) => l.finds || [])].map((x) => x.id).filter((id) => String(id).startsWith('est:')));

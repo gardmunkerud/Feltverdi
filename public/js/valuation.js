@@ -730,7 +730,7 @@
     const projects = duc.projects.map((p) => {
       const n = (end0) => { let s = 0; for (let y = p.start; y < Math.ceil(end0); y++) s += Math.pow(1 - p.decline, y - p.start) * Math.max(0, Math.min(1, end0 - y)); return s; };
       const first = p.rem2p / n(duc.licenceEnd) / 0.365; // kboe/d in the first year
-      const rate = new Map(yrs.map((y) => [y, y < p.start ? 0 : first * Math.pow(1 - p.decline, y - p.start) * frac(y)]));
+      const rate = new Map(yrs.map((y) => [y, y < p.start ? 0 : first * Math.pow(1 - p.decline, y - p.start) * frac(y) * (p.risk ?? 1)])); // contingent projects risked
       return { ...p, first, rate };
     });
     return { years: yrs, hubs, projects };
@@ -750,7 +750,7 @@
       for (let y = y1; y <= y2; y++) abex.set(y + shift, (abex.get(y + shift) || 0) + v / (y2 - y1 + 1) / Math.pow(1 + c.abexInflation, y - 2026));
     }
     const lastYear = Math.max(lastProd, ...abex.keys());
-    let poolCT = 0, poolHCT = 0, lossCT = 0, lossHCT = T.hctLossValue2025 / T.hct, claw = 0;
+    let poolCT = T.openingPoolUsdM || 0, poolHCT = T.openingPoolUsdM || 0, lossCT = 0, lossHCT = T.hctLossValue2025 / T.hct, claw = 0;
     const upl = []; const rows = []; let q27c = null;
     for (let y = 2026; y <= lastYear + 1; y++) {
       let qL = 0, qG = 0;
@@ -771,7 +771,7 @@
       // (the fixed part counts only for the part of the last licence year still producing; the variable part follows q)
       const fixed = producing ? c.opexFixed2027 * ((1 - c.opexVarShare) * Math.pow(1 - c.opexRealDecline, Math.max(0, y - 2027)) * Math.min(1, end - y) + c.opexVarShare * q / q27) * (y === 2026 ? 1.06 : 1) : 0;
       const opex = fixed + q * c.tariffPerBoe;
-      const capex = producing ? (c.capex[y] ?? (ext && y > 2040 && y < lastProd ? 20 : 0)) : 0;
+      const capex = producing ? (c.capex[y] ?? (ext && y > 2040 && y < lastProd ? 20 : 0)) + duc.projects.filter((p) => p.capexUsdM && (y === p.start - 1 || y === p.start - 2)).reduce((t, p) => t + p.capexUsdM / 2 * (p.risk ?? 1), 0) : 0;
       const ab = abex.get(y) || 0;
       // Corporate tax
       poolCT += capex; const depCT = poolCT * T.ctDecl; poolCT -= depCT;

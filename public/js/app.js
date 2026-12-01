@@ -1027,7 +1027,7 @@
         <div class="kpi"><div class="l">${t('taxState')}</div><div class="v">${money(v.taxPv * k)}</div><div class="s">${t('taxSub')}</div></div>
         <div class="kpi"><div class="l">${t('findKpiCost')}</div><div class="v">${money(dev * k)}</div><div class="s">${perBoe(dev, d.mmboe)} ${t('perBoe')}${ov.devCostUsdM != null ? ` · ${t('findYours')}` : ''}</div></div>
       </div>
-      <p class="model-note">${t('findNote', v.firstYear, v.firstYear - (d.concept === 'tieback' ? 3 : 5), d.concept === 'tieback' ? 3 : 5, v.plateauYears, nf(v.decline * 100, 1), nf(d.mmboe, 0))}</p>
+      <p class="model-note">${t('findNote', v.firstYear, d.sanctioned ? 'sanctioned' : v.firstYear - (d.concept === 'tieback' ? 3 : 5), d.concept === 'tieback' ? 3 : 5, v.plateauYears, nf(v.decline * 100, 1), nf(d.mmboe, 0))}</p>
       ${locCard(locFind)}
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('findProdChart')}</h2><span class="muted">${t('kboed')}</span></div><div class="chart-box"><canvas id="c-fprod"></canvas></div></div>

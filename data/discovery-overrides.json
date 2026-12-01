@@ -12,6 +12,13 @@
     "note": { "nb": "Planlagt utbygd som havbunnsutbygging knyttet til Njord.", "en": "Planned as a subsea tie-back to Njord." },
     "date": "2026-11-30"
   },
+  "40915842": {
+    "name": "Ofelia",
+    "firstYear": 2029,
+    "note": { "nb": "Godkjent utbygging: Vår Energi tok investeringsbeslutning og leverte PUD for Gjøa Subsea Projects (Ofelia, Gjøa Nord og Cerisa, om lag 76 mill. fat o.e. brutto) i juni 2026, som havbunnsutbygging knyttet til Gjøa. Oppstart 2. halvår 2028; modellen regner full produksjon fra 2029.", "en": "Sanctioned development: Vår Energi took the investment decision and submitted the PDO for the Gjøa Subsea Projects (Ofelia, Gjøa Nord and Cerisa, about 76 MMboe gross) in June 2026, as a subsea tie-back to Gjøa. Start-up in H2 2028; the model counts full production from 2029." },
+    "source": "https://www.oedigital.com/news/540667-v-r-energi-partners-pump-1-4b-offshore-norway",
+    "date": "2026-12-01"
+  },
   "3435686": {
     "name": "6406/9-1 Linnorm",
     "host": "njord",

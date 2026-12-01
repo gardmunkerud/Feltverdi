@@ -688,11 +688,14 @@
   function valueDiscovery(d, assumptions = {}, lastFullYear, ov = {}) {
     if (!d || !(d.mmboe > 0) || !d.rec || !d.concept) return null;
     const a = { ...DEFAULTS, ...assumptions, reserveGrowth: 1 };
-    const lead = (DISCOVERY_LEAD[d.status] ?? 2) + (d.concept === 'tieback' ? 3 : 5);
+    // A sanctioned development (d.firstYear, from data/discovery-overrides.json) starts in its announced first full
+    // production year, with the investment spread over the years from now until then; otherwise PDO lead + build time.
+    const build = d.concept === 'tieback' ? 3 : 5;
+    const lead = d.firstYear ? Math.max(1, d.firstYear - a.startYear) : (DISCOVERY_LEAD[d.status] ?? 2) + build;
     const prof = discoveryProfile(d.mmboe);
     const dd = ov.devCostUsdM != null && d.capex ? { ...d, capex: { ...d.capex, usdM: ov.devCostUsdM } } : d;
     const v = valueField(discoveryAsField(dd, a), a, lastFullYear, {
-      startIndex: lead, devYears: d.concept === 'tieback' ? 3 : 5, newPlateauYears: prof.years, plateauShare: prof.share,
+      startIndex: lead, devYears: d.firstYear ? Math.min(build, lead) : build, newPlateauYears: prof.years, plateauShare: prof.share,
       ...(ov.plateauYears != null ? { plateauYears: ov.plateauYears } : {}), ...(ov.decline != null ? { decline: ov.decline } : {}),
     });
     return { ...v, firstYear: a.startYear + lead, profile: prof, devCostUsdM: dd.capex ? dd.capex.usdM : null };

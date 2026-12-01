@@ -58,7 +58,9 @@ const SPEC = {
   '2022-okea-wintershalldea': { sellers: ['Wintershall Dea Norge AS'], fields: ['BRAGE', 'IVAR AASEN', 'NOVA'], shares: { BRAGE: 35.2, 'IVAR AASEN': 6.4615, NOVA: 6 } },
   '2023-var-neptune': { sellers: ['Neptune Energy Norge AS'] },
   '2025-dno-sval': { sellers: ['Sval Energi AS', 'Sval Norge AS'] },
-  '2026-var-pandion': { sellers: ['Pandion Energy AS', 'Pandion Energy Norge AS'], fields: ['NOVA'], partial: true },
+  // Ofelia (20 %, PL929) is in the Gjøa Subsea Projects sanctioned in June 2026 (valued from Nye funn with the sanctioned start).
+  // Sierra Solberg Rodrigues (PL263) and the exploration licences are not in Nye funn and stay unvalued, so the package is partial.
+  '2026-var-pandion': { sellers: ['Pandion Energy AS', 'Pandion Energy Norge AS'], fields: ['NOVA'], finds: { OFELIA: 20 }, partial: true },
   '2026-var-goliat-fenja': { shares: { GOLIAT: 20, FENJA: 25 }, fields: ['GOLIAT', 'FENJA'], finds: { VIDSYN: 25 }, seller: 'Vår Energi' },
   '2026-var-conocophillips': { sellers: ['ConocoPhillips Skandinavia AS'] },
   '2026-equinor-japex-swap': { legs: [

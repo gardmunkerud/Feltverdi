@@ -161,6 +161,9 @@ function build() {
       if (d.mmboe > 0) d.capex = costOf('tieback', d.mmboe, d.area);
       console.log(`Override for ${d.name}: host ${d.host.name} (${d.host.km} km), tie-back`);
     }
+    // A sanctioned development (PDO submitted / FID taken, not yet registered by Sodir): its announced first full year of
+    // production, used by the valuation instead of the generic PDO lead and build time.
+    if (x.firstYear) { d.firstYear = x.firstYear; d.sanctioned = true; console.log(`Override for ${d.name}: sanctioned, first full production year ${x.firstYear}`); }
     if (x.note) d.note = x.note;
   }
   out.sort((a, b) => (b.mmboe ?? -1) - (a.mmboe ?? -1));

@@ -324,9 +324,17 @@
    "perFlowing": 37090,
    "perBoe": 34.43,
    "perBoePctBrent": 49.9,
-   "hindsightValue": 39,
-   "finds": [],
-   "findsValueUsdM": 0,
+   "hindsightValue": 83,
+   "finds": [
+    {
+     "id": "40915842",
+     "name": "Ofelia",
+     "share": 20,
+     "mmboe": 9.1,
+     "valueUsdM": 44
+    }
+   ],
+   "findsValueUsdM": 44,
    "taxInheritedUsdM": 1,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -387,7 +395,7 @@
      ]
     ]
    },
-   "ratio": 2.79,
+   "ratio": 1.32,
    "reserveGrowth": 1,
    "relative": null
   },
@@ -1149,7 +1157,7 @@
    "perFlowing": 40096,
    "perBoe": 8.99,
    "perBoePctBrent": 10.9,
-   "hindsightValue": 2580,
+   "hindsightValue": 2587,
    "finds": [
     {
      "id": "37086976",
@@ -1163,7 +1171,7 @@
      "name": "Ofelia",
      "share": 40,
      "mmboe": 18.1,
-     "valueUsdM": 63
+     "valueUsdM": 69
     },
     {
      "id": "5071896",
@@ -1201,7 +1209,7 @@
      "valueUsdM": 1
     }
    ],
-   "findsValueUsdM": 226,
+   "findsValueUsdM": 233,
    "taxInheritedUsdM": 147,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1254,7 +1262,7 @@
    "reserveGrowth": 1.11,
    "relative": 0.88,
    "ref": {
-    "irr": 0.089,
+    "irr": 0.09,
     "be8": 61
    }
   },

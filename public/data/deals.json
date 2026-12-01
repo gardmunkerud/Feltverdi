@@ -30,11 +30,11 @@
    },
    "source": "https://www.equinor.com/news/20261125-asset-swap-ncs",
    "assessment": {
-    "verdict": "early",
+    "verdict": "fair",
     "confidence": "low",
     "text": {
-     "nb": "For tidlig å si. Goliats gasseksportprosjekt er godkjent av operatøren og regnet med (112 mill. fat o.e. brutto, ennå ikke i Sodirs reserver): da er Goliat-andelen på 8 % som Equinor gir fra seg, verdt om lag 55 mill. dollar i Feltverdis modell. Equinor får Verdande 3,5 % (om lag 16 mill. dollar) pluss 65 mill. dollar kontant – om lag 81 mill. dollar, altså mer enn Goliat-andelen. JAPEX betaler dermed også for leteoppsiden i Arkenstone og Rhadamanthys, som ikke kan verdsettes ennå. Hvem som gjør best avtale avhenger av de funnene og gassprisen etter 2030.",
-     "en": "Too early to say. Goliat's gas export project is sanctioned by the operator and counted (112 MMboe gross, not yet in Sodir reserves): on that basis the 8 % of Goliat that Equinor gives up is worth about 55 million dollars in Feltverdi's model. Equinor receives Verdande 3.5 % (about 16 million dollars) plus 65 million dollars in cash – about 81 million dollars, more than the Goliat stake. JAPEX is therefore also paying for the exploration upside in Arkenstone and Rhadamanthys, which can't be valued yet. Who makes the better deal depends on those discoveries and on gas prices after 2030."
+     "nb": "Markedsmessig for JAPEX, som gir litt mer enn det får (1,05). JAPEX gir 3,5 % i Verdande (om lag 16 mill. dollar) og 65 mill. dollar kontant – til sammen om lag 81 mill. Tilbake får JAPEX 8 % i Goliat med det godkjente gasseksportprosjektet (om lag 55 mill. dollar) og leteandeler i Norskehavet: 20 % i Arkenstone (forventet 30–250 mill. fat o.e. før boring, anslått 30 % funnsjanse) og 10 % i Rhadamanthys, til sammen om lag 22 mill. dollar risikovektet etter brønnkostnad. Datagrunnlaget er godt for feltene, men svakt for prospektene: én brønn på Arkenstone i 2027 avgjør om JAPEX har betalt for mye eller fått et godt kjøp. Lete-carryen JAPEX gir Equinor er ikke oppgitt og ikke med.",
+     "en": "Market-level for JAPEX, which gives slightly more than it gets (1.05). JAPEX gives 3.5 % of Verdande (about 16 million dollars) and 65 million dollars in cash – about 81 million in total. In return JAPEX gets 8 % of Goliat with the sanctioned gas export project (about 55 million dollars) and exploration interests in the Norwegian Sea: 20 % of Arkenstone (30–250 MMboe pre-drill, an estimated 30 % chance of success) and 10 % of Rhadamanthys, together about 22 million dollars risked after the well cost. The data are good for the fields but weak for the prospects: one Arkenstone well in 2027 decides whether JAPEX overpaid or got a good deal. The exploration carry JAPEX gives Equinor is not disclosed and not included."
     }
    },
    "sanctioned": [
@@ -152,11 +152,11 @@
    },
    "source": "https://www.worldoil.com/news/2026/10/14/kistos-acquires-10-stake-in-ringhorne-licenses-from-var-energi/",
    "assessment": {
-    "verdict": "early",
-    "confidence": "low",
+    "verdict": "cheap",
+    "confidence": "medium",
     "text": {
-     "nb": "For tidlig å si, men prisen er lav per fat: 12,9 mill. dollar for 4,3 mill. fat o.e. netto i reserver og ressurser – om lag 3 dollar per fat. Det meste er ressurser som etter planen settes i produksjon fra 2029, så verdien avhenger av at de bygges ut. Kistos får samme andel (10 %) som selskapet allerede har i Balder-lisensen PL 027.",
-     "en": "Too early to say, but the price per barrel is low: 12.9 million dollars for 4.3 MMboe net of reserves and resources – about 3 dollars per barrel. Most of it is resources planned to come on stream from 2029, so the value depends on them being developed. Kistos gets the same share (10 %) as it already holds in the Balder licence PL 027."
+     "nb": "Lav pris (0,55 ganger medianen). Kistos betaler 12,9 mill. dollar for 10 % i PL169E, PL956 og PL956B – 4,3 mill. fat o.e. netto, om lag 3 dollar per fat. Det meste er Ringhorne Nord (10 % av 33 mill. fat o.e. brutto), som er planlagt i produksjon fra 2029 via Balder-anlegget og er verdt om lag 15 mill. dollar i funnmodellen; produserende reserver i Balder/Ringhorne (om lag 1 mill. fat o.e.) gir om lag 6 mill. Til sammen om lag 21 mill. dollar, og kjøpet gir om lag 15 % realavkastning ved 65 dollar olje. Kistos samler også samme andel (10 %) over hele Balder-området. Risikoen er Ringhorne Nord: blir utbyggingen utsatt eller mindre, faller verdien – men prisen gir god margin.",
+     "en": "Low price (0.55 times the median). Kistos pays 12.9 million dollars for 10 % of PL169E, PL956 and PL956B – 4.3 MMboe net, about 3 dollars per barrel. Most of it is Ringhorne North (10 % of 33 MMboe gross), planned on stream from 2029 via the Balder facilities and worth about 15 million dollars in the discovery model; producing reserves in Balder/Ringhorne (about 1 MMboe) add about 6 million. In total about 21 million dollars, and the purchase earns about a 15 % real return at 65-dollar oil. Kistos also aligns its interest (10 %) across the whole Balder area. The risk is Ringhorne North: if the development is delayed or smaller, the value falls – but the price leaves a good margin."
     }
    }
   },
@@ -234,11 +234,11 @@
    },
    "source": "https://www.ogj.com/general-interest/news/55385249/var-energi-signs-deals-to-high-grade-ncs-portfolio",
    "assessment": {
-    "verdict": "early",
-    "confidence": "low",
+    "verdict": "cheap",
+    "confidence": "medium",
     "text": {
-     "nb": "For tidlig å si. Ofelia er nå godkjent: Vår Energi tok investeringsbeslutning for Gjøa Subsea Projects (Ofelia, Gjøa Nord og Cerisa) i juni 2026, med oppstart for Ofelia i 2. halvår 2028. Med Pandions 20 % i Ofelia (om lag 44 mill. dollar i Feltverdis modell) og 10 % i Nova (om lag 39 mill. dollar) er det som kan verdsettes, verdt om lag 83 mill. dollar – mot en pris på 110 mill. dollar. Resten av prisen gjelder 49 % i Sierra Solberg Rodrigues og fire letelisenser rundt Gjøa, som ikke kan verdsettes ennå.",
-     "en": "Too early to say. Ofelia is now sanctioned: Vår Energi took the investment decision for the Gjøa Subsea Projects (Ofelia, Gjøa Nord and Cerisa) in June 2026, with Ofelia starting up in H2 2028. With Pandion's 20 % of Ofelia (about 44 million dollars in Feltverdi's model) and 10 % of Nova (about 39 million dollars), what can be valued is worth about 83 million dollars – against a price of 110 million dollars. The rest of the price is for 49 % of Sierra Solberg Rodrigues and four exploration licences around Gjøa, which cannot be valued yet."
+     "nb": "Lav pris (0,55 ganger medianen). Vår Energi betalte 110 mill. dollar for Pandion. Det kjøpet inneholdt er verdt om lag 182 mill. dollar i Feltverdis modell: Nova 10 % (39 mill.), Ofelia 20 % i den godkjente Gjøa Subsea-utbyggingen (44 mill.) og 49 % i gass- og kondensatfunnet Sierra Solberg Rodrigues (om lag 99 mill.). Sierra Solberg er anslått til 50 mill. fat o.e. brutto, i nedre del av Vår Energis spenn på 25–89 mill., som en havbunnsutbygging knyttet til Åsgard og Fenja-infrastrukturen. Ved 25 mill. fat o.e. faller verdien av funnet til om lag 40 mill. og kjøpet blir markedsmessig. De fire letelisensene rundt Gjøa er ikke verdsatt. Kjøpet gir om lag 16 % realavkastning ved 65 dollar olje.",
+     "en": "Low price (0.55 times the median). Vår Energi paid 110 million dollars for Pandion. What the purchase contained is worth about 182 million dollars in Feltverdi's model: Nova 10 % (39 million), Ofelia 20 % in the sanctioned Gjøa Subsea development (44 million) and 49 % of the gas-condensate discovery Sierra Solberg Rodrigues (about 99 million). Sierra Solberg is estimated at 50 MMboe gross, in the lower part of Vår Energi's range of 25–89 million, as a subsea tie-back to Åsgard and the Fenja infrastructure. At 25 MMboe the discovery's value falls to about 40 million and the purchase becomes market-level. The four exploration licences around Gjøa are not valued. The purchase earns about a 16 % real return at 65-dollar oil."
     }
    },
    "completed": "2026-09-30"
@@ -272,11 +272,11 @@
    },
    "source": "https://www.ogj.com/general-interest/news/55385249/var-energi-signs-deals-to-high-grade-ncs-portfolio",
    "assessment": {
-    "verdict": "na",
-    "confidence": "low",
+    "verdict": "cheap",
+    "confidence": "medium",
     "text": {
-     "nb": "Lite bytte. I modellen gir Vår Energi om lag 26 mill. dollar (Gjøa 5 % for om lag 8 mill. pluss 17,5 mill. kontant) og får Nova 5 % til om lag 18 mill. dollar. Vår Energi betaler altså i praksis om lag 8 mill. dollar for 15 % i Ringhorne Nord, som ikke kan verdsettes med Sodirs feltdata. Det er en liten pris dersom funnet kan knyttes til den Vår-opererte Balder/Ringhorne-infrastrukturen.",
-     "en": "Small swap. In the model Vår Energi gives about 26 million dollars (Gjøa 5 % at about 8 million plus 17.5 million in cash) and receives Nova 5 % at about 18 million dollars. In effect, Vår Energi pays about 8 million dollars for 15 % of Ringhorne North, which cannot be valued with Sodir field data. That is a small price if the discovery can be tied back to the Vår-operated Balder/Ringhorne infrastructure."
+     "nb": "Godt bytte for Vår Energi, som gir 0,70 av det det får. Vår Energi gir 5 % i Gjøa (om lag 12 mill. dollar – et felt sent i levetiden) og 17,5 mill. dollar kontant, og får 5 % i Nova (om lag 20 mill.) og 15 % i Ringhorne Nord (om lag 22 mill. i funnmodellen). Ringhorne Nord ligger ved den Vår-opererte Balder/Ringhorne-infrastrukturen og er planlagt i produksjon fra 2029, så Vår Energi får et funn som utnytter egne anlegg. Usikkerheten er knyttet til Ringhorne Nord-utbyggingen; feltandelene er godt dokumentert i Sodirs data.",
+     "en": "A good swap for Vår Energi, which gives 0.70 of what it gets. Vår Energi gives 5 % of Gjøa (about 12 million dollars – a late-life field) and 17.5 million dollars in cash, and gets 5 % of Nova (about 20 million) and 15 % of Ringhorne North (about 22 million in the discovery model). Ringhorne North lies by the Vår-operated Balder/Ringhorne infrastructure and is planned on stream from 2029, so Vår Energi gets a discovery that uses its own facilities. The uncertainty is the Ringhorne North development; the field stakes are well documented in Sodir's data."
     }
    }
   },
@@ -354,11 +354,11 @@
    },
    "source": "https://akerbp.com/en/borsmelding/aker-bp-and-equinor-to-unlock-additional-value-on-the-norwegian-continental-shelf-2/",
    "assessment": {
-    "verdict": "na",
+    "verdict": "cheap",
     "confidence": "low",
     "text": {
-     "nb": "Kan ikke vurderes kvantitativt: byttet gjelder hovedsakelig funn og lisenser som ikke produserer (Ringvei Vest, Wisting).",
-     "en": "Cannot be assessed quantitatively: the swap mainly involves discoveries and licences that are not producing (Ringvei Vest, Wisting)."
+     "nb": "Godt bytte for Aker BP, som gir 0,69 av det det får. Aker BP gir 7,5 % i Wisting (om lag 100 mill. dollar i funnmodellen) og betaler 23 mill. dollar, og får 19 % i Ringvei Vest-funnene – Grosbeak, Røver Nord, Toppand og Swisher (om lag 165 mill. dollar) – og 38,16 % i britiske P2343, en del av gassfunnet Omega Alfa over grenselinjen (anslått 13 mill. risikovektet; størrelsen er ikke oppgitt). Ringvei Vest skal bygges ut som én samlet utbygging operert av Equinor, sammen med Kveikje der Aker BP allerede er med. Verdiene er funnverdier før investeringsbeslutning, så usikkerheten er stor: Wisting er et stort, kostbart prosjekt i Barentshavet, mens Ringvei Vest er nærmere eksisterende infrastruktur.",
+     "en": "A good swap for Aker BP, which gives 0.69 of what it gets. Aker BP gives 7.5 % of Wisting (about 100 million dollars in the discovery model) and pays 23 million dollars, and gets 19 % of the Ringvei Vest discoveries – Grosbeak, Røver Nord, Toppand and Swisher (about 165 million dollars) – and 38.16 % of UK P2343, part of the cross-border Omega Alfa gas discovery (an estimated 13 million risked; the size is not disclosed). Ringvei Vest is to be developed as one cluster operated by Equinor, together with Kveikje where Aker BP is already a partner. The values are discovery values before any investment decision, so the uncertainty is large: Wisting is a large, costly Barents Sea project, while Ringvei Vest lies closer to existing infrastructure."
     }
    }
   },
@@ -391,11 +391,11 @@
    },
    "source": "https://ogj.com/general-interest/companies/news/55328129/dno-aker-bp-swap-certain-norwegian-continental-shelf-asset-interest",
    "assessment": {
-    "verdict": "na",
+    "verdict": "full",
     "confidence": "low",
     "text": {
-     "nb": "Kan ikke vurderes med Feltverdis tall. Byttet samler eierskap: DNO får mer av det nye Verdande-feltet, Aker BP får mer i området rundt egne felt (Vilje og Kveikje). Prosentandelen i Vilje og verdien av funnene er ikke oppgitt.",
-     "en": "Cannot be assessed with Feltverdi's numbers. The swap consolidates ownership: DNO gets more of the new Verdande field, Aker BP gets more around its own fields (Vilje and Kveikje). The Vilje percentage and the value of the discoveries were not disclosed."
+     "nb": "Fullt priset for DNO, men nesten i balanse (1,13). Sodirs lisenshistorikk viser byttet 29. desember 2025: DNO økte i Verdande fra 11,3 % til 14,8 % (om lag 16 mill. dollar), og ga Aker BP sine 28,9 % i Vilje (om lag 7 mill. – et felt sent i levetiden) og 9 % i Kveikje (om lag 11 mill. i funnmodellen) pluss tre letelisenser, som ikke er verdsatt. Beløpene er små og ligger innenfor usikkerheten. Byttet handler om å samle eierskap: DNO får mer av et nytt felt i drift, Aker BP mer rundt egne anlegg og Ringvei Vest-området.",
+     "en": "Fully priced for DNO, but close to balance (1.13). Sodir's licence history shows the swap on 29 December 2025: DNO rose in Verdande from 11.3 % to 14.8 % (about 16 million dollars), and gave Aker BP its 28.9 % of Vilje (about 7 million – a late-life field) and 9 % of Kveikje (about 11 million in the discovery model) plus three exploration licences, which are not valued. The amounts are small and within the uncertainty. The swap is about consolidating ownership: DNO gets more of a new producing field, Aker BP more around its own facilities and the Ringvei Vest area."
     }
    }
   },
@@ -428,11 +428,11 @@
    },
    "source": "https://www.offshore-mag.com/regional-reports/north-sea-europe/news/55306212/aker-bp-japex-trade-package-of-offshore-norway-ep-interests",
    "assessment": {
-    "verdict": "na",
-    "confidence": "low",
+    "verdict": "fair",
+    "confidence": "medium",
     "text": {
-     "nb": "Kan ikke vurderes med Feltverdis tall. JAPEX bytter funn i Nordsjøen mot andeler i to felt som var under utbygging i Norskehavet, og betaler 14 mill. dollar i tillegg. Aker BP samler funn rundt egne felt. Funnene er ikke med i Sodirs reserver, så byttet kan ikke verdsettes.",
-     "en": "Cannot be assessed with Feltverdi's numbers. JAPEX swaps North Sea discoveries for stakes in two fields under development in the Norwegian Sea, and pays 14 million dollars on top. Aker BP gathers discoveries around its own fields. The discoveries are not in Sodir's reserves, so the swap cannot be valued."
+     "nb": "Markedsmessig – byttet er i balanse (0,99). JAPEX fikk 10 % i Alve Nord og 3,5 % i Verdande, to nye felt i drift i Norskehavet (til sammen om lag 56 mill. dollar), og ga Aker BP 15 % i Kjøttkake (om lag 29 mill. i funnmodellen), 10 % i Kveikje (om lag 12 mill.) og 20 % i letelisensen PL1212S, pluss 14 mill. dollar kontant. JAPEX bytter altså funn som ennå ikke er bygget ut mot produksjon med en gang; Aker BP samler funn rundt egne anlegg. Feltandelene er bekreftet i Sodirs lisenshistorikk (oktober 2025).",
+     "en": "Market-level – the swap is balanced (0.99). JAPEX got 10 % of Alve Nord and 3.5 % of Verdande, two new producing fields in the Norwegian Sea (about 56 million dollars together), and gave Aker BP 15 % of Kjøttkake (about 29 million in the discovery model), 10 % of Kveikje (about 12 million) and 20 % of exploration licence PL1212S, plus 14 million dollars in cash. JAPEX thus swaps discoveries not yet developed for immediate production; Aker BP gathers discoveries around its own facilities. The field stakes are confirmed in Sodir's licence history (October 2025)."
     }
    }
   },
@@ -498,11 +498,11 @@
    },
    "source": "https://worldoil.com/news/2024/5/16/equinor-and-petoro-agree-to-swap-assets-in-norwegian-continental-shelf/",
    "assessment": {
-    "verdict": "na",
-    "confidence": "low",
+    "verdict": "expensive",
+    "confidence": "medium",
     "text": {
-     "nb": "Vilkårene er ikke oppgitt, men andelsendringene står i Sodirs lisenshistorikk: Equinor fikk 21,4 % i Heidrun (om lag 440 mill. dollar i Feltverdis modell) og ga fra seg 22,5 % i Tyrihans og 3,7 % i Johan Castberg (om lag 670 mill. dollar). På produserende felt kom Petoro best ut, og funnene i byttet endrer ikke bildet: Noatun til Equinor er verdt om lag 15 mill. dollar, Carmen, Beta og de andre funnandelene til Petoro om lag 20 mill. dollar (verdsatt med modellen fra Nye funn). Byttet handler om å samle eierskap på Haltenbanken mellom to statlige aktører, ikke om pris.",
-     "en": "The terms were not disclosed, but the share changes are in Sodir's licence history: Equinor received 21.4 % of Heidrun (about 440 million dollars in Feltverdi's model) and gave up 22.5 % of Tyrihans and 3.7 % of Johan Castberg (about 670 million dollars). On producing fields Petoro came out ahead, and the discoveries in the swap do not change the picture: Noatun to Equinor is worth about 15 million dollars, Carmen, Beta and the other discovery stakes to Petoro about 20 million dollars (valued with the Nye funn model). The swap is about consolidating ownership on Haltenbanken between two state players, not about price."
+     "nb": "Høy pris for Equinor, som ga 1,51 ganger det selskapet fikk. Vilkårene er ikke oppgitt, men andelsendringene står i Sodirs lisenshistorikk: Equinor fikk 21,4 % i Heidrun og 7,5 % i Noatun (om lag 459 mill. dollar i Feltverdis modell) og ga fra seg 22,5 % i Tyrihans, 3,7 % i Johan Castberg og andeler i flere funn (om lag 694 mill. dollar). Petoro, statens eget selskap, kom altså best ut med om lag 235 mill. dollar. For Equinor er gevinsten å samle Haltenbanken-andelene og operatørskapet – en strategisk verdi modellen ikke fanger. Begge sider er statlig eid, så det er mer en omfordeling enn et kjøp.",
+     "en": "High price for Equinor, which gave 1.51 times what it got. The terms were not disclosed, but the share changes are in Sodir's licence history: Equinor got 21.4 % of Heidrun and 7.5 % of Noatun (about 459 million dollars in Feltverdi's model) and gave up 22.5 % of Tyrihans, 3.7 % of Johan Castberg and stakes in several discoveries (about 694 million dollars). Petoro, the state's own company, thus came out ahead by about 235 million dollars. For Equinor the gain is consolidating its Haltenbanken interests and operatorship – a strategic value the model does not capture. Both sides are state-owned, so it is more a reallocation than a purchase."
     }
    }
   },
@@ -532,11 +532,11 @@
    },
    "source": "https://www.offshore-energy.biz/big-step-forward-for-harbour-energy-as-it-takes-hold-of-wintershall-deas-oil-gas-assets/",
    "assessment": {
-    "verdict": "na",
+    "verdict": "fair",
     "confidence": "low",
     "text": {
-     "nb": "Global transaksjon der den norske delen ikke er priset separat; kan ikke vurderes med Feltverdis data.",
-     "en": "Global transaction where the Norwegian part is not priced separately; cannot be assessed with Feltverdi's data."
+     "nb": "Markedsmessig (0,98 ganger medianen). Harbour betalte 11,2 mrd. dollar for Wintershall Deas portefølje i åtte land (over 300 000 fat o.e./d og 1,1 mrd. fat 2P). Norge var om lag 170 000 fat o.e./d, 57 % av produksjonen; av prisen gir det om lag 6,35 mrd. dollar for den norske delen. Feltverdi verdsetter Wintershall Dea Norges andeler (Sodirs lisenshistorikk) til om lag 6,4 mrd. dollar i 2026-penger, med funn som Noatun, Adriana/Sabina og Bergknapp, mot en pris på 6,9 mrd. i samme penger. Usikkerheten ligger i fordelingen av prisen mellom landene: fordeles den etter reserver i stedet for produksjon, kan den norske delen bli både lavere og høyere.",
+     "en": "Market-level (0.98 times the median). Harbour paid 11.2 billion dollars for Wintershall Dea's portfolio in eight countries (over 300,000 boe/d and 1.1 bn boe 2P). Norway was about 170,000 boe/d, 57 % of production; of the price that gives about 6.35 billion dollars for the Norwegian part. Feltverdi values Wintershall Dea Norge's stakes (Sodir licence history) at about 6.4 billion dollars in 2026 money, with discoveries such as Noatun, Adriana/Sabina and Bergknapp, against a price of 6.9 billion in the same money. The uncertainty lies in splitting the price between countries: split by reserves instead of production, the Norwegian part could be lower or higher."
     }
    }
   },
@@ -866,11 +866,11 @@
    },
    "source": "https://www.globenewswire.com/news-release/2019/01/08/1682275/0/en/increased-and-final-cash-offer-for-faroe-petroleum-plc-by-dno-asa.html",
    "assessment": {
-    "verdict": "na",
-    "confidence": "low",
+    "verdict": "expensive",
+    "confidence": "medium",
     "text": {
-     "nb": "Kan ikke vurderes kvantitativt: Faroe hadde også britiske eiendeler, funn og kontanter. Signalene for den norske delen er svake – produksjonen var liten (9 000 fat o.e./d) og reservene har krympet med 23 % siden. Det tyder på at DNO betalte en høy pris i det fiendtlige oppkjøpet.",
-     "en": "Cannot be assessed quantitatively: Faroe also had UK assets, discoveries and cash. The signals for the Norwegian part are weak – production was small (9,000 boe/d) and reserves have shrunk 23 % since. This suggests DNO paid a high price in the hostile takeover."
+     "nb": "Kraftig overpriset (2,06 ganger medianen). DNO betalte 816 mill. dollar for hele Faroe Petroleum i en fiendtlig budrunde. Trekker man fra netto kontanter (82,6 mill. pund, om lag 105 mill. dollar) og de britiske eiendelene (Blane m.fl. – 23 % av produksjonen, men bare 2 % av reservene, anslått 20 mill.), sitter om lag 691 mill. dollar igjen for den norske virksomheten. Den er verdt om lag 396 mill. dollar i Feltverdis modell i 2026-penger, mot 898 mill. for prisen i samme penger. Produksjonen var liten (om lag 9 000 fat o.e./d), reservene har vokst lite siden, og kjøpet ville trengt en flat oljepris på om lag 185 dollar for 8 % avkastning.",
+     "en": "Heavily overpriced (2.06 times the median). DNO paid 816 million dollars for all of Faroe Petroleum in a hostile bidding round. Taking off net cash (82.6 million pounds, about 105 million dollars) and the UK assets (Blane etc. – 23 % of production but only 2 % of reserves, estimated at 20 million) leaves about 691 million dollars for the Norwegian business. It is worth about 396 million dollars in Feltverdi's model in 2026 money, against 898 million for the price in the same money. Production was small (about 9,000 boe/d), reserves have grown little since, and the purchase would have needed a flat oil price of about 185 dollars for an 8 % return."
     }
    }
   },
@@ -901,11 +901,11 @@
    },
    "source": "https://varenergi.no/2018/07/01/eni-norge-and-point-resources-merge-into-var-energi-as/",
    "assessment": {
-    "verdict": "na",
+    "verdict": "expensive",
     "confidence": "low",
     "text": {
-     "nb": "Fusjon uten kjøpesum.",
-     "en": "Merger without a purchase price."
+     "nb": "I ettertid dyrt for Eni, som ga 3,2 ganger det selskapet fikk. I fusjonen fikk HitecVision 30,4 % av Vår Energi for Point Resources. Ved fusjonen passet det med volumene: Point hadde om lag 28 % av den samlede produksjonen og 30 % av reservene. Men målt i verdi – faktisk kontantstrøm siden og prognosen – var Points felt (Balder, Ringhorne Øst, Jotun) verdt om lag 0,8 mrd. dollar og Eni Norges (Goliat, Åsgard, Ekofisk og 30 % i Johan Castberg) om lag 5,8 mrd. Points andel av verdien var dermed om lag 12 %. Balder X ble mye dyrere enn planlagt, mens Johan Castberg ga Eni Norge stor verdi. Selskapenes gjeld er ikke med, og Point hadde gjeld fra kjøpet av ExxonMobils felt – det gjør HitecVisions avtale enda bedre.",
+     "en": "In hindsight costly for Eni, which gave 3.2 times what it got. In the merger HitecVision got 30.4 % of Vår Energi for Point Resources. At the time the volumes fitted: Point had about 28 % of the combined production and 30 % of the reserves. But measured in value – actual cash flow since and the forecast – Point's fields (Balder, Ringhorne East, Jotun) were worth about 0.8 billion dollars and Eni Norge's (Goliat, Åsgard, Ekofisk and 30 % of Johan Castberg) about 5.8 billion. Point's share of the value was thus about 12 %. Balder X became much more expensive than planned, while Johan Castberg gave Eni Norge great value. The companies' debt is not included, and Point had debt from buying ExxonMobil's fields – which makes HitecVision's deal even better."
     }
    }
   },
@@ -935,11 +935,11 @@
    },
    "source": "https://www.nsenergybusiness.com/news/aker-bp-to-acquire-totals-norway-offshore-acreage-for-205m/",
    "assessment": {
-    "verdict": "na",
-    "confidence": "low",
+    "verdict": "fair",
+    "confidence": "medium",
     "text": {
-     "nb": "Funn, ikke produksjon: 205 mill. dollar for 83 mill. fat o.e. ressurser er 2,5 dollar per fat – lavt, men ressursene var ennå ikke besluttet utbygd.",
-     "en": "Discoveries, not production: 205 million dollars for 83 MMboe of resources is 2.5 dollars per barrel – low, but the resources had not yet been sanctioned for development."
+     "nb": "Markedsmessig (1,03 ganger medianen). Aker BP betalte 205 mill. dollar for Totals andeler i elleve lisenser med fire funn (83 mill. fat o.e. netto) – 2,5 dollar per fat. To av funnene er nå felt i drift: Trell og Trine ble Tyrving, og Alve Nord. Målt i ettertid, med Totals lisensandeler overført til Aker BP, er de verdt om lag 240 mill. dollar i 2026-penger, mot en pris på 271 mill. i samme penger; kjøpet har gitt om lag 7 % realavkastning. Det fjerde funnet er ikke navngitt i kildene og ikke med, så verdien er heller lav – og Aker BP fikk funn rett ved egne anlegg (Alvheim og Skarv).",
+     "en": "Market-level (1.03 times the median). Aker BP paid 205 million dollars for Total's interests in eleven licences with four discoveries (83 MMboe net) – 2.5 dollars per barrel. Two of the discoveries are now producing fields: Trell and Trine became Tyrving, and Alve Nord. Measured in hindsight, with Total's licence shares carried over to Aker BP, they are worth about 240 million dollars in 2026 money, against a price of 271 million in the same money; the purchase has returned about 7 % in real terms. The fourth discovery is not named in the sources and is not included, so the value is on the low side – and Aker BP got discoveries right next to its own facilities (Alvheim and Skarv)."
     }
    }
   },
@@ -1067,11 +1067,11 @@
    },
    "source": "https://www.ineos.com/businesses/ineos-energy/news/ineos-completes-the-acquisition-of--the-entire-oil--gas-business-from-dong-energy-as",
    "assessment": {
-    "verdict": "na",
-    "confidence": "low",
+    "verdict": "cheap",
+    "confidence": "medium",
     "text": {
-     "nb": "Prisen er ikke bekreftet i kilden, så kjøpet kan ikke vurderes. Den norske delen (blant annet 14 % i Ormen Lange) er i ettertid verdt om lag 1,4 mrd. dollar i faste priser, og reservene har vokst 37 %.",
-     "en": "The price is not confirmed in the source, so the purchase cannot be assessed. The Norwegian part (including 14 % of Ormen Lange) is in hindsight worth about 1.4 billion dollars in real terms, and reserves have grown 37 %."
+     "nb": "Lav pris – et av de beste kjøpene i oversikten (0,50 ganger medianen). INEOS betalte 1,05 mrd. dollar (pluss inntil 250 mill. i betingede betalinger) for hele DONGs olje- og gassvirksomhet i Danmark, Norge og Storbritannia. Norge sto for 70 % av produksjonen i 2016, med Ormen Lange (14 %) som tyngste eiendel; av prisen gir det om lag 735 mill. dollar for den norske delen. Den er verdt om lag 1,8 mrd. dollar i Feltverdis modell i 2026-penger, mot 1,0 mrd. for prisen i samme penger, og reservene har vokst 37 % siden. Kjøpet traff bunnen av prissyklusen i 2017 og har gitt om lag 30 % årlig realavkastning.",
+     "en": "Low price – one of the best purchases in the list (0.50 times the median). INEOS paid 1.05 billion dollars (plus up to 250 million in contingent payments) for DONG's whole oil and gas business in Denmark, Norway and the UK. Norway was 70 % of 2016 production, with Ormen Lange (14 %) the main asset; of the price that gives about 735 million dollars for the Norwegian part. It is worth about 1.8 billion dollars in Feltverdi's model in 2026 money, against 1.0 billion for the price in the same money, and reserves have grown 37 % since. The purchase hit the bottom of the price cycle in 2017 and has returned about 30 % a year in real terms."
     }
    }
   },
@@ -1103,11 +1103,11 @@
    },
    "source": "https://www.cvc.com/media/news/2017/2017-05-11-neptune-energy-group-to-acquire-engie-ep-international/",
    "assessment": {
-    "verdict": "na",
+    "verdict": "full",
     "confidence": "low",
     "text": {
-     "nb": "Global transaksjon der den norske delen ikke er priset separat; kan ikke vurderes med Feltverdis data.",
-     "en": "Global transaction where the Norwegian part is not priced separately; cannot be assessed with Feltverdi's data."
+     "nb": "Fullt priset (1,40 ganger medianen). Neptune betalte 3,9 mrd. dollar for 70 % av ENGIE E&P International (672 mill. fat o.e. 2P, over 150 000 fat o.e./d). Den norske virksomheten (Gjøa som operatør, Snøhvit, Gudrun, Fram) produserte om lag 89 000 fat o.e./d i 2016 – 59 % av EPI; av prisen gir det om lag 2,3 mrd. dollar for 70 % av den norske delen. Den er verdt om lag 2,0 mrd. dollar i Feltverdis modell i 2026-penger, mot 3,1 mrd. for prisen i samme penger, selv om reservene har vokst 36 % siden. Usikkerheten ligger i fordelingen av prisen mellom landene; den norske delen var gassrik og har gitt god kontantstrøm, men kjøpet har gitt lav avkastning.",
+     "en": "Fully priced (1.40 times the median). Neptune paid 3.9 billion dollars for 70 % of ENGIE E&P International (672 MMboe 2P, over 150,000 boe/d). The Norwegian business (Gjøa as operator, Snøhvit, Gudrun, Fram) produced about 89,000 boe/d in 2016 – 59 % of EPI; of the price that gives about 2.3 billion dollars for 70 % of the Norwegian part. It is worth about 2.0 billion dollars in Feltverdi's model in 2026 money, against 3.1 billion for the price in the same money, even though reserves have grown 36 % since. The uncertainty lies in splitting the price between countries; the Norwegian part was gas-rich and has generated good cash flow, but the purchase has earned a low return."
     }
    }
   },
@@ -1142,11 +1142,11 @@
    },
    "source": "https://www.oedigital.com/subsea/item/16511-point-completes-exxon-acquisition-plans-2-45-billion-investment-over-5-years",
    "assessment": {
-    "verdict": "na",
+    "verdict": "full",
     "confidence": "low",
     "text": {
-     "nb": "Prisen er ikke oppgitt, så kjøpet kan ikke vurderes. I ettertid har reservene i Balder, Ringhorne Øst og Jotun mer enn firedoblet seg gjennom Balder X og levetidsforlengelse – med en moderat pris var dette trolig et svært godt kjøp.",
-     "en": "The price was not disclosed, so the purchase cannot be assessed. In hindsight reserves in Balder, Ringhorne East and Jotun have more than quadrupled through Balder X and life extension – at a moderate price this was probably a very good buy."
+     "nb": "Fullt priset (1,25 ganger medianen). Prisen ble ikke offentliggjort, men Dagens Næringsliv anslo nær 8 mrd. kroner (om lag 935 mill. dollar) for ExxonMobils opererte felt: Balder, Ringhorne og Forseti (100 %), Ringhorne Øst (77 %) og Jotun (60 %). Reservene i feltene er mer enn firedoblet siden gjennom Balder X og levetidsforlengelse, men det har kostet store investeringer, og Balder X ble mye dyrere enn planlagt. I ettertid er andelene verdt om lag 926 mill. dollar i 2026-penger, mot om lag 1,27 mrd. for prisen i samme penger, og kjøpet har gitt om lag 5 % realavkastning. Er prisen lavere enn anslaget, er kjøpet markedsmessig.",
+     "en": "Fully priced (1.25 times the median). The price was not disclosed, but Dagens Næringsliv estimated close to NOK 8 billion (about 935 million dollars) for ExxonMobil's operated fields: Balder, Ringhorne and Forseti (100 %), Ringhorne East (77 %) and Jotun (60 %). Reserves in the fields have more than quadrupled since through Balder X and life extension, but at the cost of large investments, and Balder X became much more expensive than planned. In hindsight the stakes are worth about 926 million dollars in 2026 money, against about 1.27 billion for the price in the same money, and the purchase has returned about 5 % in real terms. If the price was lower than the estimate, the purchase is market-level."
     }
    }
   },

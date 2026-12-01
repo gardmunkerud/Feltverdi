@@ -186,6 +186,14 @@ The value also includes the **discoveries in the deal** (the Nye funn list: disc
 - **Deal:** valued from closing (1 Jan 2027) against the enterprise value (equity 1,330 + adjusted net debt 1,389 incl. hybrid and Q2 dividend = USD 2,719 m), with the announced synergies (USD 250 m after tax, spread over 2027–2032). The deal page (`viewDucDetail` in app.js) recalculates live with the assumptions bar and shows the deal bridge, the hubs and projects, a production chart, the tax breakdown with the government take, scenarios (low/base/high, forward curve, licence extended to 2050), discount rates, cash flow and value against Brent.
 - **Result (standard assumptions):** DUC value USD 0.92 bn, 1.12 bn with synergies; price/value 2.43, 2.21× the median – a high price. Break-even Brent about USD 107 flat for 8 % real.
 
+**Every deal gets a verdict.** Where a value is uncertain, the analysis uses the best estimate from public sources and states it (spec comments in evaluate-deals.js, and the assessment text):
+- **Swaps:** a buyer's view – the party paying cash (or `buyer` in the spec). Its price is what it gives plus the cash it pays; the value is what it gets, both valued with the same model. The model's general caution cancels out, so swaps are judged on the raw ratio (not against the median) and are left out of the median.
+- **Global deals** (INEOS–DONG, Neptune–ENGIE, Harbour–Wintershall Dea): `alloc` gives the Norwegian part of the price by Norway's share of production (70 %, 59 %, 57 %). `pkgFactor` scales the package where only part of a company was bought (Neptune: 70 %).
+- **Undisclosed prices:** a press estimate (`price` + `priceNote`), e.g. Point–ExxonMobil at NOK ~8 bn (DN). Faroe: the price less net cash and the UK assets.
+- **Discoveries outside Nye funn:** `estFinds` – an estimated discovery valued with the same model (Sierra Solberg Rodrigues, 50 MMboe gross, 49 %); stored in deal-metrics.json (`estDisc`) so the deal pages value it live.
+- **Exploration prospects:** `prospects` – risked value = chance of success × value if the mean size is found − the well share after the 78 % refund (Arkenstone, Rhadamanthys, UK P2343). Booked at the deal year at the standard assumptions.
+- **Mergers:** legs built from company holdings on a date (`holdings`, with a factor) – Vår Energi's formation: 30.4 % of Eni Norge against 69.6 % of Point Resources.
+
 Price divided by value is compared with the median for all complete deals, and that comparison gives the verdict:
 
 | Verdict | Price/value relative to the median |

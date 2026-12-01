@@ -44,10 +44,52 @@ const BOE = V.BOE_PER_SM3, RATE = 0.08;
 const SPEC = {
   '2016-aker-bp-merger': { sellers: ['BP Norge AS'] },
   '2017-akerbp-hess': { sellers: ['Hess Norge AS'] },
-  '2017-point-exxonmobil': { sellers: ['ExxonMobil Exploration and Production Norway AS'], fields: ['BALDER', 'RINGHORNE ØST', 'JOTUN'] },
-  '2017-ineos-dong': { sellers: ['DONG E&P Norge AS'] },
+  // Price never disclosed; Dagens Næringsliv reported close to NOK 8 bn (USD 935 m) – used as the price (estimate).
+  '2017-point-exxonmobil': { sellers: ['ExxonMobil Exploration and Production Norway AS'], fields: ['BALDER', 'RINGHORNE ØST', 'JOTUN'], price: 935, priceNote: 'DN estimate (NOK ~8 bn)' },
+  // USD 1.05 bn unconditional (+ up to 250 m contingent) for the whole business; Norway was 70 % of 2016 production
+  // (Ormen Lange the anchor), Denmark and the UK 15 % each – the Norwegian part of the price is allocated by that share.
+  '2017-ineos-dong': { sellers: ['DONG E&P Norge AS'], alloc: { totalUsdM: 1050, share: 0.70, basis: 'production 2016' } },
+  // Neptune paid USD 3.9 bn for 70 % of ENGIE E&P International (672 MMboe 2P, >150 kboe/d). Norway's part of the price
+  // by Norway's share of EPI production (Sodir volumes of ENGIE E&P Norge in 2016 against EPI's ~150 kboe/d); the package
+  // is 70 % of the Norwegian stakes. ENGIE E&P Norge produced about 89 kboe/d (100 %) in 2016, 59 % of EPI.
+  '2017-neptune-engie': { sellers: ['ENGIE E&P Norge AS'], pkgFactor: 0.7, alloc: { totalUsdM: 3900, share: 0.59, basis: 'production 2016' } },
+  // Aker BP bought Total's interests in 11 licences with four discoveries (83 MMboe net) for USD 205 m. Trell/Trine are now
+  // Tyrving and Alve Nord is a field – valued in hindsight from Total's licence shares (successor method).
+  '2018-akerbp-total': { sellers: ['Total E&P Norge AS'], fields: ['TYRVING', 'ALVE NORD'] },
+  // Merger: Eni gives 30.4 % of Eni Norge to HitecVision and receives 69.6 % of Point Resources. Fair if Point's share of
+  // the combined asset value is 30.4 % (asset level; company debt not included).
+  '2018-var-energi-formed': { buyer: 'Eni', valYear: 2018, legs: [
+    { from: 'Eni', to: 'HitecVision', holdings: { companies: ['Eni Norge AS'], date: '2018-12-01', factor: 0.304 }, note: { nb: '30,4 % av Eni Norges andeler (desember 2018)', en: '30.4 % of Eni Norge\'s stakes (December 2018)' } },
+    { from: 'HitecVision', to: 'Eni', holdings: { companies: ['Point Resources AS'], date: '2018-12-01', factor: 0.696 }, note: { nb: '69,6 % av Point Resources\' andeler (desember 2018)', en: '69.6 % of Point Resources\' stakes (December 2018)' } },
+  ] },
+  // Harbour paid USD 11.2 bn for Wintershall Dea's portfolio (>300 kboe/d, 1.1 bn boe 2P); Norway c.170 kboe/d (57 %).
+  '2023-harbour-wintershalldea': { sellers: ['Wintershall Dea Norge AS'], alloc: { totalUsdM: 11200, share: 0.567, basis: 'production 2023' } },
+  // Kistos: 10 % of PL169E, PL956, PL956B for USD 12.9 m (4.3 MMboe net 2P + 2C). The 2C is Ringhorne Nord (10 % of 33 MMboe
+  // gross), the 2P part about 1 MMboe in Balder/Ringhorne (0.47 % of Balder's 215 MMboe remaining). Not yet in Sodir.
+  '2026-kistos-var-ringhorne': { shares: { BALDER: 0.47 }, finds: { 'RINGHORNE NORD': 10 }, seller: 'Vår Energi' },
+  // Equinor–Aker BP: Aker BP pays 23 m and gives 7.5 % of Wisting; gets 19 % of the Ringvei Vest discoveries and 38.16 % of
+  // UK P2343 (part of the 2025 Omega Alfa discovery across the border – size not disclosed; a risked estimate).
+  '2026-akerbp-equinor-swap': { buyer: 'Aker BP', legs: [
+    { from: 'Aker BP', to: 'Equinor', finds: { WISTING: 7.5 }, cash: 23 },
+    { from: 'Equinor', to: 'Aker BP', finds: { GROSBEAK: 19, 'RØVER NORD': 19, TOPPAND: 19, SWISHER: 19 },
+      prospects: [{ name: 'P2343 (UK, Omega Alfa)', meanMmboe: 20, pg: 0.6, share: 38.16, wellUsdM: 0, lag: 3, hc: 'GAS/CONDENSATE', note: 'cross-border appraisal; size not disclosed' }] },
+  ] },
+  // DNO–Aker BP (completed 29.12.2025, Sodir): DNO gets 3.5 % of Verdande; Aker BP gets DNO's 28.853 % of Vilje and 9 % of
+  // Kveikje (PL293B 29 → 20 %), plus three exploration licences (not valued). No cash.
+  '2025-dno-akerbp-swap': { buyer: 'DNO', legs: [
+    { from: 'Aker BP', to: 'DNO', shares: { VERDANDE: 3.5 } },
+    { from: 'DNO', to: 'Aker BP', shares: { VILJE: 28.853 }, finds: { KVEIKJE: 9 } },
+  ] },
+  // Aker BP–JAPEX (completed 9.10.2025): JAPEX gets 10 % of Alve Nord and 3.5 % of Verdande and pays 14 m; Aker BP gets 15 %
+  // of Kjøttkake, 10 % of Kveikje and 20 % of PL1212S (exploration, not valued).
+  '2025-akerbp-japex-swap': { buyer: 'JAPEX', legs: [
+    { from: 'Aker BP', to: 'JAPEX', shares: { 'ALVE NORD': 10, VERDANDE: 3.5 } },
+    { from: 'JAPEX', to: 'Aker BP', finds: { KJØTTKAKE: 15, KVEIKJE: 10 }, cash: 14 },
+  ] },
   '2018-okea-shell': { sellers: ['A/S Norske Shell'], fields: ['DRAUGEN', 'GJØA'] },
-  '2019-dno-faroe': { sellers: ['Faroe Petroleum Norge AS'], partial: true, note: 'Norwegian part only; Faroe also had UK assets' },
+  // USD 816 m for 100 % of Faroe; less net cash (GBP 82.6 m ≈ USD 105 m, June 2018) and the UK assets (Blane etc.: 23 % of
+  // production but only 2 % of 2P – about 2 MMboe, est. USD 20 m) leaves about USD 691 m for the Norwegian business.
+  '2019-dno-faroe': { sellers: ['Faroe Petroleum Norge AS'], price: 691, priceNote: 'USD 816 m less net cash 105 m and UK assets ~20 m' },
   '2019-var-exxonmobil': { sellers: ['ExxonMobil Exploration and Production Norway AS'], }, // cross-check: Breidablikk unit (2021) 34.4 % for Vår, all from ex-Exxon licences 001 CS, 027 FS, 028 C, 169, 169 B1, 169 B2
   '2020-sval-edison': { sellers: ['Edison Norge AS'] },
   '2021-sval-spirit': { sellers: ['Spirit Energy Norway AS', 'Spirit Energy Norge AS'], price: 1100 },
@@ -60,27 +102,36 @@ const SPEC = {
   '2025-dno-sval': { sellers: ['Sval Energi AS', 'Sval Norge AS'] },
   // Ofelia (20 %, PL929) is in the Gjøa Subsea Projects sanctioned in June 2026 (valued from Nye funn with the sanctioned start).
   // Sierra Solberg Rodrigues (PL263) and the exploration licences are not in Nye funn and stay unvalued, so the package is partial.
-  '2026-var-pandion': { sellers: ['Pandion Energy AS', 'Pandion Energy Norge AS'], fields: ['NOVA'], finds: { OFELIA: 20 }, partial: true },
+  // Sierra Solberg Rodrigues (PL263, 49 %): gas-condensate, 25–89 MMboe gross (Vår Energi), planned tie-back to Åsgard/Fenja –
+  // estimated at the low-middle of the range (50 MMboe) with the discovery model. The four exploration licences are not valued.
+  '2026-var-pandion': { sellers: ['Pandion Energy AS', 'Pandion Energy Norge AS'], fields: ['NOVA'], finds: { OFELIA: 20 },
+    estFinds: [{ name: 'Sierra Solberg Rodrigues', mmboe: 50, hc: 'GAS/CONDENSATE', concept: 'tieback', area: 'Norwegian sea', liquids: 0.35, share: 49 }] },
   '2026-var-goliat-fenja': { shares: { GOLIAT: 20, FENJA: 25 }, fields: ['GOLIAT', 'FENJA'], finds: { VIDSYN: 25 }, seller: 'Vår Energi' },
   '2026-var-conocophillips': { sellers: ['ConocoPhillips Skandinavia AS'] },
-  '2026-equinor-japex-swap': { legs: [
-    { from: 'Equinor', to: 'JAPEX', shares: { GOLIAT: 8 }, note: { nb: 'I tillegg 20 % i Arkenstone og 10 % i Rhadamanthys (funn/prospekter, ikke verdsatt)', en: 'Plus 20 % of Arkenstone and 10 % of Rhadamanthys (discoveries/prospects, not valued)' } },
+  // JAPEX pays 65 m and gives 3.5 % of Verdande; gets 8 % of Goliat (with the sanctioned gas export) and 20 % of the
+  // Arkenstone and 10 % of the Rhadamanthys exploration licences (Norwegian Sea), valued as risked prospects: Arkenstone
+  // pre-drill 30–250 MMboe gross (mean ~100), 30 % chance, well about USD 70 m (2027); Rhadamanthys no public estimate –
+  // a typical Norwegian Sea prospect (mean 50 MMboe, 25 %). The exploration carry JAPEX gives Equinor is not disclosed.
+  '2026-equinor-japex-swap': { buyer: 'JAPEX', legs: [
+    { from: 'Equinor', to: 'JAPEX', shares: { GOLIAT: 8 },
+      prospects: [{ name: 'Arkenstone (20 %)', meanMmboe: 100, pg: 0.3, share: 20, wellUsdM: 70, lag: 2, hc: 'OIL/GAS', area: 'Norwegian sea' },
+        { name: 'Rhadamanthys (10 %)', meanMmboe: 50, pg: 0.25, share: 10, wellUsdM: 60, lag: 2, hc: 'OIL/GAS', area: 'Norwegian sea' }], note: { nb: 'I tillegg 20 % i Arkenstone og 10 % i Rhadamanthys (funn/prospekter, ikke verdsatt)', en: 'Plus 20 % of Arkenstone and 10 % of Rhadamanthys (discoveries/prospects, not valued)' } },
     { from: 'JAPEX', to: 'Equinor', shares: { VERDANDE: 3.5 }, cash: 65, note: { nb: 'I tillegg en lete-carry (ikke verdsatt)', en: 'Plus an exploration carry (not valued)' } },
   ] },
   // Danish shelf: BlueNord's 36.8 % of the DUC, valued with V.valueDuc (Danish tax) from public/data/duc.json
   '2026-var-bluenord': { duc: true },
-  '2026-var-dno-swap': { legs: [
+  '2026-var-dno-swap': { buyer: 'Vår Energi', legs: [
     { from: 'Vår Energi', to: 'DNO', shares: { GJØA: 5 }, cash: 17.5 },
     { from: 'DNO', to: 'Vår Energi', shares: { NOVA: 5 }, finds: { 'RINGHORNE NORD': 15 }, note: { nb: 'Inkludert 15 % i Ringhorne Nord, verdsatt som funn (Nye funn)', en: 'Including 15 % of Ringhorne North, valued as a discovery (Nye funn)' } },
   ] },
   // Effective 1 Jan 2025: share changes read from Sodir licence history (31.12.2024 → 01.01.2025)
-  '2024-equinor-petoro-swap': { legs: [
+  '2024-equinor-petoro-swap': { buyer: 'Equinor', legs: [
     { from: 'Petoro', to: 'Equinor', diff: { company: 'Equinor Energy AS', before: '2024-12-31', after: '2025-01-01', sign: 1 }, note: { nb: 'Funnandeler (som Noatun) er verdsatt med modellen fra Nye funn der de finnes i Sodirs lisenshistorikk', en: 'Discovery stakes (such as Noatun) are valued with the Nye funn model where they show in Sodir\'s licence history' } },
     { from: 'Equinor', to: 'Petoro', diff: { company: 'Equinor Energy AS', before: '2024-12-31', after: '2025-01-01', sign: -1 }, note: { nb: 'Funnandeler (som Carmen og Beta) er verdsatt med modellen fra Nye funn der de finnes i Sodirs lisenshistorikk', en: 'Discovery stakes (such as Carmen and Beta) are valued with the Nye funn model where they show in Sodir\'s licence history' } },
   ] },
 };
 // Buyer / seller labels where parties[0] / parties[1] is not right
-const ROLES = { '2026-var-goliat-fenja': { buyer: 'Orlen Upstream Norway / Concedo', seller: 'Vår Energi' } };
+const ROLES = { '2026-var-goliat-fenja': { buyer: 'Orlen Upstream Norway / Concedo', seller: 'Vår Energi' }, '2026-kistos-var-ringhorne': { buyer: 'Kistos', seller: 'Vår Energi' } };
 
 function shareDiff({ company, before, after, sign }) {
   const b = stakesAt([company], new Date(before + 'T00:00:00Z')), a = stakesAt([company], new Date(after + 'T00:00:00Z'));
@@ -189,8 +240,9 @@ function findStakesAt(sellers, date) {
   }
   return out;
 }
-function findsByName(byName) {
-  return Object.entries(byName || {}).flatMap(([n, s]) => { const x = FINDS.filter((q) => q.name.toUpperCase() === n.toUpperCase()); return x.length === 1 ? [{ id: x[0].id, name: x[0].name, share: s }] : []; });
+function findsByName(byName, est = []) {
+  const e = (est || []).map((x) => { const q = estFind(x); return { id: q.id, name: q.name, share: x.share, estimated: true }; });
+  return e.concat(Object.entries(byName || {}).flatMap(([n, s]) => { const x = FINDS.filter((q) => q.name.toUpperCase() === n.toUpperCase()); return x.length === 1 ? [{ id: x[0].id, name: x[0].name, share: s }] : []; }));
 }
 function findDiff({ company, before, after, sign }) {
   const b = licShares(company, new Date(before + 'T00:00:00Z')), a = licShares(company, new Date(after + 'T00:00:00Z'));
@@ -208,6 +260,35 @@ function evalFinds(list, vy) {
     return { ...it, mmboe: Math.round(x.mmboe * s * 10) / 10, valueUsdM: Math.round(val), ...(findRows(x).length ? {} : { undeveloped: true }) };
   }).sort((p, q) => q.valueUsdM - p.valueUsdM);
   return { v, items };
+}
+
+// ---- Estimates for assets outside Sodir's lists (best estimates from public sources, stated per deal) ----
+// estFind: a discovery not in the Nye funn list (e.g. Sierra Solberg Rodrigues), valued with the same discovery model:
+//   { name, mmboe (gross), hc, concept ('tieback'|'standalone'), area, status, liquids (share of oil/condensate) }
+// prospect: an undrilled prospect, risked: chance of success × value if found (a discovery of the mean size, found after
+//   lag years) − the share of the exploration well after the 78 % tax refund on exploration costs.
+const DMODEL = FINDS.length ? JSON.parse(fs.readFileSync(path.join(root, 'public', 'data', 'discoveries.json'), 'utf8')).model : null;
+function estFind(e) {
+  const m = DMODEL[e.concept]; const mid = m.a * Math.max(e.mmboe, 1) ** m.b * (e.area === 'Barents sea' ? 1.2 : 1);
+  const oe = e.mmboe / BOE, liq = e.liquids ?? (/OIL/.test(e.hc) ? 0.8 : 0.3);
+  const gasOnly = !/OIL/.test(e.hc);
+  const x = { id: 'est:' + e.name, name: e.name, mmboe: e.mmboe, hc: e.hc, concept: e.concept, area: e.area || 'North sea', status: e.status || 'Production likely but unclarified',
+    rec: { oil: gasOnly ? 0 : oe * liq, cond: gasOnly ? oe * liq : 0, gas: oe * (1 - liq), ngl: 0, oe }, capex: { usdM: Math.round(mid), low: Math.round(mid * Math.exp(-m.sd)), high: Math.round(mid * Math.exp(m.sd)) }, estimated: true };
+  findById.set(x.id, x);
+  return x;
+}
+function prospectValue(p, vy) {
+  const x = estFind({ name: p.name, mmboe: p.meanMmboe, hc: p.hc || 'OIL/GAS', concept: p.concept || 'tieback', area: p.area, liquids: p.liquids });
+  const rows = (V.valueDiscovery(x, {}, data.lastFullYear, {}) || { years: [] }).years;
+  const ifFound = rows.reduce((t, r) => t + V.pvCash(r.fcf, r.tax || 0, r.year + (p.lag || 0) - vy + 0.5, RATE), 0);
+  const v = p.pg * Math.max(0, ifFound) * p.share / 100 - p.wellUsdM * p.share / 100 * (1 - V.MARGINAL) - (p.carryUsdM || 0) * (1 - V.MARGINAL);
+  return { name: p.name, share: p.share, pg: p.pg, meanMmboe: p.meanMmboe, ifFoundUsdM: Math.round(ifFound * p.share / 100), valueUsdM: Math.round(v), note: p.note || null };
+}
+// Field and discovery stakes of a company on a date (company deals and mergers), optionally scaled (e.g. 30.4 %)
+function holdingsAt(companies, date, factor = 1) {
+  const st = stakesAt(companies, date); for (const [k, v] of st) st.set(k, v * factor);
+  const fz = findStakesAt(companies, date).map((x) => ({ ...x, share: r3(x.share * factor) }));
+  return { st, fz };
 }
 
 function reservesAt(fieldName, year) {
@@ -356,41 +437,54 @@ for (const d of deals) {
   if (spec.duc) { out[d.id] = ducMetrics(d); continue; }
   if (spec.legs) {
     const legs = spec.legs.map((L) => {
-      const st = L.diff ? shareDiff(L.diff) : new Map(Object.entries(L.shares));
-      const r = evalPackage(st, year);
-      const fz = evalFinds(L.diff ? findDiff(L.diff) : findsByName(L.finds), year);
-      return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, items: r.items, finds: fz.items, findsValueUsdM: Math.round(fz.v),
-        prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight + fz.v), taxInheritedUsdM: Math.round(r.taxInh) };
+      const H = L.holdings ? holdingsAt(L.holdings.companies, new Date(L.holdings.date + 'T00:00:00Z'), L.holdings.factor) : null;
+      const st = H ? H.st : L.diff ? shareDiff(L.diff) : new Map(Object.entries(L.shares || {}));
+      const r = evalPackage(st, vy);
+      const fz = evalFinds(H ? H.fz : L.diff ? findDiff(L.diff) : findsByName(L.finds, L.estFinds), vy);
+      const pr = (L.prospects || []).map((p) => prospectValue(p, vy));
+      const prV = pr.reduce((t, p) => t + p.valueUsdM, 0);
+      return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, items: r.items, finds: fz.items, findsValueUsdM: Math.round(fz.v), prospects: pr, prospectsValueUsdM: prV,
+        prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight + fz.v + prV), taxInheritedUsdM: Math.round(r.taxInh) };
     });
-    out[d.id] = { year, swap: true, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items), ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}) };
+    // Buyer's view (the party paying cash, or the one named): price = what it gives + the cash it pays, measured in real
+    // money of the valuation year; value = what it receives. Lets swaps be judged on the same price/value scale.
+    const buyer = spec.buyer || (legs.find((l) => l.cash > 0) || legs[0]).from;
+    const realF = cpiNow / (cpi.get(vy) || cpiNow);
+    const gives = legs.filter((l) => l.from === buyer).reduce((t, l) => t + l.hindsightValue + l.cash * realF, 0);
+    const gets = legs.filter((l) => l.to === buyer).reduce((t, l) => t + l.hindsightValue + l.cash * realF, 0);
+    out[d.id] = { year, ...(vy !== year ? { valYear: vy } : {}), swap: true, buyer, swapGivesUsdM: Math.round(gives), swapGetsUsdM: Math.round(gets), ratio: gets > 0 ? Math.round(gives / gets * 100) / 100 : null, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items), ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}) };
     continue;
   }
   const stakes = spec.shares ? new Map(Object.entries(spec.shares)) : stakesAt(spec.sellers, date, spec.fields);
+  if (spec.pkgFactor) for (const [k, v] of stakes) stakes.set(k, v * spec.pkgFactor);
   const later = spec.shares ? new Map() : laterFields(spec.sellers, date, spec.fields, d.completed ? new Date(d.completed + 'T00:00:00Z') : null);
   for (const [k, v] of Object.entries(spec.extra || {})) later.set(k, v);
   for (const [k, v] of later) if (!stakes.has(k)) stakes.set(k, v);
   const re = BUYERS[d.id], pre = re ? buyerStakes(re, date) : new Map();
   const { prod, rem, hindsight: fieldValue, taxInh, remNow, prodAfter, synRows, items } = evalPackage(stakes, year, new Set(later.keys()), d.synergies ? null : (f) => synergyPct(d, re, pre, f), vy);
   if (!items.length) continue;
-  // Adjusted price (shares valued at completion, tax assets taken out) when public; otherwise the headline price
-  const price = spec.price ?? (d.priceAdjusted ? d.priceAdjusted.valueUsdM : d.valueUsdM);
+  // Adjusted price (shares valued at completion, tax assets taken out) when public; otherwise the headline price.
+  // Global deals: the Norwegian part of the price, allocated by Norway's share (spec.alloc: { totalUsdM, share, basis }).
+  const price = spec.alloc ? Math.round(spec.alloc.totalUsdM * spec.alloc.share) : spec.price ?? (d.priceAdjusted ? d.priceAdjusted.valueUsdM : d.valueUsdM);
   const realF = cpiNow / (cpi.get(vy) || cpiNow); // price in money of the valuation year (the adjusted price is valued at completion)
   // Company tax positions bought with the company (e.g. losses carried forward), where public – value at the deal date
   const taxPos = d.taxPosition ? d.taxPosition.valueUsdM * realF : 0;
   const synergy = dealSynergy(d, year, realF, synRows, vy);
   // Discoveries: all the seller held for company deals (no field list); for asset deals only those named in the spec
-  const fz = evalFinds(spec.sellers && !spec.fields && !spec.shares ? findStakesAt(spec.sellers, date) : findsByName(spec.finds), vy);
-  const hindsight = fieldValue + fz.v + taxPos * Math.pow(1 + RATE, -(0.5 + V.TAX_LAG)) + synergy.pvUsdM; // tax position used in the deal year, paid like tax (half a year after mid-year), as on the deal pages
+  const fz = evalFinds((spec.sellers && !spec.fields && !spec.shares ? findStakesAt(spec.sellers, date) : findsByName(spec.finds)).concat(findsByName(null, spec.estFinds)).map((x) => (spec.pkgFactor ? { ...x, share: r3(x.share * spec.pkgFactor) } : x)), vy);
+  const pr = (spec.prospects || []).map((p) => prospectValue(p, vy)); const prV = pr.reduce((t, p) => t + p.valueUsdM, 0);
+  const hindsight = fieldValue + fz.v + prV + (spec.otherValueUsdM || 0) * realF + taxPos * Math.pow(1 + RATE, -(0.5 + V.TAX_LAG)) + synergy.pvUsdM; // tax position used in the deal year, paid like tax (half a year after mid-year), as on the deal pages
   const b = brent.get(year) ?? brent.get(year - 1);
   const m = {
     year, ...(vy !== year ? { valYear: vy } : {}), ...(ROLES[d.id] || {}), partial: !!spec.partial, note: spec.note || null, items,
     prodKboed: Math.round(prod / 0.365 * 10) / 10, remMmboe: Math.round(rem), brent: b,
-    priceUsdM: price, headlineUsdM: d.valueUsdM, priceBasis: d.priceAdjusted ? d.priceAdjusted.basis : spec.price != null ? 'estimate' : 'headline', priceReal: price != null ? Math.round(price * realF) : null,
+    priceUsdM: price, headlineUsdM: d.valueUsdM, priceBasis: spec.alloc ? 'allocation' : d.priceAdjusted ? d.priceAdjusted.basis : spec.price != null ? 'estimate' : 'headline', ...(spec.alloc ? { alloc: spec.alloc } : {}), ...(spec.priceNote ? { priceNote: spec.priceNote } : {}), priceReal: price != null ? Math.round(price * realF) : null,
     perFlowing: price != null && prod > 0 ? Math.round(price * 1e6 / (prod / 0.365 * 1000)) : null,
     perBoe: price != null && rem > 0 ? Math.round(price / rem * 100) / 100 : null,
     perBoePctBrent: price != null && rem > 0 && b ? Math.round(price / rem / b * 1000) / 10 : null,
     hindsightValue: Math.round(hindsight), // real USD of the CPI base year, at the deal year (incl. tax deductions taken over and discoveries)
     finds: fz.items, findsValueUsdM: Math.round(fz.v), // discovery stakes in the package (Nye funn) and their value at the deal year
+    ...(pr.length ? { prospects: pr, prospectsValueUsdM: prV } : {}), ...(spec.otherValueUsdM ? { otherValueUsdM: Math.round(spec.otherValueUsdM * realF), otherNote: spec.otherNote } : {}),
     taxInheritedUsdM: Math.round(taxInh), // PV of deductions from the seller's past investments in the stakes
     taxPositionUsdM: taxPos ? Math.round(taxPos) : 0, // company tax positions (real)
     ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}), // sanctioned additions counted in the base (gross MMboe per field)
@@ -404,9 +498,16 @@ for (const d of deals) {
 // buyers' price decks and required returns) affect all deals alike, so each deal is judged relative to this.
 // Deals marked 'early' (value depends on things not yet in Sodir's reserves) do not set the norm.
 const verdictOf = (id) => (deals.find((x) => x.id === id) || {}).assessment?.verdict;
-const ratios = Object.entries(out).filter(([id, m]) => m.ratio && !m.partial && verdictOf(id) !== 'early').map(([, m]) => m.ratio).sort((a, b) => a - b);
+// Swaps are valued with the same model on both sides (the model's caution cancels out): judged on their raw ratio and
+// kept out of the median.
+const ratios = Object.entries(out).filter(([id, m]) => m.ratio && !m.partial && !m.swap && verdictOf(id) !== 'early').map(([, m]) => m.ratio).sort((a, b) => a - b);
 const baseline = ratios.length ? (ratios.length % 2 ? ratios[(ratios.length - 1) / 2] : (ratios[ratios.length / 2 - 1] + ratios[ratios.length / 2]) / 2) : 1;
-for (const m of Object.values(out)) m.relative = m.ratio && !m.partial ? Math.round(m.ratio / baseline * 100) / 100 : null;
+for (const m of Object.values(out)) m.relative = m.ratio && !m.partial ? (m.swap ? m.ratio : Math.round(m.ratio / baseline * 100) / 100) : null;
+// Estimated discoveries used by a deal (not in Nye funn), stored so the deal pages can value them live
+for (const m of Object.values(out)) {
+  const ids = new Set([...(m.finds || []), ...(m.legs || []).flatMap((l) => l.finds || [])].map((x) => x.id).filter((id) => String(id).startsWith('est:')));
+  if (ids.size) m.estDisc = [...ids].map((id) => findById.get(id));
+}
 
 // Reference figures for the deal pages, at the standard assumptions: break-even Brent for 8 % real after tax and the
 // buyer's real return on the price. Each deal page compares its own (live) numbers with the median across deals, so a

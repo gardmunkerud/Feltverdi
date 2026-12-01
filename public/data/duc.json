@@ -1,0 +1,60 @@
+{
+ "generated": "2026-12-01",
+ "about": "Inputs for the valuation of BlueNord's 36.8 % of the Danish Underground Consortium (DUC) in the Vår Energi–BlueNord deal. Hand-curated from BlueNord's 2025 reserves statement (Sproule ERCE), its 2025 annual report, the Q2 2026 report and the 21 July 2026 transaction presentation. Volumes net to BlueNord (MMboe; gas at 5,200 scf per boe). Money in real 2026 USD million.",
+ "share": 36.8,
+ "operator": "TotalEnergies",
+ "partners": [["TotalEnergies", 43.2], ["BlueNord", 36.8], ["Nordsøfonden (staten)", 20]],
+ "licenceEnd": 2042.5,
+ "extensionEnd": 2050,
+ "mwhPerBoeGas": 1.58,
+ "oilDiffUsd": -1,
+ "hubs": [
+  { "id": "tyra", "name": "Tyra", "fields": ["Tyra", "Tyra Sørøst", "Valdemar", "Roar", "Harald", "Lulita"], "role": { "nb": "Gasshub – eksport til land i Danmark og via NOGAT til Nederland. Gjenoppbygd (Tyra II), i produksjon igjen fra 2024.", "en": "Gas hub – export to shore in Denmark and via NOGAT to the Netherlands. Rebuilt (Tyra II), producing again since 2024." },
+    "rem2p": 80.9, "rem1p": 45.1, "liquidsShare": 0.37, "q2026": 24.3, "plateau": [[2027, 27.0]], "h1_2026": 21.1 },
+  { "id": "halfdan", "name": "Halfdan", "fields": ["Halfdan", "Halfdan Nordøst"], "role": { "nb": "Olje (Halfdan) og gass (Halfdan Nordøst, med gassløft fra 2025).", "en": "Oil (Halfdan) and gas (Halfdan North East, with gas lift from 2025)." },
+    "rem2p": 33.8, "rem1p": 16.1, "liquidsShare": 0.666, "q2026": 9.4, "h1_2026": 9.4 },
+  { "id": "dan", "name": "Dan", "fields": ["Dan", "Kraka"], "role": { "nb": "Det eldste feltet (1972), olje med vanninjeksjon.", "en": "The oldest field (1972), oil with water injection." },
+    "rem2p": 23.2, "rem1p": 10.8, "liquidsShare": 0.91, "q2026": 5.9, "h1_2026": 5.9 },
+  { "id": "gorm", "name": "Gorm", "fields": ["Gorm", "Skjold", "Rolf"], "role": { "nb": "Oljehub – samler oljen fra alle DUC-feltene og sender den i rør til land.", "en": "Oil hub – gathers the oil from all DUC fields and sends it by pipeline to shore." },
+    "rem2p": 9.9, "rem1p": 5.0, "liquidsShare": 0.959, "q2026": 3.7, "h1_2026": 3.7 }
+ ],
+ "projects": [
+  { "id": "halfdan-infill", "name": "Halfdan Infill (Ekofisk)", "hub": "halfdan", "rem2p": 3.7, "rem1p": 1.8, "liquidsShare": 0.53, "start": 2027, "decline": 0.2 },
+  { "id": "valdemar-uc", "name": "Valdemar UC Infill", "hub": "tyra", "rem2p": 2.3, "rem1p": 1.4, "liquidsShare": 0.51, "start": 2027, "decline": 0.2 },
+  { "id": "tsee", "name": "Tyra SE Extension", "hub": "tyra", "rem2p": 4.5, "rem1p": 2.2, "liquidsShare": 0.96, "start": 2028, "decline": 0.18 },
+  { "id": "tyra-north", "name": "Tyra North (fase 1)", "hub": "tyra", "rem2p": 14.1, "rem1p": 7.2, "liquidsShare": 0.45, "start": 2029, "decline": 0.15 }
+ ],
+ "resources2c": 22.6,
+ "costs": {
+  "opex2025": 370.2, "tariff2025": 85.2, "prod2025": 13.6,
+  "opexFixed2027": 330, "opexRealDecline": 0.03, "opexVarShare": 0.45,
+  "tariffPerBoe": 6.3,
+  "capex": { "2026": 45, "2027": 125, "2028": 125, "2029": 125, "2030": 125, "2031": 40, "2032": 40, "2033": 40, "2034": 40, "2035": 40, "2036": 20, "2037": 20, "2038": 20, "2039": 20, "2040": 20 },
+  "abexNominal": [[2026, 2029, 46.2], [2030, 2034, 510.5], [2035, 2039, 63.7], [2042, 2046, 1649.4]],
+  "abexInflation": 0.02,
+  "abexDiscounted": 1275.2
+ },
+ "tax": {
+  "ct": 0.25, "hct": 0.52, "ctDecl": 0.15, "hctDecl": 0.15, "uplift": 0.05, "upliftYears": 6,
+  "hctLossValue2025": 336,
+  "clawback": { "from": 2022, "to": 2035, "low": 0.05, "high": 0.10, "lowBrent2017": 75, "highBrent2017": 85, "capUsdM": 250 },
+  "lag": 0.5
+ },
+ "deal": {
+  "closingYear": 2027,
+  "equityUsdM": 1330, "cashUsdM": 204, "newShares": 248.4, "perShare": { "shares": 9.7153, "cashNok": 76.83 },
+  "nibdUsdM": 915, "hybridUsdM": 300, "q2DividendUsdM": 174, "adjNibdUsdM": 1389,
+  "evUsdM": 2719,
+  "synergiesUsdM": [250, 300], "synergiesNote": { "nb": "Etter skatt, nominelt, akkumulert fra gjennomføring til og med 2032 (lavere finansieringskostnad, lavere fellesutgifter, sterkere gassalg).", "en": "After tax, nominal, accumulated from closing through 2032 (lower financing cost, lower overheads, stronger gas sales)." },
+  "prodGuide2026": [42, 49], "prodH1_2026": 40.2, "prod2025kboed": 37.3
+ },
+ "sources": [
+  ["BlueNord – Annual Statement of Reserves and Resources 2025 (Sproule ERCE)", "https://www.bluenord.com/content/uploads/2026/05/BlueNord_2025_Annual_Statement_of_Reserves.pdf"],
+  ["BlueNord – Annual Report 2025", "https://mb.cision.com/Main/4225/4339345/4055281.pdf"],
+  ["Vår Energi/BlueNord – Transaction presentation, 21 July 2026", "https://www.bluenord.com/content/uploads/2026/07/21-July-2026-Var-Energi-and-BlueNord-Transaction.pdf"],
+  ["BlueNord – Second quarter and half year report 2026", "https://www.bluenord.com/content/uploads/2026/07/BlueNord_Q2_2026_Report.pdf"],
+  ["Danish Energy Agency – Economy of oil and gas production (tax)", "https://ens.dk/en/energy-sources/economy-oil-and-gas-production"],
+  ["Ministry of Finance (DK) – 2017 agreement with the DUC partners (price-linked surtax)", "https://uk.fm.dk/news/press-releases/2017/03/agreement-on-behalf-of-the-duc-partners"],
+  ["PwC – Denmark corporate taxes (hydrocarbon regime, surtax cap)", "https://taxsummaries.pwc.com/denmark/corporate/taxes-on-corporate-income"]
+ ]
+}

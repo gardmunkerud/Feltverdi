@@ -701,5 +701,111 @@
     return { ...v, firstYear: a.startYear + lead, profile: prof, devCostUsdM: dd.capex ? dd.capex.usdM : null };
   }
 
-  return { DEFAULTS, MARGINAL, gasEurAt, valueDiscovery, DISCOVERY_LEAD, DISCOVERY_PROFILE, discoveryProfile, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
+  // ---------- Danish Underground Consortium (DUC): BlueNord's 36.8 %, under Danish tax rules ----------
+  // duc: public/data/duc.json. a: the usual assumptions (Brent, gas path, EURUSD, discount). opts:
+  //   ext      – licence extended to 2050 (production continues on the same declines; the final ABEX moves to 2050+)
+  //   cpi2017f – CPI factor 2017 → real base year (the surtax thresholds are in 2017 dollars)
+  //   from     – first year counted in the NPV (closing), discounted to the start of that year
+  // Production: each hub from its 2026 rate (a plateau where given) on a constant decline, solved so the hub produces
+  // its 2P reserves by licence expiry; the approved projects from their start year on their own decline, likewise.
+  // Danish tax (64 % marginal): 25 % corporate tax (CT) on revenue less opex, ABEX and 15 % declining-balance
+  // depreciation; 52 % hydrocarbon tax (HCT) on the same income less the CT, 15 % depreciation and a 30 % uplift (5 % a
+  // year for six years); the 2022–35 surtax (5 %/10 % of EBIT when Brent averages 75/85 USD in 2017 money, capped,
+  // deductible for HCT). Losses carry forward; any left when the field closes are refunded (late-life protection).
+  function ducProfile(duc, endYear) {
+    const end = endYear || duc.licenceEnd; const y0 = 2026;
+    const yrs = []; for (let y = y0; y < Math.ceil(end); y++) yrs.push(y);
+    const frac = (y) => Math.max(0, Math.min(1, end - y)); // the last licence year counts in part (expiry 8 July 2042)
+    const solve = (f) => { let lo = -0.5, hi = 0.95; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const hubs = duc.hubs.map((h) => {
+      const plat = new Map((h.plateau || []).map(([y, q]) => [y, q]));
+      const lastPlat = Math.max(y0, ...plat.keys());
+      // decline d such that the cumulative to licence expiry equals 2P (cum(d) falls as d rises)
+      const cumAt = (d, upto) => { let s = 0, q = plat.get(lastPlat) ?? h.q2026; for (let y = y0; y < Math.ceil(upto); y++) { let r; if (y === y0) r = h.q2026; else if (plat.has(y)) r = plat.get(y); else { q *= 1 - d; r = q; } s += r * 0.365 * Math.max(0, Math.min(1, upto - y)); } return s; };
+      const d = solve((x) => cumAt(x, duc.licenceEnd) - h.rem2p);
+      const rate = new Map(); let q = plat.get(lastPlat) ?? h.q2026;
+      for (const y of yrs) { let r; if (y === y0) r = h.q2026; else if (plat.has(y)) r = plat.get(y); else { q *= 1 - d; r = q; } rate.set(y, r * frac(y)); }
+      return { ...h, decline: d, rate };
+    });
+    const projects = duc.projects.map((p) => {
+      const n = (end0) => { let s = 0; for (let y = p.start; y < Math.ceil(end0); y++) s += Math.pow(1 - p.decline, y - p.start) * Math.max(0, Math.min(1, end0 - y)); return s; };
+      const first = p.rem2p / n(duc.licenceEnd) / 0.365; // kboe/d in the first year
+      const rate = new Map(yrs.map((y) => [y, y < p.start ? 0 : first * Math.pow(1 - p.decline, y - p.start) * frac(y)]));
+      return { ...p, first, rate };
+    });
+    return { years: yrs, hubs, projects };
+  }
+  const ducQ = (P, y) => [...P.hubs, ...P.projects].reduce((s, h) => s + (h.rate.get(y) || 0) * 0.365, 0);
+  function valueDuc(duc, assumptions = {}, opts = {}) {
+    const a = { ...DEFAULTS, ...assumptions };
+    const ext = !!opts.ext; const end = ext ? duc.extensionEnd : duc.licenceEnd;
+    const P = ducProfile(duc, end);
+    const c = duc.costs, T = duc.tax, cpiF = opts.cpi2017f || 1.355;
+    const lastProd = Math.ceil(end) - 1;
+    // ABEX in real money: the operator's nominal estimate (2 % inflation from 2025) spread evenly over each period; with
+    // an extension the final decommissioning (2042+) moves eight years later.
+    const abex = new Map();
+    for (const [y1, y2, v] of c.abexNominal) {
+      const shift = ext && y1 >= 2040 ? 8 : 0;
+      for (let y = y1; y <= y2; y++) abex.set(y + shift, (abex.get(y + shift) || 0) + v / (y2 - y1 + 1) / Math.pow(1 + c.abexInflation, y - 2026));
+    }
+    const lastYear = Math.max(lastProd, ...abex.keys());
+    let poolCT = 0, poolHCT = 0, lossCT = 0, lossHCT = T.hctLossValue2025 / T.hct, claw = 0;
+    const upl = []; const rows = []; let q27c = null;
+    for (let y = 2026; y <= lastYear + 1; y++) {
+      let qL = 0, qG = 0;
+      const byHub = {};
+      for (const h of P.hubs) { const r = (h.rate.get(y) || 0) * 0.365; qL += r * h.liquidsShare; qG += r * (1 - h.liquidsShare); byHub[h.id] = r; }
+      for (const p of P.projects) { const r = (p.rate.get(y) || 0) * 0.365; qL += r * p.liquidsShare; qG += r * (1 - p.liquidsShare); byHub[p.id] = r; }
+      const q = qL + qG;
+      // opts.path(y) → { brent, gasEur } overrides the assumptions year by year (e.g. the forward curve)
+      const pp = opts.path ? opts.path(y) : null;
+      const brentY = pp ? pp.brent : a.brent;
+      const oil = brentY + duc.oilDiffUsd;
+      const gas = (pp ? pp.gasEur : gasEurAt(a, y)) * duc.mwhPerBoeGas * a.eurusd;
+      const rev = qL * oil + qG * gas;
+      const producing = y <= lastProd;
+      // Field opex (USD 330 m in 2027, after Tyra's ramp-up): 55 % fixed, falling 3 % a year in real terms, 45 % following
+      // production, as hubs are slimmed down late in life; plus tariffs and transport per boe.
+      const q27 = q27c ?? (q27c = ducQ(P, 2027));
+      const fixed = producing ? c.opexFixed2027 * ((1 - c.opexVarShare) * Math.pow(1 - c.opexRealDecline, Math.max(0, y - 2027)) + c.opexVarShare * q / q27) * (y === 2026 ? 1.06 : 1) : 0;
+      const opex = fixed + q * c.tariffPerBoe;
+      const capex = producing ? (c.capex[y] ?? (ext && y > 2040 && y < lastProd ? 20 : 0)) : 0;
+      const ab = abex.get(y) || 0;
+      // Corporate tax
+      poolCT += capex; const depCT = poolCT * T.ctDecl; poolCT -= depCT;
+      const ebit = rev - opex - ab - depCT;
+      let baseCT = ebit - lossCT; lossCT = baseCT < 0 ? -baseCT : 0; baseCT = Math.max(0, baseCT);
+      const ct = baseCT * T.ct;
+      // Price-linked surtax 2022–35 (thresholds in 2017 dollars)
+      let sur = 0;
+      if (y >= T.clawback.from && y <= T.clawback.to && ebit > 0 && claw < T.clawback.capUsdM) {
+        const rate = brentY >= T.clawback.highBrent2017 * cpiF ? T.clawback.high : brentY >= T.clawback.lowBrent2017 * cpiF ? T.clawback.low : 0;
+        sur = Math.min(rate * ebit, T.clawback.capUsdM - claw); claw += sur;
+      }
+      // Hydrocarbon tax
+      poolHCT += capex; const depHCT = poolHCT * T.hctDecl; poolHCT -= depHCT;
+      upl.push([y, capex]);
+      const uplift = upl.filter(([yy]) => y - yy < T.upliftYears).reduce((s, [, v]) => s + v * T.uplift, 0);
+      let baseHCT = rev - opex - ab - ct - sur - depHCT - uplift - lossHCT; lossHCT = baseHCT < 0 ? -baseHCT : 0; baseHCT = Math.max(0, baseHCT);
+      const hct = baseHCT * T.hct;
+      let tax = ct + hct + sur;
+      // Field closed: losses still unused are refunded (late-life protection: loss refund/carry-back mechanisms)
+      let refund = 0;
+      if (y === lastYear + 1) { refund = lossCT * T.ct + lossHCT * T.hct * (1 - T.ct); tax -= refund; lossCT = 0; lossHCT = 0; }
+      const fcf = rev - opex - capex - ab - tax;
+      rows.push({ year: y, q, qL, qG, byHub, oil, gas, rev, opex, capex, abex: ab, ct, hct, sur, refund, tax, fcf, producing });
+    }
+    const from = opts.from || 2027; const r = a.discount;
+    const pv = (row) => pvCash(row.fcf, row.tax, row.year - from + 0.5, r); // fcf is after tax; the tax is paid half a year later
+    const live = rows.filter((x) => x.year >= from);
+    const npv = live.reduce((s, x) => s + pv(x), 0);
+    const sum = (k) => live.reduce((s, x) => s + x[k], 0);
+    return { rows, profile: P, npv, from, lastProd, rem: live.reduce((s, x) => s + x.q, 0),
+      totals: { rev: sum('rev'), opex: sum('opex'), capex: sum('capex'), abex: sum('abex'), tax: sum('tax'), fcf: sum('fcf') },
+      pvTax: live.reduce((s, x) => s + x.tax * Math.pow(1 + r, -(x.year - from + 0.5 + TAX_LAG)), 0),
+      pvPreTax: live.reduce((s, x) => s + (x.fcf + x.tax) * Math.pow(1 + r, -(x.year - from + 0.5)), 0) };
+  }
+
+  return { DEFAULTS, MARGINAL, gasEurAt, valueDiscovery, valueDuc, ducProfile, DISCOVERY_LEAD, DISCOVERY_PROFILE, discoveryProfile, TAX_LAG, pvCash, GAS_TARIFF, OPEX_BY_TYPE, BOE_PER_SM3, MWH_PER_BOE_GAS, valueField, valueAll, valueCompany, valueHistory, stakeCashflow, facilityOpex, OPEX_OPERATOR, HUB_OPEX_MAX, OPEX_CAP_NOK, tiebacksOf, TIEBACK_HOST, facilityDecom, OPEX_FAC, DECOM_FAC, MMBTU_PER_BOE_GAS, companies, realisedPrice, prices, mix, investmentDeductions, deductionSchedule, taxSaving, UPLIFT, investmentsWithGap };
 });

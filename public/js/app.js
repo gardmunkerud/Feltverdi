@@ -2560,6 +2560,7 @@
       el.innerHTML = ddHeader(d) + ddConclusion(d) + `<div class="card section-gap"><p>${state.hist ? t('ddNoModel') : t('ddNoHist')}</p></div>` + ddGlossaryCard();
       return;
     }
+    if (m.duc) { viewDucDetail(el, d, m); return; }
     if (m.swap) { viewSwapDetail(el, d, m); return; }
     // Value counted from (and discounted to) the economic effective date: 1 January of the deal year, or `valYear` where the
     // business passed at completion in a later year (statutory mergers). "Prices then" stays at the announcement year.
@@ -2750,6 +2751,183 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
           y: { ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${t('fcf')} (${state.cur} ${t('mn')})` } },
           y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${t('ddCumPv')} (${state.cur} ${t('mn')})` } } },
         plugins: { tooltip: { callbacks: { title: (c) => `${c[0].label}${+c[0].label <= last ? ` · ${t('ddHist')}` : ` · ${t('ddFc')}`}`, label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)}`) } } } },
+    }));
+  }
+
+  // ---------- Danish deal page (Vår–BlueNord): BlueNord's 36.8 % of the DUC, valued live with Danish tax ----------
+  // Model: V.valueDuc (valuation.js) on public/data/duc.json. Value from closing (1 January 2027), at the assumptions bar,
+  // against the enterprise value paid. Synergies: announced low end, spread over 2027–2032 (deal-metrics.json).
+  function viewDucDetail(el, d, m) {
+    if (!state.duc) {
+      el.innerHTML = ddHeader(d) + `<div class="loading">${t('loading')}</div>`;
+      fetch(dataUrl('duc.json')).then((x) => (x.ok ? x.json() : null)).then((j) => { state.duc = j || false; if (location.hash.startsWith('#/deal/' + d.id)) route({ keepScroll: true }); }).catch(() => { state.duc = false; });
+      return;
+    }
+    const D = state.duc, Dl = D.deal, from = Dl.closingYear, r = state.a.discount;
+    const cpiMap = new Map(state.hist.cpi); const cpi2017f = cpiMap.get(state.hist.cpiBaseYear) / cpiMap.get(2017);
+    const val = (a, o = {}) => V.valueDuc(D, { ...state.a, ...(a || {}) }, { cpi2017f, from, ...o });
+    const synRows = (m.synergy && m.synergy.rows) || [];
+    const synPvAt = (rate) => synRows.reduce((s, [y, v]) => s + v * Math.pow(1 + rate, -(y - from + 0.5)), 0);
+    const base = val(); const ext = val(null, { ext: true });
+    const synPv = synPvAt(r);
+    const price = Dl.evUsdM;
+    const V0 = base.npv, Vs = V0 + synPv;
+    const baseline = state.dealMetrics.baseline, typ = state.dealMetrics.typical;
+    const Vtyp = Vs * baseline, vsTyp = price / Vtyp - 1;
+    // buyer's real return and break-even Brent at 8 % (gas moving in proportion, flat)
+    const npvAt = (rate, extra) => val({ discount: rate, ...(extra || {}) }).npv + synPvAt(rate);
+    const bis = (f, lo, hi, n = 36) => { if (f(lo) * f(hi) > 0) return null; for (let k = 0; k < n; k++) { const mid = (lo + hi) / 2; if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid; } return (lo + hi) / 2; };
+    const irr = bis((x) => npvAt(x) - price, -0.15, 1.5);
+    const flatAt = (b) => ({ brent: b, gasEur: state.a.gasEur * b / state.a.brent, gasDecline: false });
+    const be8 = bis((b) => npvAt(DD_BE_RATE, flatAt(b)) - price, 20, 300, 28);
+    const pctTxt = (v) => (v == null ? '–' : v >= 1.5 ? '> 150 %' : pct(v * 100, 1));
+    const usdTxt = (v) => `USD ${v >= 1000 ? nf(v / 1000, 2) + ' ' + t('bn') : nf(v, 0) + ' ' + t('mn')}`;
+
+    // Forward curve at announcement (ECB, futures 19 Aug 2026): 2026–2028, flat after
+    const fo = state.futures && state.futures.oil.series.find((s) => s.id === 'ecb'), fg = state.futures && state.futures.gas.series.find((s) => s.id === 'ecb');
+    const fwdPath = fo && fg ? (y) => { const pick = (s) => { const p = s.points.filter((q) => q[0] <= Math.max(y, s.points[0][0])); return (p[p.length - 1] || s.points[s.points.length - 1])[1]; }; return { brent: pick(fo), gasEur: pick(fg) }; } : null;
+    const scen = [
+      ['low', `${t('ddDeckLow')} ($${DD_DECKS.low.brent} / ${fmtGas(DD_DECKS.low.gasEur)})`, val({ ...DD_DECKS.low, gasDecline: false })],
+      ['base', `${t('ddDeckBase')} ($${nf(state.a.brent)} / ${fmtGas(state.a.gasEur)}${state.a.gasDecline ? ' →' : ''})`, base],
+      ['high', `${t('ddDeckHigh')} ($${DD_DECKS.high.brent} / ${fmtGas(DD_DECKS.high.gasEur)})`, val({ ...DD_DECKS.high, gasDecline: false })],
+      ...(fwdPath ? [['fwd', t('ducDeckFwd'), val(null, { path: fwdPath })]] : []),
+      ['ext', t('ducDeckExt'), ext],
+      ...(fwdPath ? [['fwdext', t('ducDeckFwdExt'), val(null, { path: fwdPath, ext: true })]] : []),
+    ];
+
+    const kpis = `<div class="kpis k6 dd-kpis">
+        <div class="kpi"><div class="l">${t('ducKpiPaid')}${tipBtn(t('ducT_paid'))}</div><div class="v">${money(price)}</div><div class="s">${t('ducKpiPaidSub', usdTxt(Dl.equityUsdM), usdTxt(Dl.adjNibdUsdM))}</div></div>
+        <div class="kpi"><div class="l">${t('ducKpiValue')}${tipBtn(t('ducT_value'))}</div><div class="v">${money(V0)}</div><div class="s">${t('ducKpiValueSub', from, pct(r * 100, 0))}</div></div>
+        <div class="kpi"><div class="l">${t('ducKpiSyn')}${tipBtn(t('ducT_syn'))}</div><div class="v">${money(Vs)}</div><div class="s">${t('ducKpiSynSub', money(synPv))}</div></div>
+        <div class="kpi hl"><div class="l">${t('ddKpiVsTyp')}${tipBtn(t('ddT_vsTyp'))}</div><div class="v ${gainCls(-vsTyp)}">${vsTyp >= 0 ? '+' : '−'}${pct(Math.abs(vsTyp) * 100, 0)}</div><div class="s">${t('ddKpiVsTypSub', nf(price / Vs, 2), nf(baseline, 2))}</div></div>
+        <div class="kpi"><div class="l">${t('ddKpiIrr')}${tipBtn(t('ddT_irr', pct(r * 100, 0)))}</div><div class="v">${irr == null ? t('ddIrrNone') : irr < 0 ? t('ducIrrNeg') : pctTxt(irr)}</div><div class="s">${t('ddKpiIrrSub')}${typ && typ.irr != null ? ` · ${t('ddTypicalIrr', pct(typ.irr * 100, 1))}` : ''}</div></div>
+        <div class="kpi"><div class="l">${t('ducKpiBe')}${tipBtn(t('ducT_be'))}</div><div class="v">${be8 == null ? '> $300' : '$' + nf(be8, 0)}</div><div class="s">${t('ducKpiBeSub')}${typ && typ.be8 ? ` · ${t('ducTypicalBe', typ.be8)}` : ''}</div></div>
+      </div>`;
+
+    // Transaction: from equity value to enterprise value
+    const lineRow = (k, v, cls = '') => `<tr class="${cls}"><td>${k}</td><td class="r num">${v}</td></tr>`;
+    const deal = `<div class="card section-gap">
+        <div class="card-head"><h2>${t('ducH_deal')}</h2><span class="muted">${t('ducDealSub')}</span></div>
+        ${intro('ducL_deal')}
+        <div class="grid g-2 duc-two">
+          <div class="tbl-wrap"><table class="duc-tbl"><tbody>
+            ${lineRow(t('ducShares', nf(Dl.newShares, 1), nf(Dl.perShare.shares, 4)), money(Dl.equityUsdM - Dl.cashUsdM))}
+            ${lineRow(t('ducCash', nf(Dl.perShare.cashNok, 2)), money(Dl.cashUsdM))}
+            ${lineRow(`<strong>${t('ducEquity')}</strong>`, `<strong>${money(Dl.equityUsdM)}</strong>`, 'tot')}
+            ${lineRow(t('ducNibd'), money(Dl.nibdUsdM))}
+            ${lineRow(t('ducHybrid'), money(Dl.hybridUsdM))}
+            ${lineRow(t('ducQ2Div'), money(Dl.q2DividendUsdM))}
+            ${lineRow(`<strong>${t('ducEv')}</strong>`, `<strong>${money(price)}</strong>`, 'tot')}
+          </tbody></table></div>
+          <dl class="dd-list">
+            <div><dt>${t('ducPerBoe')}</dt><dd>USD ${nf(price / m.remMmboe, 1)}</dd></div>
+            <div><dt>${t('ducPerFlowing')}</dt><dd>USD ${nf(price * 1e3 / ((Dl.prodGuide2026[0] + Dl.prodGuide2026[1]) / 2), 0)} <span class="muted">(${t('ducPerFlowingSub', nf((Dl.prodGuide2026[0] + Dl.prodGuide2026[1]) / 2, 1))})</span></dd></div>
+            <div><dt>${t('ducOwnership')}</dt><dd>9,05 %</dd></div>
+            <div><dt>${t('ducSynAnn')}</dt><dd>USD ${Dl.synergiesUsdM[0]}–${Dl.synergiesUsdM[1]} ${t('mn')}</dd></div>
+            <div><dt>${t('ducClosing')}</dt><dd>${t('ducClosingV')}</dd></div>
+          </dl>
+        </div>
+        <p class="muted dd-small">${esc(t('ducDealNote'))}</p>
+      </div>`;
+
+    // The DUC: hubs and projects
+    const P = base.profile;
+    const totalRem = P.hubs.reduce((s, h) => s + h.rem2p, 0) + P.projects.reduce((s, p) => s + p.rem2p, 0);
+    const hubs = `<div class="card section-gap">
+        <div class="card-head"><h2>${t('ducH_assets')}</h2><span class="muted">${t('ducAssetsSub', nf(D.share, 1))}</span></div>
+        ${intro('ducL_assets')}
+        <div class="tbl-wrap"><table class="duc-hub-tbl"><thead><tr><th>${t('ducColHub')}</th><th class="r">${t('ducCol2p')}</th><th class="r col-1p">${t('ducCol1p')}</th><th class="r">${t('ducColProd')}</th><th class="r col-liq">${t('ducColLiq')}</th><th class="r col-dec">${t('ducColDecl')}</th></tr></thead><tbody>
+          ${P.hubs.map((h) => `<tr><td><strong>${esc(h.name)}</strong><span class="muted small duc-fields">${esc(h.fields.join(', '))}</span><span class="muted small duc-role">${esc(h.role[state.lang] || h.role.nb)}</span></td><td class="r">${nf(h.rem2p, 1)}</td><td class="r col-1p">${nf(h.rem1p, 1)}</td><td class="r">${nf(h.h1_2026, 1)}</td><td class="r col-liq">${pct(h.liquidsShare * 100, 0)}</td><td class="r col-dec">${pct(h.decline * 100, 1)}</td></tr>`).join('')}
+          ${P.projects.map((p) => `<tr class="duc-proj"><td>${esc(p.name)} <span class="tag">${t('ducProjStart', p.start)}</span></td><td class="r">${nf(p.rem2p, 1)}</td><td class="r col-1p">${nf(p.rem1p, 1)}</td><td class="r">${t('ducProjPeak', nf(p.first, 1))}</td><td class="r col-liq">${pct(p.liquidsShare * 100, 0)}</td><td class="r col-dec">${pct(p.decline * 100, 0)}</td></tr>`).join('')}
+          <tr class="tot"><td><strong>${t('ducTotal')}</strong></td><td class="r"><strong>${nf(totalRem, 1)}</strong></td><td class="r col-1p">${nf([...P.hubs, ...P.projects].reduce((s, h) => s + (h.rem1p || 0), 0), 1)}</td><td class="r"><strong>${nf(Dl.prodH1_2026, 1)}</strong></td><td class="r col-liq">${pct((P.hubs.reduce((s, h) => s + h.rem2p * h.liquidsShare, 0) + P.projects.reduce((s, p) => s + p.rem2p * p.liquidsShare, 0)) / totalRem * 100, 0)}</td><td class="col-dec"></td></tr>
+        </tbody></table></div>
+        <p class="muted dd-small">${esc(t('ducAssetsNote', D.partners.map(([n, s]) => `${n} ${nf(s, 1)} %`).join(', '), nf(D.resources2c, 1)))}</p>
+        <div class="chart-box duc-chart"><canvas id="c-duc-prod"></canvas></div>
+      </div>`;
+
+    // Danish tax: present values and the government take
+    const pvRow = (k) => base.rows.filter((x) => x.year >= from).reduce((s, x) => s + x[k] * Math.pow(1 + r, -(x.year - from + 0.5)), 0);
+    const pvTaxRow = (k) => base.rows.filter((x) => x.year >= from).reduce((s, x) => s + x[k] * Math.pow(1 + r, -(x.year - from + 0.5 + V.TAX_LAG)), 0);
+    const pv = { rev: pvRow('rev'), opex: pvRow('opex'), capex: pvRow('capex'), abex: pvRow('abex'), ct: pvTaxRow('ct'), hct: pvTaxRow('hct'), sur: pvTaxRow('sur'), refund: pvTaxRow('refund') };
+    const pre = pv.rev - pv.opex - pv.capex - pv.abex; const taxPv = pv.ct + pv.hct + pv.sur - pv.refund;
+    const tax = `<div class="card section-gap">
+        <div class="card-head"><h2>${t('ducH_tax')}</h2><span class="muted">${t('ducTaxSub', from, pct(r * 100, 0))}</span></div>
+        ${intro('ducL_tax')}
+        <div class="grid g-2 duc-two">
+          <div class="tbl-wrap"><table class="duc-tbl"><tbody>
+            ${lineRow(t('ducPvRev'), money(pv.rev))}
+            ${lineRow(t('ducPvOpex'), '−' + money(pv.opex))}
+            ${lineRow(t('ducPvCapex'), '−' + money(pv.capex))}
+            ${lineRow(t('ducPvAbex'), '−' + money(pv.abex))}
+            ${lineRow(`<strong>${t('ducPvPre')}</strong>`, `<strong>${money(pre)}</strong>`, 'tot')}
+            ${lineRow(t('ducPvCt'), '−' + money(pv.ct))}
+            ${lineRow(t('ducPvHct'), '−' + money(pv.hct))}
+            ${pv.sur > 0.5 ? lineRow(t('ducPvSur'), '−' + money(pv.sur)) : ''}
+            ${lineRow(t('ducPvRefund'), '+' + money(pv.refund))}
+            ${lineRow(`<strong>${t('ducPvPost')}</strong>`, `<strong>${money(V0)}</strong>`, 'tot')}
+          </tbody></table></div>
+          <div>
+            <dl class="dd-list">
+              <div><dt>${t('ducTake')}</dt><dd><strong>${pct(taxPv / pre * 100, 0)}</strong></dd></div>
+              <div><dt>${t('ducKeep')}</dt><dd>${pct(V0 / pre * 100, 0)} <span class="muted">(${t('ducKeepNo')})</span></dd></div>
+              <div><dt>${t('ducNoTax')}</dt><dd>${money(0.22 * pre)}</dd></div>
+            </dl>
+            <ul class="fut-points duc-rules">${t('ducRules')}</ul>
+          </div>
+        </div>
+      </div>`;
+
+    // Scenarios and sensitivity to the discount rate
+    const scenTbl = `<div class="tbl-wrap"><table class="dd-tbl"><thead><tr><th>${t('ddDeck')}</th><th class="r num">${t('ducColDuc')}</th><th class="r num">${t('ducColWithSyn')}</th><th class="r num">${t('ducColVsPrice')}</th></tr></thead><tbody>
+      ${scen.map(([k, label, v]) => { const w = v.npv + synPv; return `<tr class="${k === 'base' ? 'hl' : ''}"><td>${esc(label)}</td><td class="r num">${money(v.npv)}</td><td class="r num">${money(w)}</td><td class="r num ${gainCls(w - price)}">${signed(w - price)}</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+    const rateTbl = `<div class="tbl-wrap"><table class="dd-tbl"><thead><tr><th>${t('ducColRate')}</th>${DD_RATES.map((x) => `<th class="r num">${pct(x * 100, 0)}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>${t('ducColWithSyn')}</td>${DD_RATES.map((x) => `<td class="r num">${money(npvAt(x))}</td>`).join('')}</tr>
+      <tr><td>${t('ducColVsPrice')}</td>${DD_RATES.map((x) => { const g = npvAt(x) - price; return `<td class="r num ${gainCls(g)}">${signed(g)}</td>`; }).join('')}</tr>
+      </tbody></table></div>`;
+    const scenCard = `<div class="grid section-gap">
+        <div class="card"><div class="card-head"><h2>${t('ddH_scen')}</h2><span class="muted">${t('ddScenSub')} (${pct(r * 100, 0)})</span></div>${intro('ducL_scen')}${scenTbl}<div class="section-gap">${rateTbl}</div></div>
+      </div>
+      <div class="grid g-2 section-gap">
+        <div class="card"><div class="card-head"><h2>${t('ddH_dcf')}</h2><span class="muted">${t('ducCfSub', from)}</span></div><div class="chart-box"><canvas id="c-dd"></canvas></div></div>
+        <div class="card"><div class="card-head"><h2>${t('ddH_brent')}</h2><span class="muted">${t('ddBrentSub')}</span></div><div class="chart-box"><canvas id="c-dd-brent"></canvas></div></div>
+      </div>`;
+
+    const method = `<div class="card section-gap">
+        <div class="card-head"><h2>${t('ducH_method')}</h2></div>
+        <ul class="fut-points">${t('ducMethod', { opex: nf(D.costs.opexFixed2027, 0), tariff: nf(D.costs.tariffPerBoe, 1), abex: nf(D.costs.abexNominal.reduce((s, x) => s + x[2], 0) / 1000, 2), abexD: nf(D.costs.abexDiscounted / 1000, 2), loss: D.tax.hctLossValue2025, mwh: nf(D.mwhPerBoeGas, 2) })}</ul>
+        <p class="muted dd-small">${t('ddAdjSources')}: ${D.sources.map(([n, u], i) => `<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(n)}">${i + 1}</a>`).join(', ')}</p>
+      </div>`;
+
+    el.innerHTML = ddHeader(d) + ddConclusion(d) + kpis + deal + hubs + tax + scenCard + method + ddGlossaryCard();
+    $$('.ref-mark', el).forEach((b) => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.ref); if (x) { x.open = true; x.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
+    if (!window.Chart) return;
+    // Production by hub (kboe/d, net), the approved projects together; the licence extension as a dashed total line
+    const yrs = ext.rows.filter((x) => x.producing).map((x) => x.year);
+    const hubColor = { tyra: COLORS.gas, halfdan: COLORS.mixed, dan: COLORS.oil, gorm: COLORS.ngl };
+    const series = [...P.hubs.map((h) => ({ label: h.name, c: hubColor[h.id] || COLORS.text, f: (row) => (row ? row.byHub[h.id] || 0 : 0) })),
+      { label: t('ducProjects'), c: COLORS.accent, f: (row) => (row ? P.projects.reduce((s, p) => s + (row.byHub[p.id] || 0), 0) : 0) }];
+    const baseBy = new Map(base.rows.map((x) => [x.year, x])); const extBy = new Map(ext.rows.map((x) => [x.year, x]));
+    charts.push(new Chart($('#c-duc-prod'), {
+      data: { labels: yrs, datasets: [
+        ...series.map((s) => ({ type: 'bar', label: s.label, data: yrs.map((y) => { const row = baseBy.get(y); return row && row.producing ? s.f(row) / 0.365 : null; }), backgroundColor: color(s.c, 0.8), stack: 'p', borderWidth: 0 })),
+        { type: 'line', label: t('ducExtLine'), data: yrs.map((y) => { const row = extBy.get(y); return row ? row.q / 0.365 : null; }), borderColor: COLORS.text, borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+      ] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: yearTicks() }, y: { stacked: true, beginAtZero: true, title: { display: true, text: t('kboed') }, ticks: { callback: (x) => nf(x) } } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 1)} ${t('kboed')}`) } } } },
+    }));
+    const cfRows = base.rows.filter((x) => x.year >= from).map((x) => ({ year: x.year, fcf: x.fcf + (synRows.find(([y]) => y === x.year) || [0, 0])[1], tax: x.tax, hist: false }));
+    drawDealDcf($('#c-dd'), from, r, [{ label: '', rows: cfRows, color: COLORS.gas }], price, null);
+    const curve = [40, 50, 60, 70, 80, 90, 100, 110, 120].map((b) => [b, npvAt(r, flatAt(b))]);
+    charts.push(new Chart($('#c-dd-brent'), {
+      data: { labels: curve.map((c) => c[0]), datasets: [
+        { type: 'line', label: t('ducColWithSyn'), data: curve.map((c) => toCur(c[1])), borderColor: COLORS.accent, backgroundColor: COLORS.accentSoft, fill: true, borderWidth: 2.5, pointRadius: 3, tension: 0.2 },
+        { type: 'line', label: t('ducPriceLine'), data: curve.map(() => toCur(price)), borderColor: COLORS.oil, borderDash: [6, 4], borderWidth: 2, pointRadius: 0 },
+      ] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        scales: { x: { grid: { display: false }, title: { display: true, text: 'Brent (USD/bbl)' } }, y: { ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${state.cur} ${t('mn')}` } } },
+        plugins: { tooltip: { callbacks: { title: (c) => `Brent $${c[0].label}`, label: (c) => `${c.dataset.label}: ${money(c.raw / (state.cur === 'NOK' ? state.a.usdnok : 1))}` } } } },
     }));
   }
 

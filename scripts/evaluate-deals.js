@@ -67,6 +67,8 @@ const SPEC = {
     { from: 'Equinor', to: 'JAPEX', shares: { GOLIAT: 8 }, note: { nb: 'I tillegg 20 % i Arkenstone og 10 % i Rhadamanthys (funn/prospekter, ikke verdsatt)', en: 'Plus 20 % of Arkenstone and 10 % of Rhadamanthys (discoveries/prospects, not valued)' } },
     { from: 'JAPEX', to: 'Equinor', shares: { VERDANDE: 3.5 }, cash: 65, note: { nb: 'I tillegg en lete-carry (ikke verdsatt)', en: 'Plus an exploration carry (not valued)' } },
   ] },
+  // Danish shelf: BlueNord's 36.8 % of the DUC, valued with V.valueDuc (Danish tax) from public/data/duc.json
+  '2026-var-bluenord': { duc: true },
   '2026-var-dno-swap': { legs: [
     { from: 'Vår Energi', to: 'DNO', shares: { GJØA: 5 }, cash: 17.5 },
     { from: 'DNO', to: 'Vår Energi', shares: { NOVA: 5 }, finds: { 'RINGHORNE NORD': 15 }, note: { nb: 'Inkludert 15 % i Ringhorne Nord, verdsatt som funn (Nye funn)', en: 'Including 15 % of Ringhorne North, valued as a discovery (Nye funn)' } },
@@ -312,12 +314,46 @@ function dealSynergy(d, year, realF, synRows, vy = year) {
   return { basis: a ? 'announced' : 'rule', pvUsdM: Math.round(pv), rows };
 }
 
+// ---- Danish deal (Vår–BlueNord): the DUC model ----
+// Value from closing (1 Jan 2027) at the standard assumptions, 8 % real, against the enterprise value at announcement
+// (equity value plus BlueNord's net interest-bearing debt incl. the hybrid bond and the Q2 2026 dividend). Synergies:
+// the low end of the announced range, after tax, spread evenly over 2027–2032. BlueNord's tax losses are in the model.
+const DUC = JSON.parse(fs.readFileSync(path.join(root, 'public', 'data', 'duc.json'), 'utf8'));
+const cpi2017f = cpiNow / cpi.get(2017);
+function ducMetrics(d) {
+  const D = DUC.deal; const from = D.closingYear;
+  const val = (a = {}, o = {}) => V.valueDuc(DUC, a, { cpi2017f, from, ...o });
+  const base = val();
+  const synYears = []; for (let y = from; y <= 2032; y++) synYears.push(y);
+  const synRows = synYears.map((y) => [y, Math.round(D.synergiesUsdM[0] / synYears.length * 100) / 100]);
+  const synPv = synRows.reduce((t, [y, v]) => t + v * Math.pow(1 + RATE, -(y - from + 0.5)), 0);
+  const hindsight = base.npv + synPv; const price = D.evUsdM;
+  // buyer's real return and break-even Brent (gas in proportion, flat) at 8 %
+  const at = (r, b) => (b ? val({ brent: b, gasEur: V.DEFAULTS.gasEur * b / V.DEFAULTS.brent, gasDecline: false, discount: r }) : val({ discount: r })).npv + synRows.reduce((t, [y, v]) => t + v * Math.pow(1 + r, -(y - from + 0.5)), 0);
+  const irr = at(1.5) > price ? 1.5 : bisect((x) => at(x) - price, -0.15, 1.5, 40);
+  const be = bisect((b) => at(RATE, b) - price, 20, 300, 30);
+  const b = brent.get(2026) ?? brent.get(2025);
+  const rem = DUC.hubs.reduce((t, h) => t + h.rem2p, 0) + DUC.projects.reduce((t, p) => t + p.rem2p, 0);
+  return {
+    year: 2026, valYear: from, duc: true, partial: false, note: null, items: [], finds: [], findsValueUsdM: 0,
+    prodKboed: D.prod2025kboed, remMmboe: Math.round(rem * 10) / 10, brent: b,
+    priceUsdM: price, headlineUsdM: d.valueUsdM, priceBasis: 'ev', priceReal: price,
+    perFlowing: Math.round(price * 1e6 / (D.prod2025kboed * 1000)), perBoe: Math.round(price / rem * 100) / 100, perBoePctBrent: Math.round(price / rem / b * 1000) / 10,
+    hindsightValue: Math.round(hindsight), ducValueUsdM: Math.round(base.npv), taxInheritedUsdM: 0, taxPositionUsdM: 0,
+    synergy: { basis: 'announced', pvUsdM: Math.round(synPv), rows: synRows },
+    ratio: Math.round(price / hindsight * 100) / 100, reserveGrowth: null,
+    ref: { irr: irr == null ? null : Math.round(irr * 1000) / 1000, be8: be == null ? null : Math.round(be) },
+  };
+}
+function bisect(f, lo, hi, n = 30) { if (f(lo) * f(hi) > 0) return null; for (let k = 0; k < n; k++) { const mid = (lo + hi) / 2; if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid; } return (lo + hi) / 2; }
+
 const out = {};
 for (const d of deals) {
   const spec = SPEC[d.id];
   if (!spec) continue;
   const date = new Date(d.date + 'T00:00:00Z'), year = +d.date.slice(0, 4), vy = spec.valYear || year;
   SANCTIONED = Object.fromEntries((d.sanctioned || []).map((x) => [x.slug, x.remAdd]));
+  if (spec.duc) { out[d.id] = ducMetrics(d); continue; }
   if (spec.legs) {
     const legs = spec.legs.map((L) => {
       const st = L.diff ? shareDiff(L.diff) : new Map(Object.entries(L.shares));
@@ -390,10 +426,10 @@ function pkgFcf(m, year, deck) {
 }
 // Present value with tax paid half a year after the cash flow (V.pvCash), as on the deal pages
 const pvAt = (rows, year, r) => rows.reduce((t, [y, v, tax]) => t + V.pvCash(v, tax, y - year + 0.5, r), 0);
-function bisect(f, lo, hi, n = 30) { if (f(lo) * f(hi) > 0) return null; for (let k = 0; k < n; k++) { const mid = (lo + hi) / 2; if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid; } return (lo + hi) / 2; }
 const refs = [];
 for (const [id, m] of Object.entries(out)) {
   if (m.swap || m.priceReal == null || m.partial) continue;
+  if (m.duc) { if (verdictOf(id) !== 'early') refs.push(m.ref); continue; }
   const vy = m.valYear || m.year;
   const base = pkgFcf(m, vy);
   // highest rate at which the PV still covers the price (same convention as the deal pages)

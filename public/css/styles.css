@@ -827,3 +827,17 @@ i.mk.term-mark { width: 10px; height: 10px; }
 /* Deal pages: discoveries in the deal, under the stakes table */
 .dd-find-h { font-size: 16px; margin: 22px 0 2px; }
 .dd-find-tbl tr.tot td { border-top: 1px solid var(--hairline-strong, var(--hairline)); }
+
+/* Danish deal page (Vår–BlueNord): DUC tables and production chart */
+.duc-two { align-items: start; gap: 28px; }
+.duc-tbl td { white-space: normal; }
+.duc-tbl tr.tot td { border-top: 1px solid var(--hairline); font-weight: 600; }
+.duc-hub-tbl td { white-space: normal; vertical-align: top; }
+.duc-hub-tbl .duc-fields, .duc-hub-tbl .duc-role { display: block; margin-top: 2px; }
+.duc-hub-tbl tr.duc-proj td { color: var(--text-2); }
+.duc-hub-tbl tr.tot td { border-top: 1px solid var(--hairline); }
+.duc-chart { height: 320px; margin-top: 18px; }
+.duc-rules { margin-top: 14px; }
+@media (max-width: 900px) { .duc-hub-tbl .duc-role { display: none; } }
+@media (max-width: 560px) { .duc-hub-tbl .col-1p, .duc-hub-tbl .col-dec, .duc-hub-tbl .col-liq { display: none; } .duc-chart { height: 280px; } }
+.duc-hub-tbl .tag { white-space: nowrap; }

@@ -768,7 +768,8 @@
       // Field opex (USD 330 m in 2027, after Tyra's ramp-up): 55 % fixed, falling 3 % a year in real terms, 45 % following
       // production, as hubs are slimmed down late in life; plus tariffs and transport per boe.
       const q27 = q27c ?? (q27c = ducQ(P, 2027));
-      const fixed = producing ? c.opexFixed2027 * ((1 - c.opexVarShare) * Math.pow(1 - c.opexRealDecline, Math.max(0, y - 2027)) + c.opexVarShare * q / q27) * (y === 2026 ? 1.06 : 1) : 0;
+      // (the fixed part counts only for the part of the last licence year still producing; the variable part follows q)
+      const fixed = producing ? c.opexFixed2027 * ((1 - c.opexVarShare) * Math.pow(1 - c.opexRealDecline, Math.max(0, y - 2027)) * Math.min(1, end - y) + c.opexVarShare * q / q27) * (y === 2026 ? 1.06 : 1) : 0;
       const opex = fixed + q * c.tariffPerBoe;
       const capex = producing ? (c.capex[y] ?? (ext && y > 2040 && y < lastProd ? 20 : 0)) : 0;
       const ab = abex.get(y) || 0;

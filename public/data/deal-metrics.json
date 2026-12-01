@@ -319,8 +319,8 @@
    "perFlowing": 72895,
    "perBoe": 15.77,
    "perBoePctBrent": 22.8,
-   "hindsightValue": 1111,
-   "ducValueUsdM": 911,
+   "hindsightValue": 1121,
+   "ducValueUsdM": 921,
    "taxInheritedUsdM": 0,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -353,13 +353,13 @@
      ]
     ]
    },
-   "ratio": 2.45,
+   "ratio": 2.43,
    "reserveGrowth": null,
    "ref": {
     "irr": -0.094,
     "be8": 107
    },
-   "relative": 2.23
+   "relative": 2.21
   },
   "2026-var-pandion": {
    "year": 2026,

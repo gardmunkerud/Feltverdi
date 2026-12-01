@@ -193,6 +193,7 @@ The value also includes the **discoveries in the deal** (the Nye funn list: disc
 - **Discoveries outside Nye funn:** `estFinds` – an estimated discovery valued with the same model (Sierra Solberg Rodrigues, 50 MMboe gross, 49 %); stored in deal-metrics.json (`estDisc`) so the deal pages value it live.
 - **Exploration prospects:** `prospects` – risked value = chance of success × value if the mean size is found − the well share after the 78 % refund (Arkenstone, Rhadamanthys, UK P2343). Booked at the deal year at the standard assumptions.
 - **Mergers:** legs built from company holdings on a date (`holdings`, with a factor) – Vår Energi's formation: 30.4 % of Eni Norge against 69.6 % of Point Resources.
+- **Share mergers** (`merger: true`): judged from the buyer's shareholders' side, with both companies valued by the same model, so the model's caution cancels out. Aker BP–Lundin: Aker BP's shareholders give 43 % of Aker BP's stakes less 43 % of its net debt, plus 57 % of the USD 2.22 bn cash; they get 57 % of Lundin's stakes less 57 % of Lundin's net debt, plus 57 % of the synergies (leg `otherUsdM`). The result is 1.09: market-level, with a normal takeover premium of about 9 % to Lundin's shareholders.
 
 Price divided by value is compared with the median for all complete deals, and that comparison gives the verdict:
 

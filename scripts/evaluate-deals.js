@@ -96,7 +96,15 @@ const SPEC = {
   // Statutory merger paid in cash and shares, with no earlier economic effective date: Lundin kept the 2021 cash flow
   // (the enterprise value uses its net debt at announcement) and the business passed to Aker BP at completion on
   // 30 June 2022, when the shares in the adjusted price were valued. So the stakes are valued from 2022 (valYear).
-  '2021-akerbp-lundin': { sellers: ['Lundin Energy Norway AS', 'Lundin Norway AS'], valYear: 2022 },
+  // Share merger: Lundin's shareholders got 272 m of 632 m Aker BP shares (43 %) and USD 2.22 bn in cash. For Aker BP's
+  // shareholders the deal is fair if 57 % of the combined company is worth what they had: they give 43 % of Aker BP's net
+  // assets and 57 % of the cash (paid by the combined company), and get 57 % of Lundin's net assets and of the synergies.
+  // Both sides valued with the same model on 29 June 2022 (the day before completion); net debt Q3 2021 (press release):
+  // Aker BP 2,174, Lundin 2,647 USD m. Synergies: USD 200 m a year before tax for ten years (PV about 349 m real).
+  '2021-akerbp-lundin': { buyer: 'Aker BP', valYear: 2022, merger: true, legs: [
+    { from: 'Aker BP', to: 'Lundin Energy', holdings: { companies: ['Aker BP ASA'], date: '2022-06-29', factor: 0.43 }, cash: Math.round(0.57 * 2220), otherUsdM: -Math.round(0.43 * 2174), otherNote: { nb: 'minus 43 % av Aker BPs netto gjeld', en: 'less 43 % of Aker BP’s net debt' }, note: { nb: '43 % av Aker BPs egne andeler, og 57 % av kontantene på 2,22 mrd. dollar', en: '43 % of Aker BP’s own stakes, and 57 % of the 2.22 billion dollars in cash' } },
+    { from: 'Lundin Energy', to: 'Aker BP', holdings: { companies: ['Lundin Energy Norway AS', 'Lundin Norway AS'], date: '2022-06-29', factor: 0.57 }, otherUsdM: -Math.round(0.57 * 2647) + Math.round(0.57 * 300), otherNote: { nb: 'minus 57 % av Lundins netto gjeld, pluss 57 % av synergiene', en: 'less 57 % of Lundin’s net debt, plus 57 % of the synergies' }, note: { nb: '57 % av Lundins andeler', en: '57 % of Lundin’s stakes' } },
+  ] },
   '2022-okea-wintershalldea': { sellers: ['Wintershall Dea Norge AS'], fields: ['BRAGE', 'IVAR AASEN', 'NOVA'], shares: { BRAGE: 35.2, 'IVAR AASEN': 6.4615, NOVA: 6 } },
   '2023-var-neptune': { sellers: ['Neptune Energy Norge AS'] },
   '2025-dno-sval': { sellers: ['Sval Energi AS', 'Sval Norge AS'] },
@@ -443,8 +451,10 @@ for (const d of deals) {
       const fz = evalFinds(H ? H.fz : L.diff ? findDiff(L.diff) : findsByName(L.finds, L.estFinds), vy);
       const pr = (L.prospects || []).map((p) => prospectValue(p, vy));
       const prV = pr.reduce((t, p) => t + p.valueUsdM, 0);
-      return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, items: r.items, finds: fz.items, findsValueUsdM: Math.round(fz.v), prospects: pr, prospectsValueUsdM: prV,
-        prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight + fz.v + prV), taxInheritedUsdM: Math.round(r.taxInh) };
+      const realL = cpiNow / (cpi.get(vy) || cpiNow);
+      const othV = (L.otherUsdM || 0) * realL; // e.g. a share of company net debt (negative) or of synergies
+      return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, ...(L.otherUsdM ? { otherUsdM: Math.round(othV), otherNote: L.otherNote || null } : {}), items: r.items, finds: fz.items, findsValueUsdM: Math.round(fz.v), prospects: pr, prospectsValueUsdM: prV,
+        prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight + fz.v + prV + othV), taxInheritedUsdM: Math.round(r.taxInh) };
     });
     // Buyer's view (the party paying cash, or the one named): price = what it gives + the cash it pays, measured in real
     // money of the valuation year; value = what it receives. Lets swaps be judged on the same price/value scale.
@@ -452,7 +462,7 @@ for (const d of deals) {
     const realF = cpiNow / (cpi.get(vy) || cpiNow);
     const gives = legs.filter((l) => l.from === buyer).reduce((t, l) => t + l.hindsightValue + l.cash * realF, 0);
     const gets = legs.filter((l) => l.to === buyer).reduce((t, l) => t + l.hindsightValue + l.cash * realF, 0);
-    out[d.id] = { year, ...(vy !== year ? { valYear: vy } : {}), swap: true, buyer, swapGivesUsdM: Math.round(gives), swapGetsUsdM: Math.round(gets), ratio: gets > 0 ? Math.round(gives / gets * 100) / 100 : null, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items), ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}) };
+    out[d.id] = { year, ...(vy !== year ? { valYear: vy } : {}), swap: true, ...(spec.merger ? { merger: true } : {}), buyer, swapGivesUsdM: Math.round(gives), swapGetsUsdM: Math.round(gets), ratio: gets > 0 ? Math.round(gives / gets * 100) / 100 : null, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items), ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}) };
     continue;
   }
   const stakes = spec.shares ? new Map(Object.entries(spec.shares)) : stakesAt(spec.sellers, date, spec.fields);

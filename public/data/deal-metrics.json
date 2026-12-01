@@ -2,12 +2,12 @@
  "generated": "2026-12-01",
  "baseYear": 2026,
  "discount": 0.08,
- "baseline": 1.1,
- "n": 21,
+ "baseline": 1.09,
+ "n": 20,
  "typical": {
-  "irr": 0.056,
-  "be8": 73,
-  "n": 21
+  "irr": 0.057,
+  "be8": 72.5,
+  "n": 20
  },
  "metrics": {
   "2026-equinor-japex-swap": {
@@ -321,7 +321,7 @@
    },
    "ratio": 1.28,
    "reserveGrowth": 1,
-   "relative": 1.16,
+   "relative": 1.17,
    "ref": {
     "irr": -0.027,
     "be8": 81
@@ -373,7 +373,7 @@
    },
    "ratio": 0.61,
    "reserveGrowth": 1,
-   "relative": 0.55,
+   "relative": 0.56,
    "ref": {
     "irr": 0.151,
     "be8": 51
@@ -438,7 +438,7 @@
     "irr": -0.094,
     "be8": 107
    },
-   "relative": 2.21
+   "relative": 2.23
   },
   "2026-var-pandion": {
    "year": 2026,
@@ -717,7 +717,7 @@
    },
    "ratio": 1.44,
    "reserveGrowth": 0.5,
-   "relative": 1.31,
+   "relative": 1.32,
    "ref": {
     "irr": 0.012,
     "be8": 84
@@ -1351,7 +1351,7 @@
    },
    "ratio": 1.1,
    "reserveGrowth": 1.05,
-   "relative": 1,
+   "relative": 1.01,
    "ref": {
     "irr": 0.042,
     "be8": 71
@@ -1993,7 +1993,7 @@
    },
    "ratio": 1.08,
    "reserveGrowth": 1.15,
-   "relative": 0.98,
+   "relative": 0.99,
    "ref": {
     "irr": 0.056,
     "be8": 73
@@ -2202,7 +2202,7 @@
    },
    "ratio": 0.96,
    "reserveGrowth": 1.11,
-   "relative": 0.87,
+   "relative": 0.88,
    "ref": {
     "irr": 0.09,
     "be8": 61
@@ -2307,219 +2307,642 @@
   "2021-akerbp-lundin": {
    "year": 2021,
    "valYear": 2022,
-   "partial": false,
-   "note": null,
+   "swap": true,
+   "merger": true,
+   "buyer": "Aker BP",
+   "swapGivesUsdM": 4314,
+   "swapGetsUsdM": 3968,
+   "ratio": 1.09,
+   "legs": [
+    {
+     "from": "Aker BP",
+     "to": "Lundin Energy",
+     "cash": 1265,
+     "note": {
+      "nb": "43 % av Aker BPs egne andeler, og 57 % av kontantene på 2,22 mrd. dollar",
+      "en": "43 % of Aker BP’s own stakes, and 57 % of the 2.22 billion dollars in cash"
+     },
+     "otherUsdM": -1062,
+     "otherNote": {
+      "nb": "minus 43 % av Aker BPs netto gjeld",
+      "en": "less 43 % of Aker BP’s net debt"
+     },
+     "items": [
+      {
+       "field": "Johan Sverdrup",
+       "slug": "johan-sverdrup",
+       "share": 4.977,
+       "prodKboed": 27,
+       "remMmboe": 113.5
+      },
+      {
+       "field": "Valhall",
+       "slug": "valhall",
+       "share": 38.7,
+       "prodKboed": 19.7,
+       "remMmboe": 95.9
+      },
+      {
+       "field": "Alvheim",
+       "slug": "alvheim",
+       "share": 27.95,
+       "prodKboed": 14.6,
+       "remMmboe": 36.5
+      },
+      {
+       "field": "Skarv",
+       "slug": "skarv",
+       "share": 10.249,
+       "prodKboed": 12.3,
+       "remMmboe": 31.8
+      },
+      {
+       "field": "Hod",
+       "slug": "hod",
+       "share": 38.7,
+       "prodKboed": 0.2,
+       "remMmboe": 16.2
+      },
+      {
+       "field": "Ivar Aasen",
+       "slug": "ivar-aasen",
+       "share": 14.958,
+       "prodKboed": 7.1,
+       "remMmboe": 11.2
+      },
+      {
+       "field": "Ula",
+       "slug": "ula",
+       "share": 34.4,
+       "prodKboed": 1.9,
+       "remMmboe": 9.7
+      },
+      {
+       "field": "Hanz",
+       "slug": "hanz",
+       "share": 15.05,
+       "prodKboed": 0,
+       "remMmboe": 3
+      },
+      {
+       "field": "Vilje",
+       "slug": "vilje",
+       "share": 20.169,
+       "prodKboed": 0.7,
+       "remMmboe": 2.9
+      },
+      {
+       "field": "Ærfugl Nord",
+       "slug": "aerfugl-nord",
+       "share": 12.9,
+       "prodKboed": 0.1,
+       "remMmboe": 2.4
+      },
+      {
+       "field": "Volund",
+       "slug": "volund",
+       "share": 27.95,
+       "prodKboed": 1.7,
+       "remMmboe": 2.3
+      },
+      {
+       "field": "Tambar",
+       "slug": "tambar",
+       "share": 23.65,
+       "prodKboed": 0.8,
+       "remMmboe": 1.7
+      },
+      {
+       "field": "Skogul",
+       "slug": "skogul",
+       "share": 27.95,
+       "prodKboed": 2.2,
+       "remMmboe": 1.3
+      },
+      {
+       "field": "Oda",
+       "slug": "oda",
+       "share": 6.45,
+       "prodKboed": 0.6,
+       "remMmboe": 0.9
+      },
+      {
+       "field": "Bøyla",
+       "slug": "boyla",
+       "share": 27.95,
+       "prodKboed": 0.8,
+       "remMmboe": 0.7
+      },
+      {
+       "field": "Tambar Øst",
+       "slug": "tambar-ost",
+       "share": 19.866,
+       "prodKboed": 0,
+       "remMmboe": 0.1
+      },
+      {
+       "field": "Atla",
+       "slug": "atla",
+       "share": 4.3,
+       "prodKboed": 0,
+       "remMmboe": 0
+      },
+      {
+       "field": "Enoch",
+       "slug": "enoch",
+       "share": 0.86,
+       "prodKboed": 0,
+       "remMmboe": 0
+      },
+      {
+       "field": "Frøy",
+       "slug": "froy",
+       "share": 37.711,
+       "prodKboed": 0,
+       "remMmboe": 0
+      },
+      {
+       "field": "Glitne",
+       "slug": "glitne",
+       "share": 17.2,
+       "prodKboed": 0,
+       "remMmboe": 0
+      },
+      {
+       "field": "Lille-Frigg",
+       "slug": "lille-frigg",
+       "share": 20.511,
+       "prodKboed": 0,
+       "remMmboe": 0
+      },
+      {
+       "field": "Øst Frigg",
+       "slug": "ost-frigg",
+       "share": 20.511,
+       "prodKboed": 0,
+       "remMmboe": 0
+      }
+     ],
+     "finds": [
+      {
+       "id": "40889098",
+       "name": "Kaneljo",
+       "share": 30.1,
+       "mmboe": 12.1,
+       "valueUsdM": 36
+      },
+      {
+       "id": "23761885",
+       "name": "Gohta",
+       "share": 25.8,
+       "mmboe": 6.8,
+       "valueUsdM": 19
+      },
+      {
+       "id": "34750020",
+       "name": "Froskelår",
+       "share": 27.95,
+       "mmboe": 3.6,
+       "valueUsdM": 10
+      },
+      {
+       "id": "34925894",
+       "name": "Rumpetroll",
+       "share": 27.95,
+       "mmboe": 1.9,
+       "valueUsdM": 3
+      },
+      {
+       "id": "35315268",
+       "name": "Shrek",
+       "share": 15.05,
+       "mmboe": 1.1,
+       "valueUsdM": 2
+      },
+      {
+       "id": "22506411",
+       "name": "Garantiana",
+       "share": 12.9,
+       "mmboe": 0.8,
+       "valueUsdM": 2
+      },
+      {
+       "id": "44282",
+       "name": "Tir",
+       "share": 18.92,
+       "mmboe": 0.9,
+       "valueUsdM": 1
+      },
+      {
+       "id": "34925263",
+       "name": "Froskelår Nordøst",
+       "share": 27.95,
+       "mmboe": 1.3,
+       "valueUsdM": 1
+      },
+      {
+       "id": "20415286",
+       "name": "Caterpillar",
+       "share": 27.95,
+       "mmboe": 1.2,
+       "valueUsdM": 1
+      }
+     ],
+     "findsValueUsdM": 76,
+     "prospects": [],
+     "prospectsValueUsdM": 0,
+     "prodKboed": 89.8,
+     "remMmboe": 330.2,
+     "hindsightValue": 2877,
+     "taxInheritedUsdM": 408
+    },
+    {
+     "from": "Lundin Energy",
+     "to": "Aker BP",
+     "cash": 0,
+     "note": {
+      "nb": "57 % av Lundins andeler",
+      "en": "57 % of Lundin’s stakes"
+     },
+     "otherUsdM": -1520,
+     "otherNote": {
+      "nb": "minus 57 % av Lundins netto gjeld, pluss 57 % av synergiene",
+      "en": "less 57 % of Lundin’s net debt, plus 57 % of the synergies"
+     },
+     "items": [
+      {
+       "field": "Johan Sverdrup",
+       "slug": "johan-sverdrup",
+       "share": 11.4,
+       "prodKboed": 61.9,
+       "remMmboe": 260.1
+      },
+      {
+       "field": "Edvard Grieg",
+       "slug": "edvard-grieg",
+       "share": 37.05,
+       "prodKboed": 41.3,
+       "remMmboe": 60.3
+      },
+      {
+       "field": "Solveig",
+       "slug": "solveig",
+       "share": 37.05,
+       "prodKboed": 0.7,
+       "remMmboe": 21
+      },
+      {
+       "field": "Alvheim",
+       "slug": "alvheim",
+       "share": 8.55,
+       "prodKboed": 4.5,
+       "remMmboe": 11.2
+      },
+      {
+       "field": "Volund",
+       "slug": "volund",
+       "share": 19.95,
+       "prodKboed": 1.2,
+       "remMmboe": 1.7
+      },
+      {
+       "field": "Ivar Aasen",
+       "slug": "ivar-aasen",
+       "share": 0.789,
+       "prodKboed": 0.4,
+       "remMmboe": 0.6
+      },
+      {
+       "field": "Bøyla",
+       "slug": "boyla",
+       "share": 8.55,
+       "prodKboed": 0.2,
+       "remMmboe": 0.2
+      },
+      {
+       "field": "Volve",
+       "slug": "volve",
+       "share": 28.5,
+       "prodKboed": 0,
+       "remMmboe": 0
+      }
+     ],
+     "finds": [
+      {
+       "id": "23761893",
+       "name": "Wisting",
+       "share": 19.95,
+       "mmboe": 93.4,
+       "valueUsdM": 195
+      },
+      {
+       "id": "41392222",
+       "name": "Lupa",
+       "share": 28.5,
+       "mmboe": 31.4,
+       "valueUsdM": 67
+      },
+      {
+       "id": "25288497",
+       "name": "Alta",
+       "share": 31.35,
+       "mmboe": 6.4,
+       "valueUsdM": 18
+      },
+      {
+       "id": "23761885",
+       "name": "Gohta",
+       "share": 22.8,
+       "mmboe": 6,
+       "valueUsdM": 17
+      },
+      {
+       "id": "28608758",
+       "name": "Neiden",
+       "share": 31.35,
+       "mmboe": 6.9,
+       "valueUsdM": 16
+      },
+      {
+       "id": "17196400",
+       "name": "16/1-12 Troldhaugen",
+       "share": 45.6,
+       "mmboe": 4.7,
+       "valueUsdM": 10
+      },
+      {
+       "id": "40915842",
+       "name": "Ofelia",
+       "share": 5.7,
+       "mmboe": 2.6,
+       "valueUsdM": 9
+      },
+      {
+       "id": "36997934",
+       "name": "Iving",
+       "share": 23.37,
+       "mmboe": 2.6,
+       "valueUsdM": 6
+      },
+      {
+       "id": "34750020",
+       "name": "Froskelår",
+       "share": 8.55,
+       "mmboe": 1.1,
+       "valueUsdM": 3
+      },
+      {
+       "id": "34925894",
+       "name": "Rumpetroll",
+       "share": 8.55,
+       "mmboe": 0.6,
+       "valueUsdM": 1
+      },
+      {
+       "id": "44282",
+       "name": "Tir",
+       "share": 3.42,
+       "mmboe": 0.2,
+       "valueUsdM": 0
+      },
+      {
+       "id": "34925263",
+       "name": "Froskelår Nordøst",
+       "share": 8.55,
+       "mmboe": 0.4,
+       "valueUsdM": 0
+      },
+      {
+       "id": "20415286",
+       "name": "Caterpillar",
+       "share": 8.55,
+       "mmboe": 0.4,
+       "valueUsdM": 0
+      }
+     ],
+     "findsValueUsdM": 344,
+     "prospects": [],
+     "prospectsValueUsdM": 0,
+     "prodKboed": 110.2,
+     "remMmboe": 355,
+     "hindsightValue": 3968,
+     "taxInheritedUsdM": 246
+    }
+   ],
+   "brent": 70.44,
    "items": [
     {
      "field": "Johan Sverdrup",
      "slug": "johan-sverdrup",
-     "share": 20,
-     "prodKboed": 90,
-     "remMmboe": 501.4
+     "share": 4.977,
+     "prodKboed": 27,
+     "remMmboe": 113.5
     },
     {
-     "field": "Edvard Grieg",
-     "slug": "edvard-grieg",
-     "share": 65,
-     "prodKboed": 64.5,
-     "remMmboe": 115.7
-    },
-    {
-     "field": "Solveig",
-     "slug": "solveig",
-     "share": 65,
-     "prodKboed": 0,
-     "remMmboe": 37.7
+     "field": "Valhall",
+     "slug": "valhall",
+     "share": 38.7,
+     "prodKboed": 19.7,
+     "remMmboe": 95.9
     },
     {
      "field": "Alvheim",
      "slug": "alvheim",
-     "share": 15,
-     "prodKboed": 7.7,
-     "remMmboe": 12
+     "share": 27.95,
+     "prodKboed": 14.6,
+     "remMmboe": 36.5
     },
     {
-     "field": "Volund",
-     "slug": "volund",
-     "share": 35,
-     "prodKboed": 3.5,
-     "remMmboe": 3
+     "field": "Skarv",
+     "slug": "skarv",
+     "share": 10.249,
+     "prodKboed": 12.3,
+     "remMmboe": 31.8
+    },
+    {
+     "field": "Hod",
+     "slug": "hod",
+     "share": 38.7,
+     "prodKboed": 0.2,
+     "remMmboe": 16.2
     },
     {
      "field": "Ivar Aasen",
      "slug": "ivar-aasen",
-     "share": 1.385,
+     "share": 14.958,
+     "prodKboed": 7.1,
+     "remMmboe": 11.2
+    },
+    {
+     "field": "Ula",
+     "slug": "ula",
+     "share": 34.4,
+     "prodKboed": 1.9,
+     "remMmboe": 9.7
+    },
+    {
+     "field": "Hanz",
+     "slug": "hanz",
+     "share": 15.05,
+     "prodKboed": 0,
+     "remMmboe": 3
+    },
+    {
+     "field": "Vilje",
+     "slug": "vilje",
+     "share": 20.169,
+     "prodKboed": 0.7,
+     "remMmboe": 2.9
+    },
+    {
+     "field": "Ærfugl Nord",
+     "slug": "aerfugl-nord",
+     "share": 12.9,
+     "prodKboed": 0.1,
+     "remMmboe": 2.4
+    },
+    {
+     "field": "Volund",
+     "slug": "volund",
+     "share": 27.95,
+     "prodKboed": 1.7,
+     "remMmboe": 2.3
+    },
+    {
+     "field": "Tambar",
+     "slug": "tambar",
+     "share": 23.65,
      "prodKboed": 0.8,
-     "remMmboe": 1.4
+     "remMmboe": 1.7
+    },
+    {
+     "field": "Skogul",
+     "slug": "skogul",
+     "share": 27.95,
+     "prodKboed": 2.2,
+     "remMmboe": 1.3
+    },
+    {
+     "field": "Oda",
+     "slug": "oda",
+     "share": 6.45,
+     "prodKboed": 0.6,
+     "remMmboe": 0.9
     },
     {
      "field": "Bøyla",
      "slug": "boyla",
-     "share": 15,
-     "prodKboed": 1.3,
-     "remMmboe": 0.5
+     "share": 27.95,
+     "prodKboed": 0.8,
+     "remMmboe": 0.7
     },
     {
-     "field": "Brynhild",
-     "slug": "brynhild",
-     "share": 51,
+     "field": "Tambar Øst",
+     "slug": "tambar-ost",
+     "share": 19.866,
+     "prodKboed": 0,
+     "remMmboe": 0.1
+    },
+    {
+     "field": "Atla",
+     "slug": "atla",
+     "share": 4.3,
      "prodKboed": 0,
      "remMmboe": 0
+    },
+    {
+     "field": "Enoch",
+     "slug": "enoch",
+     "share": 0.86,
+     "prodKboed": 0,
+     "remMmboe": 0
+    },
+    {
+     "field": "Frøy",
+     "slug": "froy",
+     "share": 37.711,
+     "prodKboed": 0,
+     "remMmboe": 0
+    },
+    {
+     "field": "Glitne",
+     "slug": "glitne",
+     "share": 17.2,
+     "prodKboed": 0,
+     "remMmboe": 0
+    },
+    {
+     "field": "Lille-Frigg",
+     "slug": "lille-frigg",
+     "share": 20.511,
+     "prodKboed": 0,
+     "remMmboe": 0
+    },
+    {
+     "field": "Øst Frigg",
+     "slug": "ost-frigg",
+     "share": 20.511,
+     "prodKboed": 0,
+     "remMmboe": 0
+    },
+    {
+     "field": "Johan Sverdrup",
+     "slug": "johan-sverdrup",
+     "share": 11.4,
+     "prodKboed": 61.9,
+     "remMmboe": 260.1
+    },
+    {
+     "field": "Edvard Grieg",
+     "slug": "edvard-grieg",
+     "share": 37.05,
+     "prodKboed": 41.3,
+     "remMmboe": 60.3
+    },
+    {
+     "field": "Solveig",
+     "slug": "solveig",
+     "share": 37.05,
+     "prodKboed": 0.7,
+     "remMmboe": 21
+    },
+    {
+     "field": "Alvheim",
+     "slug": "alvheim",
+     "share": 8.55,
+     "prodKboed": 4.5,
+     "remMmboe": 11.2
+    },
+    {
+     "field": "Volund",
+     "slug": "volund",
+     "share": 19.95,
+     "prodKboed": 1.2,
+     "remMmboe": 1.7
+    },
+    {
+     "field": "Ivar Aasen",
+     "slug": "ivar-aasen",
+     "share": 0.789,
+     "prodKboed": 0.4,
+     "remMmboe": 0.6
+    },
+    {
+     "field": "Bøyla",
+     "slug": "boyla",
+     "share": 8.55,
+     "prodKboed": 0.2,
+     "remMmboe": 0.2
     },
     {
      "field": "Volve",
      "slug": "volve",
-     "share": 50,
+     "share": 28.5,
      "prodKboed": 0,
      "remMmboe": 0
     }
    ],
-   "prodKboed": 167.8,
-   "remMmboe": 672,
-   "brent": 70.44,
-   "priceUsdM": 13880,
-   "headlineUsdM": 13900,
-   "priceBasis": "shares-at-completion",
-   "priceReal": 15767,
-   "perFlowing": 82720,
-   "perBoe": 20.66,
-   "perBoePctBrent": 29.3,
-   "hindsightValue": 9843,
-   "finds": [
-    {
-     "id": "23761893",
-     "name": "Wisting",
-     "share": 35,
-     "mmboe": 163.8,
-     "valueUsdM": 342
-    },
-    {
-     "id": "25288497",
-     "name": "Alta",
-     "share": 55,
-     "mmboe": 11.3,
-     "valueUsdM": 32
-    },
-    {
-     "id": "23761885",
-     "name": "Gohta",
-     "share": 40,
-     "mmboe": 10.5,
-     "valueUsdM": 30
-    },
-    {
-     "id": "28608758",
-     "name": "Neiden",
-     "share": 55,
-     "mmboe": 12.1,
-     "valueUsdM": 29
-    },
-    {
-     "id": "17196400",
-     "name": "16/1-12 Troldhaugen",
-     "share": 80,
-     "mmboe": 8.2,
-     "valueUsdM": 18
-    },
-    {
-     "id": "36997934",
-     "name": "Iving",
-     "share": 41,
-     "mmboe": 4.6,
-     "valueUsdM": 11
-    },
-    {
-     "id": "34750020",
-     "name": "Froskelår",
-     "share": 15,
-     "mmboe": 2,
-     "valueUsdM": 5
-    },
-    {
-     "id": "34925894",
-     "name": "Rumpetroll",
-     "share": 15,
-     "mmboe": 1,
-     "valueUsdM": 1
-    },
-    {
-     "id": "34925263",
-     "name": "Froskelår Nordøst",
-     "share": 15,
-     "mmboe": 0.7,
-     "valueUsdM": 1
-    },
-    {
-     "id": "20415286",
-     "name": "Caterpillar",
-     "share": 15,
-     "mmboe": 0.6,
-     "valueUsdM": 1
-    },
-    {
-     "id": "44282",
-     "name": "Tir",
-     "share": 6,
-     "mmboe": 0.3,
-     "valueUsdM": 0
-    }
-   ],
-   "findsValueUsdM": 469,
-   "taxInheritedUsdM": 432,
-   "taxPositionUsdM": 0,
-   "synergy": {
-    "basis": "announced",
-    "pvUsdM": 349,
-    "rows": [
-     [
-      2022,
-      49.98
-     ],
-     [
-      2023,
-      49.98
-     ],
-     [
-      2024,
-      49.98
-     ],
-     [
-      2025,
-      49.98
-     ],
-     [
-      2026,
-      49.98
-     ],
-     [
-      2027,
-      49.98
-     ],
-     [
-      2028,
-      49.98
-     ],
-     [
-      2029,
-      49.98
-     ],
-     [
-      2030,
-      49.98
-     ],
-     [
-      2031,
-      49.98
-     ]
-    ]
-   },
-   "ratio": 1.6,
-   "reserveGrowth": 1.11,
-   "relative": 1.45,
-   "ref": {
-    "irr": -0.029,
-    "be8": 144
-   }
+   "relative": 1.09
   },
   "2021-sval-spirit": {
    "year": 2021,
@@ -2847,7 +3270,7 @@
    },
    "ratio": 0.65,
    "reserveGrowth": 1.25,
-   "relative": 0.59,
+   "relative": 0.6,
    "ref": {
     "irr": 0.38,
     "be8": 10
@@ -3042,7 +3465,7 @@
    },
    "ratio": 1.67,
    "reserveGrowth": 1.04,
-   "relative": 1.52,
+   "relative": 1.53,
    "ref": {
     "irr": -0.005,
     "be8": 145
@@ -3734,7 +4157,7 @@
    },
    "ratio": 2.27,
    "reserveGrowth": 1.1,
-   "relative": 2.06,
+   "relative": 2.08,
    "ref": {
     "irr": -0.03,
     "be8": 185
@@ -4379,7 +4802,7 @@
    },
    "ratio": 1.13,
    "reserveGrowth": null,
-   "relative": 1.03,
+   "relative": 1.04,
    "ref": {
     "irr": 0.068,
     "be8": 72
@@ -4717,7 +5140,7 @@
    },
    "ratio": 1.07,
    "reserveGrowth": 1.61,
-   "relative": 0.97,
+   "relative": 0.98,
    "ref": {
     "irr": 0.058,
     "be8": 85
@@ -5288,7 +5711,7 @@
    },
    "ratio": 1.54,
    "reserveGrowth": 1.36,
-   "relative": 1.4,
+   "relative": 1.41,
    "ref": {
     "irr": 0.012,
     "be8": 203
@@ -5347,7 +5770,7 @@
    },
    "ratio": 1.37,
    "reserveGrowth": 4.17,
-   "relative": 1.25,
+   "relative": 1.26,
    "ref": {
     "irr": 0.048,
     "be8": 85
@@ -5570,7 +5993,7 @@
    },
    "ratio": 1.36,
    "reserveGrowth": 1.41,
-   "relative": 1.24,
+   "relative": 1.25,
    "ref": {
     "irr": 0.02,
     "be8": 154

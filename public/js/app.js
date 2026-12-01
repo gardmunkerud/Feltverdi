@@ -2957,7 +2957,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const upOv = ddUpsideOv(d);
     const cf = ddCpiF(year);
     const parties = [...new Set(m.legs.flatMap((l) => [l.from, l.to]))];
-    const legCalc = (deck, ov) => m.legs.map((l) => { const p = ddPackage(Object.assign([...l.items], { finds: l.finds || [], baseOv: ddSanctionedOv(d), estDisc: m.estDisc || [], extra: l.prospectsValueUsdM || 0 }), year, deck, ov); return { l, rows: p.rows, per: p.per, perFind: p.perFind, cash: (l.cash || 0) * cf }; });
+    const legCalc = (deck, ov) => m.legs.map((l) => { const p = ddPackage(Object.assign([...l.items], { finds: l.finds || [], baseOv: ddSanctionedOv(d), estDisc: m.estDisc || [], extra: (l.prospectsValueUsdM || 0) + (l.otherUsdM || 0) }), year, deck, ov); return { l, rows: p.rows, per: p.per, perFind: p.perFind, cash: (l.cash || 0) * cf }; });
     const netFor = (legs, party, rate = r) => legs.reduce((s, x) => { const v = ddPv(x.rows, year, rate) + x.cash; return s + (x.l.to === party ? v : 0) - (x.l.from === party ? v : 0); }, 0);
     const base = legCalc(null);
     const thenDeck = ddDeckThen(year);
@@ -2992,7 +2992,8 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const text = winner ? t('ddSwapText', winner, money(Math.abs(netFor(base, winner))), winner) : t('ddSwapEven');
     // "In short" for a swap: who gave what, and who came out ahead
     const gaveTxt = (p) => listJoin(base.filter((x) => x.l.from === p).flatMap((x) => [...x.l.items.map(stakeTxt), ...(x.l.cash ? [t('ddP_cash', usdStated(x.l.cash))] : [])]));
-    const plain = { list: [t('ddP_swap', A, gaveTxt(A), B, gaveTxt(B)), winner ? t('ddP_swapWin', winner, money(Math.abs(netFor(base, winner)))) : t('ddP_swapEven')], gauge: '' };
+    // Share mergers: a short summary of what each side's shareholders gave (field lists per side are in the tables)
+    const plain = { list: [m.merger ? t('ddP_merger', A, B) : t('ddP_swap', A, gaveTxt(A), B, gaveTxt(B)), winner ? t('ddP_swapWin', winner, money(Math.abs(netFor(base, winner)))) : t('ddP_swapEven')], gauge: '' };
     el.innerHTML = ddHeader(d) + ddConclusion(d, plain) + `
       ${kpis}
       <p class="muted dd-small">${t('ddLive')}</p>
@@ -3011,7 +3012,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
       </div>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('ddH_stakes')}</h2><span class="muted">${t('ddStakesSub', year)}</span></div>
-        ${base.map((x) => ddStakeTable(x.l.items, x.per, year, r, t('ddSwapGives', x.l.from)) + ddFindTable(x.perFind, year, r) + ddProspectTable(x.l.prospects)).join('')}
+        ${base.map((x) => ddStakeTable(x.l.items, x.per, year, r, t('ddSwapGives', x.l.from)) + ddFindTable(x.perFind, year, r) + ddProspectTable(x.l.prospects) + (x.l.otherUsdM ? `<p class="muted dd-small">${esc((x.l.otherNote || {})[state.lang] || '')}: <strong>${x.l.otherUsdM < 0 ? '−' : '+'}${money(Math.abs(x.l.otherUsdM))}</strong></p>` : '')).join('')}
       </div>
       ${ddGlossaryCard()}`;
     if (window.Chart) drawDealDcf($('#c-dd'), year, r, base.map((x) => ({ label: t('ddSwapGives', x.l.from), rows: x.rows })), null, null);

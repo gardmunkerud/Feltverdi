@@ -2171,7 +2171,7 @@
     const byYear = new Map(), per = [];
     for (const it of items) {
       const f = fieldBySlug(it.slug); if (!f) continue;
-      const ov = { ...(state.overrides[f.slug] || {}), ...((extraOv || {})[f.slug] || {}), tiebacks: V.tiebacksOf(f, state.data.fields) };
+      const ov = { ...(state.overrides[f.slug] || {}), ...((items.baseOv || {})[f.slug] || {}), ...((extraOv || {})[f.slug] || {}), tiebacks: V.tiebacksOf(f, state.data.fields) };
       const rows = V.stakeCashflow(f, state.hist, a, state.data.lastFullYear, ov, year, deck && deck.flat ? { flat: deck.flat } : {});
       const s = it.share / 100;
       per.push({ it, f, s, rows });
@@ -2370,6 +2370,8 @@
     return { rows: [...byYear.values()].sort((x, y) => x.year - y.year), shareNet, netMMboe, decline, peakKboed: scale / 365 * 1000, peakGrossKboed: shareNet > 0 ? scale / shareNet / 365 * 1000 : 0, peakYear: year + A.rampYears };
   }
   const ddUpsideOv = (d) => (d.upside && d.upside.length ? Object.fromEntries(d.upside.map((u) => [u.slug, { remAdd: u.remAdd }])) : null);
+  // Sanctioned projects not yet in Sodir's reserves (deals.json `sanctioned`), counted in the deal's base valuation
+  const ddSanctionedOv = (d) => (d.sanctioned && d.sanctioned.length ? Object.fromEntries(d.sanctioned.map((u) => [u.slug, { remAdd: u.remAdd }])) : null);
   const signed = (usd) => `${usd >= 0 ? '+' : '−'}${money(Math.abs(usd))}`;
   const gainCls = (v) => (v >= 0 ? 'pos' : 'neg');
 
@@ -2564,7 +2566,7 @@
     const year = m.valYear || m.year, r = state.a.discount, last = state.data.lastFullYear;
     const upOv = ddUpsideOv(d);
     const price = m.priceUsdM != null ? m.priceUsdM * ddCpiF(year) : null;
-    const items = ddItems(m, year);
+    const items = Object.assign(ddItems(m, year), { baseOv: ddSanctionedOv(d) });
     const base = ddPackage(items, year);
     const V0 = ddPv(base.rows, year, r);
     const tb = ddTaxBenefit(base.rows, year, r);
@@ -2629,6 +2631,7 @@
         </dl>
         ${hasPrice ? `<p>${t('ddBuyerText', money(price), money(V0), signed(gain), (gain >= 0 ? '+' : '−') + pct(Math.abs(gain / price * 100), 0), irr == null ? t('ddIrrNone') : pctTxt(irr), pct(r * 100, 0))}</p>` : ''}
         ${d.upside ? d.upside.map((u) => `<p class="muted dd-small">${t('ddUpsideRow')}: ${esc(u.label[state.lang])}</p>`).join('') : ''}
+        ${d.sanctioned ? d.sanctioned.map((u) => `<p class="muted dd-small dd-sanc">${t('ddSanctioned')}: ${esc(u.label[state.lang])}</p>`).join('') : ''}
       </div>`;
     // Seller side: without the buyer's synergies
     const V0s = V0 - synPv, vThenS = vThen != null ? vThen - synPv : null, realisedS = histRows.reduce((t, x) => t + x.fcf - (x.syn || 0), 0);
@@ -2756,7 +2759,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const upOv = ddUpsideOv(d);
     const cf = ddCpiF(year);
     const parties = [...new Set(m.legs.flatMap((l) => [l.from, l.to]))];
-    const legCalc = (deck, ov) => m.legs.map((l) => { const p = ddPackage(Object.assign([...l.items], { finds: l.finds || [] }), year, deck, ov); return { l, rows: p.rows, per: p.per, perFind: p.perFind, cash: (l.cash || 0) * cf }; });
+    const legCalc = (deck, ov) => m.legs.map((l) => { const p = ddPackage(Object.assign([...l.items], { finds: l.finds || [], baseOv: ddSanctionedOv(d) }), year, deck, ov); return { l, rows: p.rows, per: p.per, perFind: p.perFind, cash: (l.cash || 0) * cf }; });
     const netFor = (legs, party, rate = r) => legs.reduce((s, x) => { const v = ddPv(x.rows, year, rate) + x.cash; return s + (x.l.to === party ? v : 0) - (x.l.from === party ? v : 0); }, 0);
     const base = legCalc(null);
     const thenDeck = ddDeckThen(year);
@@ -2798,7 +2801,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
       ${intro('ddL_swapSides')}
       <div class="grid g-2">${parties.map(sideCard).join('')}</div>
       <div class="card section-gap"><p class="dd-lead" style="margin-top:0">${esc(text)}</p><p class="muted dd-small" style="margin-bottom:0">${t('ddSwapTax')}</p>
-        ${d.upside ? d.upside.map((u) => `<p class="muted dd-small">${t('ddDeckUp')}: ${esc(u.label[state.lang])}</p>`).join('') : ''}</div>
+        ${d.upside ? d.upside.map((u) => `<p class="muted dd-small">${t('ddDeckUp')}: ${esc(u.label[state.lang])}</p>`).join('') : ''}${d.sanctioned ? d.sanctioned.map((u) => `<p class="muted dd-small dd-sanc">${t('ddSanctioned')}: ${esc(u.label[state.lang])}</p>`).join('') : ''}</div>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('ddH_dcf')}</h2><span class="muted">${t('ddSwapDcfSub', year, pct(r * 100, 0))}</span></div>
         ${intro('ddL_dcfSwap')}

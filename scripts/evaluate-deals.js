@@ -59,7 +59,7 @@ const SPEC = {
   '2023-var-neptune': { sellers: ['Neptune Energy Norge AS'] },
   '2025-dno-sval': { sellers: ['Sval Energi AS', 'Sval Norge AS'] },
   '2026-var-pandion': { sellers: ['Pandion Energy AS', 'Pandion Energy Norge AS'], fields: ['NOVA'], partial: true },
-  '2026-var-goliat-fenja': { shares: { GOLIAT: 20, FENJA: 25 }, fields: ['GOLIAT', 'FENJA'], seller: 'Vår Energi' },
+  '2026-var-goliat-fenja': { shares: { GOLIAT: 20, FENJA: 25 }, fields: ['GOLIAT', 'FENJA'], finds: { VIDSYN: 25 }, seller: 'Vår Energi' },
   '2026-var-conocophillips': { sellers: ['ConocoPhillips Skandinavia AS'] },
   '2026-equinor-japex-swap': { legs: [
     { from: 'Equinor', to: 'JAPEX', shares: { GOLIAT: 8 }, note: { nb: 'I tillegg 20 % i Arkenstone og 10 % i Rhadamanthys (funn/prospekter, ikke verdsatt)', en: 'Plus 20 % of Arkenstone and 10 % of Rhadamanthys (discoveries/prospects, not valued)' } },
@@ -216,9 +216,13 @@ function reservesAt(fieldName, year) {
 // fixed opex anchored to the production rate at the time of the deal) + Feltverdi forecast from next year. Real USD, 8 % real.
 // Same engine as the deal pages (V.stakeCashflow), so tax deductions from investments made before the deal – which the
 // buyer takes over – are included; `inh` is their present value.
+// Sanctioned projects not yet in Sodir's reserves (deals.json `sanctioned`: [{ slug, remAdd }], gross MMboe), counted in the
+// base valuation of that deal – e.g. Goliat gas export in the Goliat deals. Set per deal in the main loop.
+let SANCTIONED = {};
+const addOv = (f) => (SANCTIONED[f.slug] ? { remAdd: SANCTIONED[f.slug] } : {});
 function hindsightValue(f, s, year, synPct = 0, synRows = null) {
   let v = 0, inh = 0;
-  for (const r of V.stakeCashflow(f, H, {}, data.lastFullYear, { tiebacks: V.tiebacksOf(f, data.fields) }, year)) {
+  for (const r of V.stakeCashflow(f, H, {}, data.lastFullYear, { tiebacks: V.tiebacksOf(f, data.fields), ...addOv(f) }, year)) {
     const df = Math.pow(1 + RATE, -(r.year - year + 0.5));
     v += V.pvCash(r.fcf * s, (r.tax || 0) * s, r.year - year + 0.5, RATE); inh += (r.taxInh || 0) * s * df * Math.pow(1 + RATE, -V.TAX_LAG); // tax paid half a year later
     if (synRows && r.q > 0) synRows.set(r.year, (synRows.get(r.year) || 0) + (synPct > 0 && r.year > year ? synPct * (r.opex || 0) * s * (1 - V.MARGINAL) : 0));
@@ -274,7 +278,7 @@ function evalPackage(stakesIn, year, later = new Set(), syn = null, vy = year) {
     const f = byName.get(name); if (!f || sh <= 0) continue;
     const s = sh / 100;
     const p = f.prod.find((r) => r[0] === year - 1); const q = p ? p[5] * BOE * s : 0;
-    const r0 = reservesAt(name, year - 1) * BOE * s;
+    const r0 = reservesAt(name, year - 1) * BOE * s + (SANCTIONED[f.slug] || 0) * s; // plus a sanctioned project not yet in Sodir's reserves
     prod += q; rem += r0;
     const sp = syn ? syn(f) : { p: 0, why: 'none' };
     const hv = hindsightValue(f, s, vy, sp.p, synRows);
@@ -311,6 +315,7 @@ for (const d of deals) {
   const spec = SPEC[d.id];
   if (!spec) continue;
   const date = new Date(d.date + 'T00:00:00Z'), year = +d.date.slice(0, 4), vy = spec.valYear || year;
+  SANCTIONED = Object.fromEntries((d.sanctioned || []).map((x) => [x.slug, x.remAdd]));
   if (spec.legs) {
     const legs = spec.legs.map((L) => {
       const st = L.diff ? shareDiff(L.diff) : new Map(Object.entries(L.shares));
@@ -319,7 +324,7 @@ for (const d of deals) {
       return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, items: r.items, finds: fz.items, findsValueUsdM: Math.round(fz.v),
         prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight + fz.v), taxInheritedUsdM: Math.round(r.taxInh) };
     });
-    out[d.id] = { year, swap: true, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items) };
+    out[d.id] = { year, swap: true, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items), ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}) };
     continue;
   }
   const stakes = spec.shares ? new Map(Object.entries(spec.shares)) : stakesAt(spec.sellers, date, spec.fields);
@@ -350,6 +355,7 @@ for (const d of deals) {
     finds: fz.items, findsValueUsdM: Math.round(fz.v), // discovery stakes in the package (Nye funn) and their value at the deal year
     taxInheritedUsdM: Math.round(taxInh), // PV of deductions from the seller's past investments in the stakes
     taxPositionUsdM: taxPos ? Math.round(taxPos) : 0, // company tax positions (real)
+    ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}), // sanctioned additions counted in the base (gross MMboe per field)
     synergy, // buyer's synergies: after-tax real USD m per year (announced, low end, or the standard rule) and PV at 8 %
     ratio: price != null && hindsight > 0 ? Math.round(price * realF / hindsight * 100) / 100 : null,
     reserveGrowth: rem > 0 ? Math.round((prodAfter + remNow) / rem * 100) / 100 : null,
@@ -373,7 +379,7 @@ function pkgFcf(m, year, deck) {
   const add = (y, f, t) => { const o = by.get(y) || { f: 0, t: 0 }; o.f += f; o.t += t; by.set(y, o); };
   for (const it of m.items) {
     const f = bySlug.get(it.slug); if (!f) continue;
-    for (const r of V.stakeCashflow(f, H, deck || {}, data.lastFullYear, { tiebacks: V.tiebacksOf(f, data.fields) }, year)) add(r.year, r.fcf * it.share / 100, (r.tax || 0) * it.share / 100);
+    for (const r of V.stakeCashflow(f, H, deck || {}, data.lastFullYear, { tiebacks: V.tiebacksOf(f, data.fields), ...((m.sanctioned || {})[f.slug] ? { remAdd: m.sanctioned[f.slug] } : {}) }, year)) add(r.year, r.fcf * it.share / 100, (r.tax || 0) * it.share / 100);
   }
   for (const it of m.finds || []) { const x = findById.get(it.id); if (!x) continue; for (const r of findRows(x, deck)) add(r.year, r.fcf * it.share / 100, (r.tax || 0) * it.share / 100); }
   if (m.taxPositionUsdM) add(year, m.taxPositionUsdM, -m.taxPositionUsdM);

@@ -2,12 +2,12 @@
  "generated": "2026-12-01",
  "baseYear": 2026,
  "discount": 0.08,
- "baseline": 1.07,
- "n": 11,
+ "baseline": 1.09,
+ "n": 12,
  "typical": {
-  "irr": 0.058,
-  "be8": 71,
-  "n": 11
+  "irr": 0.05,
+  "be8": 76,
+  "n": 12
  },
  "metrics": {
   "2026-equinor-japex-swap": {
@@ -28,14 +28,14 @@
        "slug": "goliat",
        "share": 8,
        "prodKboed": 1.8,
-       "remMmboe": 5.2
+       "remMmboe": 14.1
       }
      ],
      "finds": [],
      "findsValueUsdM": 0,
      "prodKboed": 1.8,
-     "remMmboe": 5.2,
-     "hindsightValue": 25,
+     "remMmboe": 14.1,
+     "hindsightValue": 55,
      "taxInheritedUsdM": 1
     },
     {
@@ -70,7 +70,7 @@
      "slug": "goliat",
      "share": 8,
      "prodKboed": 1.8,
-     "remMmboe": 5.2
+     "remMmboe": 14.1
     },
     {
      "field": "Verdande",
@@ -80,6 +80,9 @@
      "remMmboe": 1.5
     }
    ],
+   "sanctioned": {
+    "goliat": 112
+   },
    "relative": null
   },
   "2026-var-conocophillips": {
@@ -291,7 +294,7 @@
    },
    "ratio": 1.28,
    "reserveGrowth": 1,
-   "relative": 1.2,
+   "relative": 1.18,
    "ref": {
     "irr": -0.027,
     "be8": 81
@@ -477,7 +480,7 @@
      "slug": "goliat",
      "share": 20,
      "prodKboed": 4.4,
-     "remMmboe": 12.9,
+     "remMmboe": 35.3,
      "syn": "none"
     },
     {
@@ -490,31 +493,42 @@
     }
    ],
    "prodKboed": 7.4,
-   "remMmboe": 22,
+   "remMmboe": 44,
    "brent": 69.04,
    "priceUsdM": 350,
    "headlineUsdM": 350,
    "priceBasis": "headline",
    "priceReal": 350,
    "perFlowing": 47315,
-   "perBoe": 15.85,
-   "perBoePctBrent": 23,
-   "hindsightValue": 137,
-   "finds": [],
-   "findsValueUsdM": 0,
+   "perBoe": 7.87,
+   "perBoePctBrent": 11.4,
+   "hindsightValue": 243,
+   "finds": [
+    {
+     "id": "42002520",
+     "name": "Vidsyn",
+     "share": 25,
+     "mmboe": 8.8,
+     "valueUsdM": 31
+    }
+   ],
+   "findsValueUsdM": 31,
    "taxInheritedUsdM": 4,
    "taxPositionUsdM": 0,
+   "sanctioned": {
+    "goliat": 112
+   },
    "synergy": {
     "basis": "rule",
     "pvUsdM": 0,
     "rows": []
    },
-   "ratio": 2.55,
-   "reserveGrowth": 1,
-   "relative": 2.38,
+   "ratio": 1.44,
+   "reserveGrowth": 0.5,
+   "relative": 1.33,
    "ref": {
-    "irr": null,
-    "be8": 128
+    "irr": 0.012,
+    "be8": 84
    }
   },
   "2025-dno-sval": {
@@ -885,7 +899,7 @@
    },
    "ratio": 1.1,
    "reserveGrowth": 1.05,
-   "relative": 1.03,
+   "relative": 1.01,
    "ref": {
     "irr": 0.042,
     "be8": 71
@@ -1238,7 +1252,7 @@
    },
    "ratio": 0.96,
    "reserveGrowth": 1.11,
-   "relative": 0.9,
+   "relative": 0.88,
    "ref": {
     "irr": 0.089,
     "be8": 61
@@ -1334,7 +1348,7 @@
    },
    "ratio": 0.58,
    "reserveGrowth": 1.41,
-   "relative": 0.54,
+   "relative": 0.53,
    "ref": {
     "irr": 0.547,
     "be8": 10
@@ -1551,7 +1565,7 @@
    },
    "ratio": 1.6,
    "reserveGrowth": 1.11,
-   "relative": 1.5,
+   "relative": 1.47,
    "ref": {
     "irr": -0.029,
     "be8": 144
@@ -1883,7 +1897,7 @@
    },
    "ratio": 0.65,
    "reserveGrowth": 1.25,
-   "relative": 0.61,
+   "relative": 0.6,
    "ref": {
     "irr": 0.38,
     "be8": 10
@@ -2078,7 +2092,7 @@
    },
    "ratio": 1.67,
    "reserveGrowth": 1.04,
-   "relative": 1.56,
+   "relative": 1.54,
    "ref": {
     "irr": -0.005,
     "be8": 145
@@ -2447,7 +2461,7 @@
    },
    "ratio": 1.03,
    "reserveGrowth": 1.52,
-   "relative": 0.96,
+   "relative": 0.95,
    "ref": {
     "irr": 0.072,
     "be8": 71
@@ -2916,7 +2930,7 @@
    },
    "ratio": 0.92,
    "reserveGrowth": 2.84,
-   "relative": 0.86,
+   "relative": 0.85,
    "ref": {
     "irr": 0.117,
     "be8": 42
@@ -3103,7 +3117,7 @@
    },
    "ratio": 1.07,
    "reserveGrowth": 1.61,
-   "relative": 1,
+   "relative": 0.99,
    "ref": {
     "irr": 0.058,
     "be8": 85
@@ -3603,7 +3617,7 @@
    },
    "ratio": 1.36,
    "reserveGrowth": 1.41,
-   "relative": 1.27,
+   "relative": 1.25,
    "ref": {
     "irr": 0.02,
     "be8": 154

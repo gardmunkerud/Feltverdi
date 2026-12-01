@@ -823,3 +823,7 @@ i.mk.term-mark { width: 10px; height: 10px; }
   .info, .ref-mark { position: relative; }
   .info::after, .ref-mark::after { content: ''; position: absolute; inset: -12px -8px; }
 }
+
+/* Deal pages: discoveries in the deal, under the stakes table */
+.dd-find-h { font-size: 16px; margin: 22px 0 2px; }
+.dd-find-tbl tr.tot td { border-top: 1px solid var(--hairline-strong, var(--hairline)); }

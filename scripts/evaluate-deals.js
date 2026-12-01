@@ -67,12 +67,12 @@ const SPEC = {
   ] },
   '2026-var-dno-swap': { legs: [
     { from: 'Vår Energi', to: 'DNO', shares: { GJØA: 5 }, cash: 17.5 },
-    { from: 'DNO', to: 'Vår Energi', shares: { NOVA: 5 }, note: { nb: 'I tillegg 15 % i Ringhorne Nord (ikke et eget felt i Sodirs data, ikke verdsatt)', en: 'Plus 15 % of Ringhorne North (not a separate field in Sodir data, not valued)' } },
+    { from: 'DNO', to: 'Vår Energi', shares: { NOVA: 5 }, finds: { 'RINGHORNE NORD': 15 }, note: { nb: 'Inkludert 15 % i Ringhorne Nord, verdsatt som funn (Nye funn)', en: 'Including 15 % of Ringhorne North, valued as a discovery (Nye funn)' } },
   ] },
   // Effective 1 Jan 2025: share changes read from Sodir licence history (31.12.2024 → 01.01.2025)
   '2024-equinor-petoro-swap': { legs: [
-    { from: 'Petoro', to: 'Equinor', diff: { company: 'Equinor Energy AS', before: '2024-12-31', after: '2025-01-01', sign: 1 }, note: { nb: 'I tillegg økt andel i Noatun-funnet (ikke verdsatt)', en: 'Plus a higher share of the Noatun discovery (not valued)' } },
-    { from: 'Equinor', to: 'Petoro', diff: { company: 'Equinor Energy AS', before: '2024-12-31', after: '2025-01-01', sign: -1 }, note: { nb: 'I tillegg andeler i funnene Carmen og Beta (ikke verdsatt)', en: 'Plus shares of the Carmen and Beta discoveries (not valued)' } },
+    { from: 'Petoro', to: 'Equinor', diff: { company: 'Equinor Energy AS', before: '2024-12-31', after: '2025-01-01', sign: 1 }, note: { nb: 'Funnandeler (som Noatun) er verdsatt med modellen fra Nye funn der de finnes i Sodirs lisenshistorikk', en: 'Discovery stakes (such as Noatun) are valued with the Nye funn model where they show in Sodir\'s licence history' } },
+    { from: 'Equinor', to: 'Petoro', diff: { company: 'Equinor Energy AS', before: '2024-12-31', after: '2025-01-01', sign: -1 }, note: { nb: 'Funnandeler (som Carmen og Beta) er verdsatt med modellen fra Nye funn der de finnes i Sodirs lisenshistorikk', en: 'Discovery stakes (such as Carmen and Beta) are valued with the Nye funn model where they show in Sodir\'s licence history' } },
   ] },
 };
 // Buyer / seller labels where parties[0] / parties[1] is not right
@@ -157,6 +157,53 @@ function laterFields(sellers, date, onlyFields, completed) {
     if (best > 0.05) { out.set(fld, Math.round(best * 1000) / 1000); trace.push(how); }
   }
   return out;
+}
+
+// ---- Discoveries in the package (the Nye funn list: discoveries without a PDO, valued with the same model) ----
+// Company deals: every listed discovery in which the seller held a licence share on the deal date (discovered by then).
+// Asset deals and swaps: only the discoveries named for the deal (spec `finds` by name, or a licence-history diff).
+// Shares are the licence shares (the discovery's licence, as on the Nye funn page). Values: the discovery model's cash flows
+// at today's start (PDO lead and build time from now), real USD, discounted to the deal's valuation year at 8 % real.
+const FINDS = fs.existsSync(path.join(root, 'public', 'data', 'discoveries.json'))
+  ? JSON.parse(fs.readFileSync(path.join(root, 'public', 'data', 'discoveries.json'), 'utf8')).discoveries.filter((x) => x.mmboe > 0 && x.licence && x.concept) : [];
+const findById = new Map(FINDS.map((x) => [x.id, x]));
+// A discovery that does not pay at the assumptions (NPV ≤ 0) would not be developed: it adds nothing (not a negative value).
+const findRowsCache = new Map();
+const findRows = (x, deck) => {
+  const k = x.id + (deck ? '|' + deck.brent : '');
+  if (!findRowsCache.has(k)) { const v = V.valueDiscovery(x, deck || {}, data.lastFullYear, {}); findRowsCache.set(k, v && v.npv > 0 ? v.years : []); }
+  return findRowsCache.get(k);
+};
+const r3 = (v) => Math.round(v * 1000) / 1000;
+function findStakesAt(sellers, date) {
+  const held = new Map(); for (const c of sellers) for (const [k, v] of licShares(c, date)) held.set(k, (held.get(k) || 0) + v);
+  const year = date.getUTCFullYear(); const out = [];
+  for (const x of FINDS) {
+    if (x.year && x.year > year) continue; // discovered after the deal: not part of the package
+    const s = sellers.reduce((t, c) => t + (held.get(x.licence + '|' + c) || 0), 0);
+    if (s > 0.01) out.push({ id: x.id, name: x.name, share: r3(s) });
+  }
+  return out;
+}
+function findsByName(byName) {
+  return Object.entries(byName || {}).flatMap(([n, s]) => { const x = FINDS.filter((q) => q.name.toUpperCase() === n.toUpperCase()); return x.length === 1 ? [{ id: x[0].id, name: x[0].name, share: s }] : []; });
+}
+function findDiff({ company, before, after, sign }) {
+  const b = licShares(company, new Date(before + 'T00:00:00Z')), a = licShares(company, new Date(after + 'T00:00:00Z'));
+  const out = [];
+  for (const x of FINDS) { const k = x.licence + '|' + company; const d = ((a.get(k) || 0) - (b.get(k) || 0)) * sign; if (d > 0.01) out.push({ id: x.id, name: x.name, share: r3(d) }); }
+  return out;
+}
+// Hindsight value of the discovery stakes at year vy, and the list with each stake's net resources and value
+function evalFinds(list, vy) {
+  let v = 0;
+  const items = list.map((it) => {
+    const x = findById.get(it.id); const s = it.share / 100;
+    const val = findRows(x).reduce((t, r) => t + V.pvCash(r.fcf * s, (r.tax || 0) * s, r.year - vy + 0.5, RATE), 0);
+    v += val;
+    return { ...it, mmboe: Math.round(x.mmboe * s * 10) / 10, valueUsdM: Math.round(val), ...(findRows(x).length ? {} : { undeveloped: true }) };
+  }).sort((p, q) => q.valueUsdM - p.valueUsdM);
+  return { v, items };
 }
 
 function reservesAt(fieldName, year) {
@@ -268,8 +315,9 @@ for (const d of deals) {
     const legs = spec.legs.map((L) => {
       const st = L.diff ? shareDiff(L.diff) : new Map(Object.entries(L.shares));
       const r = evalPackage(st, year);
-      return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, items: r.items,
-        prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight), taxInheritedUsdM: Math.round(r.taxInh) };
+      const fz = evalFinds(L.diff ? findDiff(L.diff) : findsByName(L.finds), year);
+      return { from: L.from, to: L.to, cash: L.cash || 0, note: L.note || null, items: r.items, finds: fz.items, findsValueUsdM: Math.round(fz.v),
+        prodKboed: Math.round(r.prod / 0.365 * 10) / 10, remMmboe: Math.round(r.rem * 10) / 10, hindsightValue: Math.round(r.hindsight + fz.v), taxInheritedUsdM: Math.round(r.taxInh) };
     });
     out[d.id] = { year, swap: true, legs, brent: brent.get(year) ?? brent.get(year - 1), items: legs.flatMap((l) => l.items) };
     continue;
@@ -287,7 +335,9 @@ for (const d of deals) {
   // Company tax positions bought with the company (e.g. losses carried forward), where public – value at the deal date
   const taxPos = d.taxPosition ? d.taxPosition.valueUsdM * realF : 0;
   const synergy = dealSynergy(d, year, realF, synRows, vy);
-  const hindsight = fieldValue + taxPos * Math.pow(1 + RATE, -(0.5 + V.TAX_LAG)) + synergy.pvUsdM; // tax position used in the deal year, paid like tax (half a year after mid-year), as on the deal pages
+  // Discoveries: all the seller held for company deals (no field list); for asset deals only those named in the spec
+  const fz = evalFinds(spec.sellers && !spec.fields && !spec.shares ? findStakesAt(spec.sellers, date) : findsByName(spec.finds), vy);
+  const hindsight = fieldValue + fz.v + taxPos * Math.pow(1 + RATE, -(0.5 + V.TAX_LAG)) + synergy.pvUsdM; // tax position used in the deal year, paid like tax (half a year after mid-year), as on the deal pages
   const b = brent.get(year) ?? brent.get(year - 1);
   const m = {
     year, ...(vy !== year ? { valYear: vy } : {}), ...(ROLES[d.id] || {}), partial: !!spec.partial, note: spec.note || null, items,
@@ -296,7 +346,8 @@ for (const d of deals) {
     perFlowing: price != null && prod > 0 ? Math.round(price * 1e6 / (prod / 0.365 * 1000)) : null,
     perBoe: price != null && rem > 0 ? Math.round(price / rem * 100) / 100 : null,
     perBoePctBrent: price != null && rem > 0 && b ? Math.round(price / rem / b * 1000) / 10 : null,
-    hindsightValue: Math.round(hindsight), // real USD of the CPI base year, at the deal year (incl. tax deductions taken over)
+    hindsightValue: Math.round(hindsight), // real USD of the CPI base year, at the deal year (incl. tax deductions taken over and discoveries)
+    finds: fz.items, findsValueUsdM: Math.round(fz.v), // discovery stakes in the package (Nye funn) and their value at the deal year
     taxInheritedUsdM: Math.round(taxInh), // PV of deductions from the seller's past investments in the stakes
     taxPositionUsdM: taxPos ? Math.round(taxPos) : 0, // company tax positions (real)
     synergy, // buyer's synergies: after-tax real USD m per year (announced, low end, or the standard rule) and PV at 8 %
@@ -324,6 +375,7 @@ function pkgFcf(m, year, deck) {
     const f = bySlug.get(it.slug); if (!f) continue;
     for (const r of V.stakeCashflow(f, H, deck || {}, data.lastFullYear, { tiebacks: V.tiebacksOf(f, data.fields) }, year)) add(r.year, r.fcf * it.share / 100, (r.tax || 0) * it.share / 100);
   }
+  for (const it of m.finds || []) { const x = findById.get(it.id); if (!x) continue; for (const r of findRows(x, deck)) add(r.year, r.fcf * it.share / 100, (r.tax || 0) * it.share / 100); }
   if (m.taxPositionUsdM) add(year, m.taxPositionUsdM, -m.taxPositionUsdM);
   for (const [y, v] of m.synergy.rows) add(y, v, 0);
   return [...by.entries()].map(([y, o]) => [y, o.f, o.t]);

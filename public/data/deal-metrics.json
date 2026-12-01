@@ -1,12 +1,12 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-12-01",
  "baseYear": 2026,
  "discount": 0.08,
  "baseline": 1.07,
  "n": 11,
  "typical": {
-  "irr": 0.0625,
-  "be8": 74,
+  "irr": 0.058,
+  "be8": 71,
   "n": 11
  },
  "metrics": {
@@ -31,6 +31,8 @@
        "remMmboe": 5.2
       }
      ],
+     "finds": [],
+     "findsValueUsdM": 0,
      "prodKboed": 1.8,
      "remMmboe": 5.2,
      "hindsightValue": 25,
@@ -53,6 +55,8 @@
        "remMmboe": 1.5
       }
      ],
+     "finds": [],
+     "findsValueUsdM": 0,
      "prodKboed": 0.1,
      "remMmboe": 1.5,
      "hindsightValue": 16,
@@ -241,7 +245,38 @@
    "perFlowing": 35955,
    "perBoe": 12.26,
    "perBoePctBrent": 17.8,
-   "hindsightValue": 3285,
+   "hindsightValue": 3462,
+   "finds": [
+    {
+     "id": "37817141",
+     "name": "Slagugle",
+     "share": 80,
+     "mmboe": 37.8,
+     "valueUsdM": 162
+    },
+    {
+     "id": "44066",
+     "name": "2/4-17 Tjalve",
+     "share": 35.112,
+     "mmboe": 3.1,
+     "valueUsdM": 8
+    },
+    {
+     "id": "5490430",
+     "name": "Corvus",
+     "share": 2.583,
+     "mmboe": 0.9,
+     "valueUsdM": 3
+    },
+    {
+     "id": "29491636",
+     "name": "Carmen",
+     "share": 27.91,
+     "mmboe": 1.7,
+     "valueUsdM": 3
+    }
+   ],
+   "findsValueUsdM": 178,
    "taxInheritedUsdM": 60,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -254,12 +289,12 @@
      ]
     ]
    },
-   "ratio": 1.35,
+   "ratio": 1.28,
    "reserveGrowth": 1,
-   "relative": 1.26,
+   "relative": 1.2,
    "ref": {
-    "irr": null,
-    "be8": 85
+    "irr": -0.027,
+    "be8": 81
    }
   },
   "2026-var-pandion": {
@@ -287,6 +322,8 @@
    "perBoe": 34.43,
    "perBoePctBrent": 49.9,
    "hindsightValue": 39,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 1,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -369,6 +406,8 @@
        "remMmboe": 1.2
       }
      ],
+     "finds": [],
+     "findsValueUsdM": 0,
      "prodKboed": 1.5,
      "remMmboe": 1.2,
      "hindsightValue": 12,
@@ -379,8 +418,8 @@
      "to": "Vår Energi",
      "cash": 0,
      "note": {
-      "nb": "I tillegg 15 % i Ringhorne Nord (ikke et eget felt i Sodirs data, ikke verdsatt)",
-      "en": "Plus 15 % of Ringhorne North (not a separate field in Sodir data, not valued)"
+      "nb": "Inkludert 15 % i Ringhorne Nord, verdsatt som funn (Nye funn)",
+      "en": "Including 15 % of Ringhorne North, valued as a discovery (Nye funn)"
      },
      "items": [
       {
@@ -391,9 +430,19 @@
        "remMmboe": 1.6
       }
      ],
+     "finds": [
+      {
+       "id": "42002495",
+       "name": "Ringhorne Nord",
+       "share": 15,
+       "mmboe": 5,
+       "valueUsdM": 22
+      }
+     ],
+     "findsValueUsdM": 22,
      "prodKboed": 1.5,
      "remMmboe": 1.6,
-     "hindsightValue": 20,
+     "hindsightValue": 42,
      "taxInheritedUsdM": 1
     }
    ],
@@ -451,6 +500,8 @@
    "perBoe": 15.85,
    "perBoePctBrent": 23,
    "hindsightValue": 137,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 4,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -642,7 +693,60 @@
    "perFlowing": 24288,
    "perBoe": 11.1,
    "perBoePctBrent": 16.1,
-   "hindsightValue": 1432,
+   "hindsightValue": 1497,
+   "finds": [
+    {
+     "id": "42002495",
+     "name": "Ringhorne Nord",
+     "share": 15,
+     "mmboe": 5,
+     "valueUsdM": 21
+    },
+    {
+     "id": "42002520",
+     "name": "Vidsyn",
+     "share": 17.5,
+     "mmboe": 6.2,
+     "valueUsdM": 20
+    },
+    {
+     "id": "17826500",
+     "name": "Beta",
+     "share": 20,
+     "mmboe": 4.3,
+     "valueUsdM": 17
+    },
+    {
+     "id": "39200813",
+     "name": "Egyptian Vulture",
+     "share": 20,
+     "mmboe": 2,
+     "valueUsdM": 6
+    },
+    {
+     "id": "44066",
+     "name": "2/4-17 Tjalve",
+     "share": 7.604,
+     "mmboe": 0.7,
+     "valueUsdM": 2
+    },
+    {
+     "id": "37740897",
+     "name": "Fenja Nord",
+     "share": 17.5,
+     "mmboe": 0.6,
+     "valueUsdM": 1
+    },
+    {
+     "id": "23286464",
+     "name": "Trym Sør",
+     "share": 50,
+     "mmboe": 2.4,
+     "valueUsdM": 0,
+     "undeveloped": true
+    }
+   ],
+   "findsValueUsdM": 66,
    "taxInheritedUsdM": 39,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -779,12 +883,12 @@
      ]
     ]
    },
-   "ratio": 1.15,
+   "ratio": 1.1,
    "reserveGrowth": 1.05,
-   "relative": 1.07,
+   "relative": 1.03,
    "ref": {
-    "irr": 0.018,
-    "be8": 74
+    "irr": 0.042,
+    "be8": 71
    }
   },
   "2024-equinor-petoro-swap": {
@@ -796,8 +900,8 @@
      "to": "Equinor",
      "cash": 0,
      "note": {
-      "nb": "I tillegg økt andel i Noatun-funnet (ikke verdsatt)",
-      "en": "Plus a higher share of the Noatun discovery (not valued)"
+      "nb": "Funnandeler (som Noatun) er verdsatt med modellen fra Nye funn der de finnes i Sodirs lisenshistorikk",
+      "en": "Discovery stakes (such as Noatun) are valued with the Nye funn model where they show in Sodir's licence history"
      },
      "items": [
       {
@@ -808,9 +912,19 @@
        "remMmboe": 77.3
       }
      ],
+     "finds": [
+      {
+       "id": "5071896",
+       "name": "Noatun",
+       "share": 7.5,
+       "mmboe": 5.8,
+       "valueUsdM": 15
+      }
+     ],
+     "findsValueUsdM": 15,
      "prodKboed": 16.1,
      "remMmboe": 77.3,
-     "hindsightValue": 444,
+     "hindsightValue": 459,
      "taxInheritedUsdM": 12
     },
     {
@@ -818,8 +932,8 @@
      "to": "Petoro",
      "cash": 0,
      "note": {
-      "nb": "I tillegg andeler i funnene Carmen og Beta (ikke verdsatt)",
-      "en": "Plus shares of the Carmen and Beta discoveries (not valued)"
+      "nb": "Funnandeler (som Carmen og Beta) er verdsatt med modellen fra Nye funn der de finnes i Sodirs lisenshistorikk",
+      "en": "Discovery stakes (such as Carmen and Beta) are valued with the Nye funn model where they show in Sodir's licence history"
      },
      "items": [
       {
@@ -837,9 +951,61 @@
        "remMmboe": 20.7
       }
      ],
+     "finds": [
+      {
+       "id": "17826500",
+       "name": "Beta",
+       "share": 10,
+       "mmboe": 2.2,
+       "valueUsdM": 8
+      },
+      {
+       "id": "29447699",
+       "name": "Kayak",
+       "share": 3.7,
+       "mmboe": 1.3,
+       "valueUsdM": 4
+      },
+      {
+       "id": "42002518",
+       "name": "7220/7-CD-1 H",
+       "share": 3.7,
+       "mmboe": 0.6,
+       "valueUsdM": 2
+      },
+      {
+       "id": "33310096",
+       "name": "Skruis",
+       "share": 3.7,
+       "mmboe": 0.6,
+       "valueUsdM": 2
+      },
+      {
+       "id": "23762803",
+       "name": "Iskrystall",
+       "share": 3.7,
+       "mmboe": 0.6,
+       "valueUsdM": 1
+      },
+      {
+       "id": "24567434",
+       "name": "Kramsnø",
+       "share": 3.7,
+       "mmboe": 0.5,
+       "valueUsdM": 1
+      },
+      {
+       "id": "29491636",
+       "name": "Carmen",
+       "share": 9.308,
+       "mmboe": 0.6,
+       "valueUsdM": 1
+      }
+     ],
+     "findsValueUsdM": 20,
      "prodKboed": 16.5,
      "remMmboe": 60.6,
-     "hindsightValue": 674,
+     "hindsightValue": 694,
      "taxInheritedUsdM": 11
     }
    ],
@@ -969,7 +1135,59 @@
    "perFlowing": 40096,
    "perBoe": 8.99,
    "perBoePctBrent": 10.9,
-   "hindsightValue": 2354,
+   "hindsightValue": 2580,
+   "finds": [
+    {
+     "id": "37086976",
+     "name": "Dugong",
+     "share": 45,
+     "mmboe": 20.9,
+     "valueUsdM": 71
+    },
+    {
+     "id": "40915842",
+     "name": "Ofelia",
+     "share": 40,
+     "mmboe": 18.1,
+     "valueUsdM": 63
+    },
+    {
+     "id": "5071896",
+     "name": "Noatun",
+     "share": 22.5,
+     "mmboe": 17.3,
+     "valueUsdM": 42
+    },
+    {
+     "id": "5818175",
+     "name": "Grosbeak",
+     "share": 10,
+     "mmboe": 10.6,
+     "valueUsdM": 38
+    },
+    {
+     "id": "42002485",
+     "name": "Mulder",
+     "share": 15,
+     "mmboe": 2,
+     "valueUsdM": 6
+    },
+    {
+     "id": "43886",
+     "name": "Sigrun",
+     "share": 25,
+     "mmboe": 2,
+     "valueUsdM": 5
+    },
+    {
+     "id": "37740897",
+     "name": "Fenja Nord",
+     "share": 30,
+     "mmboe": 1.1,
+     "valueUsdM": 1
+    }
+   ],
+   "findsValueUsdM": 226,
    "taxInheritedUsdM": 147,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1018,12 +1236,12 @@
      ]
     ]
    },
-   "ratio": 1.05,
+   "ratio": 0.96,
    "reserveGrowth": 1.11,
-   "relative": 0.98,
+   "relative": 0.9,
    "ref": {
-    "irr": 0.067,
-    "be8": 71
+    "irr": 0.089,
+    "be8": 61
    }
   },
   "2022-okea-wintershalldea": {
@@ -1064,6 +1282,8 @@
    "perBoe": 7.14,
    "perBoePctBrent": 7.2,
    "hindsightValue": 228,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 42,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1200,7 +1420,87 @@
    "perFlowing": 82720,
    "perBoe": 20.66,
    "perBoePctBrent": 29.3,
-   "hindsightValue": 9373,
+   "hindsightValue": 9843,
+   "finds": [
+    {
+     "id": "23761893",
+     "name": "Wisting",
+     "share": 35,
+     "mmboe": 163.8,
+     "valueUsdM": 342
+    },
+    {
+     "id": "25288497",
+     "name": "Alta",
+     "share": 55,
+     "mmboe": 11.3,
+     "valueUsdM": 32
+    },
+    {
+     "id": "23761885",
+     "name": "Gohta",
+     "share": 40,
+     "mmboe": 10.5,
+     "valueUsdM": 30
+    },
+    {
+     "id": "28608758",
+     "name": "Neiden",
+     "share": 55,
+     "mmboe": 12.1,
+     "valueUsdM": 29
+    },
+    {
+     "id": "17196400",
+     "name": "16/1-12 Troldhaugen",
+     "share": 80,
+     "mmboe": 8.2,
+     "valueUsdM": 18
+    },
+    {
+     "id": "36997934",
+     "name": "Iving",
+     "share": 41,
+     "mmboe": 4.6,
+     "valueUsdM": 11
+    },
+    {
+     "id": "34750020",
+     "name": "Froskelår",
+     "share": 15,
+     "mmboe": 2,
+     "valueUsdM": 5
+    },
+    {
+     "id": "34925894",
+     "name": "Rumpetroll",
+     "share": 15,
+     "mmboe": 1,
+     "valueUsdM": 1
+    },
+    {
+     "id": "34925263",
+     "name": "Froskelår Nordøst",
+     "share": 15,
+     "mmboe": 0.7,
+     "valueUsdM": 1
+    },
+    {
+     "id": "20415286",
+     "name": "Caterpillar",
+     "share": 15,
+     "mmboe": 0.6,
+     "valueUsdM": 1
+    },
+    {
+     "id": "44282",
+     "name": "Tir",
+     "share": 6,
+     "mmboe": 0.3,
+     "valueUsdM": 0
+    }
+   ],
+   "findsValueUsdM": 469,
    "taxInheritedUsdM": 432,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1249,12 +1549,12 @@
      ]
     ]
    },
-   "ratio": 1.68,
+   "ratio": 1.6,
    "reserveGrowth": 1.11,
-   "relative": 1.57,
+   "relative": 1.5,
    "ref": {
-    "irr": -0.071,
-    "be8": 176
+    "irr": -0.029,
+    "be8": 144
    }
   },
   "2021-sval-spirit": {
@@ -1403,7 +1703,32 @@
    "perFlowing": 20766,
    "perBoe": 8.6,
    "perBoePctBrent": 12.2,
-   "hindsightValue": 2041,
+   "hindsightValue": 2074,
+   "finds": [
+    {
+     "id": "36998822",
+     "name": "Bergknapp",
+     "share": 30,
+     "mmboe": 9.2,
+     "valueUsdM": 27
+    },
+    {
+     "id": "38748600",
+     "name": "Åre",
+     "share": 30,
+     "mmboe": 2.6,
+     "valueUsdM": 5
+    },
+    {
+     "id": "23286464",
+     "name": "Trym Sør",
+     "share": 50,
+     "mmboe": 2.4,
+     "valueUsdM": 0,
+     "undeveloped": true
+    }
+   ],
+   "findsValueUsdM": 32,
    "taxInheritedUsdM": 301,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1556,9 +1881,9 @@
      ]
     ]
    },
-   "ratio": 0.66,
+   "ratio": 0.65,
    "reserveGrowth": 1.25,
-   "relative": 0.62,
+   "relative": 0.61,
    "ref": {
     "irr": 0.38,
     "be8": 10
@@ -1597,6 +1922,8 @@
    "perBoe": 12.7,
    "perBoePctBrent": 30,
    "hindsightValue": 231,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 83,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1952,6 +2279,8 @@
    "perBoe": 10.75,
    "perBoePctBrent": 16.8,
    "hindsightValue": 5669,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 632,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -2263,6 +2592,17 @@
    "perBoe": 14.4,
    "perBoePctBrent": 22.5,
    "hindsightValue": 396,
+   "finds": [
+    {
+     "id": "23286464",
+     "name": "Trym Sør",
+     "share": 50,
+     "mmboe": 2.4,
+     "valueUsdM": 0,
+     "undeveloped": true
+    }
+   ],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 195,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -2464,6 +2804,8 @@
    "perBoe": 21.2,
    "perBoePctBrent": 29.8,
    "hindsightValue": 803,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 242,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -2613,6 +2955,8 @@
    "perBoe": 12.81,
    "perBoePctBrent": 23.5,
    "hindsightValue": 2537,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 304,
    "taxPositionUsdM": 1885,
    "synergy": {
@@ -2822,6 +3166,8 @@
    "perBoe": null,
    "perBoePctBrent": null,
    "hindsightValue": 1808,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 135,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -3027,6 +3373,8 @@
    "perBoe": null,
    "perBoePctBrent": null,
    "hindsightValue": 926,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 549,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -3103,6 +3451,8 @@
    "perBoe": 10.12,
    "perBoePctBrent": 23,
    "hindsightValue": 2314,
+   "finds": [],
+   "findsValueUsdM": 0,
    "taxInheritedUsdM": 571,
    "taxPositionUsdM": 0,
    "synergy": {

@@ -171,6 +171,12 @@ The value includes the tax deductions the buyer takes over and the **buyer's syn
 - **Otherwise a standard rule** (`SYN_RULE` in the script): opex on the acquired stakes falls by 15 % in fields the buyer operates, or by 10 % where the buyer already held a share on the deal date (read from Sodir's licensee history, `BUYERS` regex per deal). Corporate deals add +3 %. The saving starts the year after the deal and is taken after 78 % tax.
 - The yearly after-tax amounts are stored in `deal-metrics.json` (`synergy.rows`) and added to the package cash flow on the deal pages. They therefore count in the value, ratio, verdict, IRR and 8 % break-even Brent, but not in the seller's side.
 
+The value also includes the **discoveries in the deal** (the Nye funn list: discoveries without a PDO):
+- **Which:** company deals (seller entities, no field list) take every listed discovery in which the seller held a licence share on the deal date, discovered by then (Sodir's licence history). Asset deals and swaps take only the discoveries named for the deal: a spec's `finds` by name (Vår–DNO: 15 % of Ringhorne Nord), or the licence-history diff for swaps read that way (Equinor–Petoro: Noatun, Carmen, Beta and others). Discoveries Sodir lists without a resource estimate (Arkenstone, Rhadamanthys) can't be valued and stay as notes.
+- **Value:** the same model as the Nye funn page (`V.valueDiscovery`): PDO lead and build time from today, then production and tax as for a field, real USD, discounted to the deal's valuation year. A discovery that does not pay at the assumptions (NPV ≤ 0, e.g. Trym Sør) would not be developed and counts as zero.
+- **Where:** `finds` and `findsValueUsdM` per deal (or per swap leg) in deal-metrics.json; the value, ratio, verdict band, IRR and break-even references include them. The deal pages value them live with the assumptions bar and list them under the stakes ("Funn i avtalen"); the deal cards show "Herav funn" and the discovery stakes.
+- **Effect (standard assumptions):** Aker BP–Lundin +USD 469 m (Wisting 35 %), Vår–Neptune +USD 226 m (Dugong, Ofelia, Noatun, Grosbeak), Vår–ConocoPhillips +USD 178 m (Slagugle 80 %), DNO–Sval +USD 66 m. The median price/value ratio moved from 1.09 to 1.07; every hand-set verdict stays in its band.
+
 Price divided by value is compared with the median for all complete deals, and that comparison gives the verdict:
 
 | Verdict | Price/value relative to the median |

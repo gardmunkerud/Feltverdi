@@ -2042,6 +2042,7 @@
       if (m.perFlowing) cells.push([t('dmFlowing'), `USD ${nf(m.perFlowing, 0)}`, t('dmT_flowing')]);
       if (m.perBoe) cells.push([t('dmPerBoe'), `USD ${nf(m.perBoe, 1)} <span class="muted">(${nf(m.perBoePctBrent, 0)} % ${t('dmOfBrent')})</span>`, t('dmT_perBoe')]);
       cells.push([t('dmHindsight', base), `USD ${usd(m.hindsightValue)}`, t('dmT_hindsight')]);
+      if (m.findsValueUsdM > 0) cells.push([t('dmFinds'), `USD ${usd(m.findsValueUsdM)} <span class="muted">(${t('dmFindsN', m.finds.filter((x) => !x.undeveloped).length)})</span>`, t('dmT_finds')]);
       if (m.ratio && !m.partial) cells.push([t('dmRatio'), `${nf(m.ratio, 2)}× <span class="muted">(${nf(m.relative, 2)}× ${t('dmMedian')})</span>`, t('dmT_ratio')]);
       if (m.reserveGrowth && m.year < state.data.lastFullYear) cells.push([t('dmGrowth'), `${nf(m.reserveGrowth, 2)}×`, t('dmT_growth')]);
     }
@@ -2052,6 +2053,7 @@
       ${cells.length ? `<dl class="da-metrics">${cells.map(([k, v, tip]) => `<div><dt>${esc(k)}${tip ? tipBtn(tip) : ''}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
       <p>${esc(a.text[state.lang])}</p>
       ${m && m.items && m.items.length ? `<p class="da-stakes muted">${t('dmStakes')}: ${m.items.slice(0, 8).map((i) => `<a href="#/felt/${i.slug}">${esc(i.field)}</a> ${nf(i.share, i.share % 1 ? 2 : 0)} %`).join(' · ')}${m.items.length > 8 ? ' …' : ''}</p>` : ''}
+      ${(() => { const fz = m ? (m.finds || (m.legs || []).flatMap((l) => l.finds || [])).filter((x) => !x.undeveloped) : []; return fz.length ? `<p class="da-stakes muted">${t('dmFindStakes')}: ${fz.slice(0, 8).map((x) => `<a href="#/funn/${esc(x.id)}">${esc(x.name)}</a> ${nf(x.share, x.share % 1 ? 1 : 0)} %`).join(' · ')}${fz.length > 8 ? ' …' : ''}</p>` : ''; })()}
       </details>
     </div>`;
   }
@@ -2179,6 +2181,20 @@
         byYear.set(r.year, o);
       }
     }
+    // Discovery stakes in the package (Nye funn): the discovery model's cash flows, from today's start, at the same
+    // assumptions. A discovery that does not pay (NPV ≤ 0) would not be developed and adds nothing.
+    const perFind = [];
+    for (const x of items.finds || []) {
+      const dd = ((state.finds && state.finds.discoveries) || []).find((q) => q.id === x.id); if (!dd) continue;
+      const v = V.valueDiscovery(dd, a, state.data.lastFullYear, findOv(dd.id));
+      const s = x.share / 100; const rows = v && v.npv > 0 ? v.years.filter((r) => r.year >= year) : [];
+      perFind.push({ x, d: dd, s, rows });
+      for (const r of rows) {
+        const o = byYear.get(r.year) || { year: r.year, hist: r.year <= state.data.lastFullYear, q: 0, rev: 0, opex: 0, capex: 0, tax: 0, fcf: 0, taxInh: 0 };
+        for (const k of ['q', 'rev', 'opex', 'capex', 'tax', 'fcf']) o[k] += (r[k] || 0) * s;
+        byYear.set(r.year, o);
+      }
+    }
     if (items.taxPos > 0) {
       const o = byYear.get(year) || { year, hist: year <= state.data.lastFullYear, q: 0, rev: 0, opex: 0, capex: 0, tax: 0, fcf: 0, taxInh: 0 };
       o.tax -= items.taxPos; o.fcf += items.taxPos; o.taxPos = items.taxPos; byYear.set(year, o);
@@ -2188,10 +2204,21 @@
       const o = byYear.get(y) || { year: y, hist: y <= state.data.lastFullYear, q: 0, rev: 0, opex: 0, capex: 0, tax: 0, fcf: 0, taxInh: 0 };
       o.fcf += v; o.syn = (o.syn || 0) + v; byYear.set(y, o);
     }
-    return { rows: [...byYear.values()].sort((x, y) => x.year - y.year), per };
+    return { rows: [...byYear.values()].sort((x, y) => x.year - y.year), per, perFind };
   }
-  // Stakes of a deal plus the company tax positions bought with it (real USD at the deal year)
-  const ddItems = (m, year) => Object.assign([...m.items], { taxPos: (m.taxPositionUsdM || 0) > 0 ? m.taxPositionUsdM : 0, syn: m.synergy ? m.synergy.rows : [] });
+  // Stakes of a deal plus the company tax positions bought with it (real USD at the deal year) and its discovery stakes
+  const ddItems = (m, year) => Object.assign([...m.items], { taxPos: (m.taxPositionUsdM || 0) > 0 ? m.taxPositionUsdM : 0, syn: m.synergy ? m.synergy.rows : [], finds: m.finds || [] });
+  // Discoveries in a package: share, net resources and value at the deal year (at the page's discount rate)
+  function ddFindTable(perFind, year, r) {
+    if (!perFind || !perFind.length) return '';
+    const rows = perFind.map((p) => ({ p, v: p.rows.reduce((s, x) => s + V.pvCash(x.fcf * p.s, (x.tax || 0) * p.s, x.year - year + 0.5, r), 0) })).sort((a, b) => b.v - a.v);
+    const tot = rows.reduce((s, x) => s + x.v, 0);
+    return `<h3 class="dd-find-h">${t('ddFinds')}</h3><p class="muted dd-small">${t('ddFindsSub')}</p>
+      <div class="tbl-wrap"><table class="dd-find-tbl"><thead><tr><th>${t('colFind')}</th><th class="r">${t('share')}</th><th class="r">${t('ddFindRes')}</th><th class="r">${t('ddFindValue', year)}</th></tr></thead><tbody>
+      ${rows.map(({ p, v }) => `<tr class="link" data-href="#/funn/${esc(p.d.id)}"><td><a href="#/funn/${esc(p.d.id)}">${esc(p.d.name)}</a>${p.rows.length ? '' : ` <span class="tag">${t('ddFindNoDev')}</span>`}</td><td class="r">${pct(p.x.share, p.x.share % 1 ? 1 : 0)}</td><td class="r">${nf(p.d.mmboe * p.s, p.d.mmboe * p.s < 10 ? 1 : 0)}</td><td class="r">${money(v)}</td></tr>`).join('')}
+      <tr class="tot"><td><strong>${t('ddFindTotal')}</strong></td><td></td><td class="r">${nf(rows.reduce((s, x) => s + x.p.d.mmboe * x.p.s, 0), 0)}</td><td class="r"><strong>${money(tot)}</strong></td></tr>
+      </tbody></table></div>`;
+  }
   const ddSynPv = (rows, year, r) => rows.reduce((s, x) => s + (x.syn || 0) * Math.pow(1 + r, -(x.year - year + 0.5)), 0);
   // Synergies card: what is assumed, how, and the source
   function ddSynCard(d, m, synPv, V0) {
@@ -2676,6 +2703,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
         <div class="card-head"><h2>${t('ddH_stakes')}</h2><span class="muted">${t('ddStakesSub', year)}</span></div>
         ${intro('ddL_stakes')}
         ${ddStakeTable(m.items, base.per, year, r)}
+        ${ddFindTable(base.perFind, year, r)}
       </div>
       ${ddGlossaryCard()}`;
     bindDealViews(el, d);
@@ -2728,7 +2756,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const upOv = ddUpsideOv(d);
     const cf = ddCpiF(year);
     const parties = [...new Set(m.legs.flatMap((l) => [l.from, l.to]))];
-    const legCalc = (deck, ov) => m.legs.map((l) => { const p = ddPackage(l.items, year, deck, ov); return { l, rows: p.rows, per: p.per, cash: (l.cash || 0) * cf }; });
+    const legCalc = (deck, ov) => m.legs.map((l) => { const p = ddPackage(Object.assign([...l.items], { finds: l.finds || [] }), year, deck, ov); return { l, rows: p.rows, per: p.per, perFind: p.perFind, cash: (l.cash || 0) * cf }; });
     const netFor = (legs, party, rate = r) => legs.reduce((s, x) => { const v = ddPv(x.rows, year, rate) + x.cash; return s + (x.l.to === party ? v : 0) - (x.l.from === party ? v : 0); }, 0);
     const base = legCalc(null);
     const thenDeck = ddDeckThen(year);
@@ -2782,7 +2810,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
       </div>
       <div class="card section-gap">
         <div class="card-head"><h2>${t('ddH_stakes')}</h2><span class="muted">${t('ddStakesSub', year)}</span></div>
-        ${base.map((x) => ddStakeTable(x.l.items, x.per, year, r, t('ddSwapGives', x.l.from))).join('')}
+        ${base.map((x) => ddStakeTable(x.l.items, x.per, year, r, t('ddSwapGives', x.l.from)) + ddFindTable(x.perFind, year, r)).join('')}
       </div>
       ${ddGlossaryCard()}`;
     if (window.Chart) drawDealDcf($('#c-dd'), year, r, base.map((x) => ({ label: t('ddSwapGives', x.l.from), rows: x.rows })), null, null);

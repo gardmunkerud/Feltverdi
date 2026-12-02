@@ -1513,53 +1513,47 @@
   // A text label on the map, placed to one side of its point (pl-l, pl-r, pl-t). The text sits in an inner element:
   // Leaflet positions the marker itself with a CSS transform, which would override the side offset.
   const mapLabel = (text, cls) => L.divIcon({ className: 'map-label-anchor', html: `<span class="pipe-label ${cls}">${esc(text)}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] });
-  // Zoomed in close over a plant or terminal (zoom 9+), the base map's Natural Earth outline is far too coarse – it puts
-  // Kårstø and Kollsnes in the sea. There the detailed coastline (OpenStreetMap, built into data/coast/ per area by
-  // scripts/build-coast-detail.js) is drawn instead, as a fine outline; the area is loaded only when first needed.
-  const COAST_DETAIL_ZOOM = 9;
-  function wireCoastDetail(m, coarse) {
-    const detail = L.layerGroup().addTo(m); const renderer = L.canvas({ padding: 0.4 });
-    const files = state.coastFiles || (state.coastFiles = new Map());
-    let shown = ''; let busy = false; let credited = false;
+  // Land fill for the Infrastruktur map: OpenStreetMap's land polygons (built into data/land/ by scripts/build-infra-land.js).
+  // Zoomed out, one light outline for the whole map; from zoom 7, the detailed 4° × 2° tiles in view, loaded as needed.
+  // Both keep the coast at full detail around each plant and terminal, so plants on islands (Kollsnes, Sture, Melkøya,
+  // Nyhamna) or at the shore sit on land at every zoom. Falls back to the site's base map if the files are missing.
+  const LAND_DETAIL_ZOOM = 7;
+  async function wireLand(m) {
+    // (its own pane under the pipelines: the land arrives after them, and would otherwise be drawn on top)
+    if (!m.getPane('land')) m.createPane('land').style.zIndex = 350;
+    const renderer = L.canvas({ padding: 0.3, pane: 'land' });
+    const style = { stroke: false, fillColor: COLORS.land, fillOpacity: 1, interactive: false, renderer, pane: 'land' };
+    const L_ = state.land || (state.land = { tiles: new Map() });
+    const get = async (f) => { try { const r = await fetch(dataUrl('land/' + f)); return r.ok ? await r.json() : null; } catch { return null; } };
+    if (L_.overview === undefined) { L_.overview = await get('overview.json'); L_.index = L_.overview ? await get('index.json') : null; }
+    if (map !== m) return;
+    if (!L_.overview) { if (state.coast) L.geoJSON(state.coast, { interactive: false, pane: 'land', style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(m); return; }
+    const overview = L.geoJSON(L_.overview, { style }).addTo(m);
+    const detail = L.layerGroup().addTo(m);
+    let shown = ''; let seq = 0;
+    m.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
     const update = async () => {
-      if (busy || !m._loaded) return;
-      const c = m.getCenter(); const z = m.getZoom();
-      let areas = [];
-      if (z >= COAST_DETAIL_ZOOM) {
-        if (!state.coastIndex) {
-          busy = true;
-          try { const r = await fetch(dataUrl('coast/index.json')); state.coastIndex = r.ok ? await r.json() : { areas: [] }; } catch { state.coastIndex = { areas: [] }; }
-          busy = false; if (map !== m) return;
-        }
-        areas = state.coastIndex.areas.filter((a) => c.lat >= a.bbox[0] && c.lat <= a.bbox[2] && c.lng >= a.bbox[1] && c.lng <= a.bbox[3]);
-      }
-      const key = areas.map((a) => a.file).join('|');
+      const my = ++seq;
+      const want = m.getZoom() >= LAND_DETAIL_ZOOM && L_.index ? L_.index.tiles.filter((t) => m.getBounds().pad(0.2).intersects([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]])) : [];
+      const key = want.map((t) => t.file).join('|');
       if (key === shown) return;
-      for (const a of areas) {
-        if (files.has(a.file)) continue;
-        busy = true;
-        try { const r = await fetch(dataUrl('coast/' + a.file)); files.set(a.file, r.ok ? await r.json() : { lines: [] }); } catch { files.set(a.file, { lines: [] }); }
-        busy = false; if (map !== m) return;
-      }
+      await Promise.all(want.filter((t) => !L_.tiles.has(t.file)).map(async (t) => L_.tiles.set(t.file, await get(t.file))));
+      if (my !== seq || map !== m) return; // the view moved on while loading
       shown = key; detail.clearLayers();
-      for (const a of areas) L.polyline(files.get(a.file).lines.map((l) => l.map(([x, y]) => [y, x])), { renderer, color: COLORS.text, weight: 1.1, opacity: 0.75, interactive: false }).addTo(detail);
-      if (coarse) coarse.setStyle({ fillOpacity: areas.length ? 0 : 1 });
-      if (areas.length && !credited) { m.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'); credited = true; }
-      if (!areas.length && credited) { m.attributionControl.removeAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'); credited = false; }
-      update(); // the view may have moved while an area was loading
+      for (const t of want) if (L_.tiles.get(t.file)) L.geoJSON(L_.tiles.get(t.file), { style }).addTo(detail);
+      overview.setStyle({ fillOpacity: want.length ? 0 : 1 });
     };
-    m.on('moveend zoomend', update);
+    m.on('moveend zoomend', update); update();
   }
   function drawInfraMap() {
     const box = $('#infra-map');
     const P = state.pipelines;
     if (!box || !window.L || !P) return;
     const narrow = box.clientWidth < 560;
-    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 13, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
+    map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, minZoom: 3, maxZoom: 12, zoomSnap: 0.5, maxBounds: [[46, -30], [83, 50]] }).setView([58, 6], 5);
     map.attributionControl.setPrefix(false);
-    map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a> · Sodir');
-    const coarse = state.coast ? L.geoJSON(state.coast, { interactive: false, style: { stroke: false, fillColor: COLORS.land, fillOpacity: 1 } }).addTo(map) : null;
-    wireCoastDetail(map, coarse);
+    map.attributionControl.addAttribution('Sodir');
+    wireLand(map);
     // A connector is the last stretch into a plant that Sodir's map leaves out (e.g. Kalstø–Kårstø): drawn as a thin
     // dashed straight line and labelled as such.
     const tip = (p) => `<strong>${esc(p.name)}</strong><br>${esc(t({ gas: 'futMapGas', oil: 'futMapOil', condensate: 'futMapCond' }[p.medium]))}${p.dim ? ` · ${nf(p.dim, 0)}"` : ''}<br>${p.connector ? esc(t('infraConnector', nf(p.gapKm, 1), p.terminal)) : esc([p.from, p.to].filter(Boolean).map(facTitle).join(' → '))}${p.operator ? `<br>${esc(shortCompany(p.operator))}` : ''}`;

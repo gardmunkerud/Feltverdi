@@ -15,14 +15,17 @@ const TERMINALS = {
   // Emden takes Norpipe; Europipe I and II land at the Europipe terminal in Dornum, 30 km north (Sodir names both lines'
   // destination EMDEN, but they end 2 km from the Dornum terminal). Dunkerque: the Franpipe terminal at Loon-Plage, where
   // the line ends – Sodir's point for DUNKERQUE lies 14 km east of it, so this one keeps its fixed position.
+  // keep: true also where Sodir's point is the landfall at the shore rather than the plant on land (Easington, Niechorze)
+  // or the Dunkerque line's end on the harbour edge: those positions are moved onto the plant site, and the dashed
+  // connector covers the short stretch from the line's end (checked against OpenStreetMap's land polygons).
   EMDEN: { name: 'Emden', country: 'DE', lat: 53.38, lon: 7.22 }, DORNUM: { name: 'Dornum', country: 'DE', lat: 53.669, lon: 7.438, sodir: 'EUROPIPE' },
-  DUNKERQUE: { name: 'Dunkerque', country: 'FR', lat: 51.0456, lon: 2.2514, keep: true },
-  ZEEBRUGGE: { name: 'Zeebrugge', country: 'BE', lat: 51.33, lon: 3.2 }, EASINGTON: { name: 'Easington', country: 'GB', lat: 53.65, lon: 0.12 },
+  DUNKERQUE: { name: 'Dunkerque', country: 'FR', lat: 51.04, lon: 2.247, keep: true },
+  ZEEBRUGGE: { name: 'Zeebrugge', country: 'BE', lat: 51.33, lon: 3.2 }, EASINGTON: { name: 'Easington', country: 'GB', lat: 53.6495, lon: 0.1135, keep: true },
   'ST.FERGUS': { name: 'St Fergus', country: 'GB', lat: 57.57, lon: -1.84 }, TEESSIDE: { name: 'Teesside', country: 'GB', lat: 54.62, lon: -1.17 },
   KÅRSTØ: { name: 'Kårstø', country: 'NO', lat: 59.27, lon: 5.52 }, KOLLSNES: { name: 'Kollsnes', country: 'NO', lat: 60.55, lon: 4.84 },
   NYHAMNA: { name: 'Nyhamna', country: 'NO', lat: 62.85, lon: 6.95 }, MELKØYA: { name: 'Melkøya', country: 'NO', lat: 70.69, lon: 23.6 },
   TJELDBERGODDEN: { name: 'Tjeldbergodden', country: 'NO', lat: 63.4, lon: 8.7 }, MONGSTAD: { name: 'Mongstad', country: 'NO', lat: 60.81, lon: 5.03 },
-  STURE: { name: 'Sture', country: 'NO', lat: 60.62, lon: 4.85 }, 'Niechorze-Pogorzelica, Polen': { name: 'Niechorze (Baltic Pipe)', country: 'PL', lat: 54.1, lon: 15.07 },
+  STURE: { name: 'Sture', country: 'NO', lat: 60.62, lon: 4.85 }, 'Niechorze-Pogorzelica, Polen': { name: 'Niechorze (Baltic Pipe)', country: 'PL', lat: 54.0975, lon: 15.0815, keep: true },
 };
 
 // Every vertex Sodir maps (about 4 200 for the whole network), at 5 decimals (~1 m): the lines stay true when zoomed in

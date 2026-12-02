@@ -17,7 +17,7 @@
     "build:pipelines": "node scripts/build-pipelines.js",
     "build:energy": "node scripts/build-energy.js",
     "build:prices": "node scripts/build-prices.js",
-    "build:coast-detail": "node scripts/build-coast-detail.js"
+    "build:infra-land": "node scripts/build-infra-land.js"
   },
   "engines": {
     "node": ">=20"

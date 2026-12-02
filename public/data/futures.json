@@ -1,5 +1,5 @@
 {
-  "_about": "Price scenarios for the Futures page. Curated by hand from the publications below; every number is quoted as published (unit and price basis given per series). Update when a new edition is published (IEA WEO each November, EIA AEO each spring, World Bank CMO April/October, ECB projections March/June/September/December, the Norwegian National Budget each October, OPEC WOO each summer). Only the IEA Stated Policies Scenario (STEPS) is shown: the IEA's main scenario, built on adopted and announced policies, and closest to futures and the National Budget.",
+  "_about": "Price scenarios for the Futures page. Curated by hand from the publications below; every number is quoted as published (unit and price basis given per series). Update when a new edition is published (IEA WEO each November, EIA AEO each spring, World Bank CMO April/October, ECB projections March/June/September/December, the Norwegian National Budget each October, OPEC WOO each summer, Rystad Energy's Oil Macro Scenarios and Global Energy Scenarios each autumn – public summaries only, as the full reports are for subscribers). Only the IEA Stated Policies Scenario (STEPS) is shown: the IEA's main scenario, built on adopted and announced policies, and closest to futures and the National Budget.",
   "updated": "2026-11-29",
   "oil": {
     "unit": "USD/bbl",
@@ -348,6 +348,30 @@
           "nb": "Flater ut rundt 103 mill. fat per dag i 2030 og faller deretter sakte (World Energy Outlook 2026, kap. 1 og 4).",
           "en": "Levels off around 103 mb/d in 2030, then declines slowly (World Energy Outlook 2026, ch. 1 and 4)."
         }
+      },
+      {
+        "org": "Rystad Energy",
+        "scenario": {
+          "nb": "Oil Macro Scenarios (hovedbane)",
+          "en": "Oil Macro Scenarios (base case)"
+        },
+        "pub": "Oil Macro Scenarios Report (offentlig sammendrag)",
+        "points": [
+          [
+            2030,
+            107.5
+          ],
+          [
+            2050,
+            88
+          ]
+        ],
+        "url": "https://www.rystadenergy.com/insights/oil-demand-outlook-from-a-2030-demand-plateau-to-a-40M-bpd-swing-by-2050",
+        "date": "2026-09",
+        "note": {
+          "nb": "Topp på 107,5 mill. fat per dag i 2030, deretter ned til 88 mill. i 2050. Det offentlige sammendraget oppgir bare disse to årene; linjen mellom dem er rett. Rystad måler samlet væskeetterspørsel, et noe bredere mål enn IEAs.",
+          "en": "Peak of 107.5 mb/d in 2030, then down to 88 mb/d in 2050. The public summary gives only these two years; the line between them is straight. Rystad measures total liquids demand, a somewhat broader measure than the IEA's."
+        }
       }
     ],
     "context": {
@@ -427,6 +451,27 @@
         "note": {
           "nb": "Topp på 696 EJ rundt 2040, deretter 4 % ned til 670 EJ i 2060. 2024-nivået er regnet ut fra at toppen er 8 % høyere.",
           "en": "Peak of 696 EJ around 2040, then down 4 % to 670 EJ in 2060. The 2024 level is derived from the peak being 8 % higher."
+        }
+      },
+      {
+        "id": "rystad-ges",
+        "org": "Rystad Energy",
+        "scenario": {
+          "nb": "Global Energy Scenarios 2026 (Pragmatism)",
+          "en": "Global Energy Scenarios 2026 (Pragmatism)"
+        },
+        "pub": "Global Energy Scenarios 2026 (offentlig sammendrag, primærenergi)",
+        "date": "2026-10",
+        "points": [
+          [
+            2050,
+            702
+          ]
+        ],
+        "url": "https://www.rystadenergy.com/news/global-energy-scenarios-2026",
+        "note": {
+          "nb": "Hovedscenariet «Pragmatism»: primærenergi 702 EJ i 2050. Det offentlige sammendraget oppgir bare 2050, derfor ett punkt.",
+          "en": "The main scenario, Pragmatism: primary energy of 702 EJ in 2050. The public summary gives only 2050, hence a single point."
         }
       }
     ],

@@ -1140,7 +1140,7 @@
       </tbody></table></div>`;
     };
     const dem = F.demand;
-    const opecD = dem.rows.find((r) => r.org === 'OPEC'); const ieaD = dem.rows.find((r) => r.org === 'IEA');
+    const opecD = dem.rows.find((r) => r.org === 'OPEC'); const ieaD = dem.rows.find((r) => r.org === 'IEA'); const ryD = dem.rows.find((r) => r.org === 'Rystad Energy');
     const dAt = (r, y) => (r.points.find((p) => p[0] === y) || [])[1];
     const opec2050 = dAt(opecD, 2050);
     const ieaDem = [dAt(ieaD, 2050)];
@@ -1211,7 +1211,7 @@
           <div class="chart-box" style="height:320px"><canvas id="c-fut-dem"></canvas></div>
           <p class="muted small" style="margin-top:10px">${t('futDemandDef', r1(dAt(opecD, 2025)), r0(dAt(ieaD, 2025)))}</p></div>
         <div class="card"><div class="card-head"><h2>${t('futPeak')}</h2></div>
-          <div class="fut-peak">${t('futPeakText', { iea30: r0(dAt(ieaD, 2030)), iea35: r0(dAt(ieaD, 2035)), iea50: r0(dAt(ieaD, 2050)), opec30: r1(dAt(opecD, 2030)), opec40: r1(dAt(opecD, 2040)), opec50: r1(opec2050), cps35: C.ieaCps2035, cps50: C.ieaCps2050, ev: nf(C.evDisplaced2035, 1), cn25: C.china2025, cn35: nf(C.china2035, 1), in35: nf(C.india2035, 1), av: C.aviationPct, pc: C.petchemPct })}</div></div>
+          <div class="fut-peak">${t('futPeakText', { iea30: r0(dAt(ieaD, 2030)), iea35: r0(dAt(ieaD, 2035)), iea50: r0(dAt(ieaD, 2050)), opec30: r1(dAt(opecD, 2030)), opec40: r1(dAt(opecD, 2040)), opec50: r1(opec2050), ry30: ryD ? nf(dAt(ryD, 2030), 1) : '–', ry50: ryD ? r0(dAt(ryD, 2050)) : '–', cps35: C.ieaCps2035, cps50: C.ieaCps2050, ev: nf(C.evDisplaced2035, 1), cn25: C.china2025, cn35: nf(C.china2035, 1), in35: nf(C.india2035, 1), av: C.aviationPct, pc: C.petchemPct })}</div></div>
       </div>
       ${E ? energyCard(E) : ''}
       ${F.energyOutlook ? energyOutlookCard(F.energyOutlook, E) : ''}
@@ -1302,12 +1302,13 @@
     if (F.energyOutlook) drawEnergyOutlook(F.energyOutlook, E);
   }
 
-  // Oil demand to 2050: OPEC and the IEA's main scenario (points are the years the sources give).
+  const RYSTAD_COLOR = '#8b6fc9'; // Rystad Energy, the same in the demand and energy outlook charts
+  // Oil demand to 2050: OPEC, the IEA's main scenario and Rystad Energy (points are the years the sources give).
   function drawDemandChart(dem) {
     const cv = $('#c-fut-dem');
     if (!cv || !window.Chart) return;
     const years = []; for (let y = 2025; y <= 2050; y++) years.push(y);
-    const col = { OPEC: COLORS.oil, IEA: COLORS.accent };
+    const col = { OPEC: COLORS.oil, IEA: COLORS.accent, 'Rystad Energy': RYSTAD_COLOR };
     charts.push(new Chart(cv, {
       type: 'line',
       data: { labels: years, datasets: dem.rows.map((r) => ({ label: `${r.org} – ${r.scenario[state.lang] || r.scenario.nb}`, data: years.map((y) => (r.points.find((p) => p[0] === y) || [])[1] ?? null), borderColor: col[r.org] || COLORS.text, backgroundColor: col[r.org] || COLORS.text, spanGaps: true, borderWidth: 2.4, pointRadius: 4, tension: 0 })) },
@@ -1363,17 +1364,17 @@
     }));
   }
 
-  // World energy use to 2060: history (Energy Institute) and the outlooks (IEA to 2050, DNV to 2060), as published.
+  // World energy use to 2060: history (Energy Institute) and the outlooks (IEA to 2050, DNV to 2060, Rystad 2050 only), as published.
   function energyOutlookCard(O, E) {
     const C = O.context || {};
-    const iea = O.series.find((s) => s.org === 'IEA'); const dnv = O.series.find((s) => s.org === 'DNV');
+    const iea = O.series.find((s) => s.org === 'IEA'); const dnv = O.series.find((s) => s.org === 'DNV'); const ry = O.series.find((s) => s.org === 'Rystad Energy');
     const at = (s, y) => (s.points.find((p) => p[0] === y) || [])[1];
     const last = E ? E.years[E.years.length - 1] : null;
     return `<div class="card section-gap">
       <div class="card-head"><h2>${t('futEO')}</h2><span class="muted">${t('futEOSub')}</span></div>
       <div class="chart-box" style="height:360px"><canvas id="c-fut-eo"></canvas></div>
       <ul class="fut-points">${t('futEOPoints', { ie25: at(iea, 2025), ie35: at(iea, 2035), ie50: at(iea, 2050), cps50: C.ieaCps2050, nze50: C.ieaNze2050, ren25: C.ieaRen2025, ren50: C.ieaRen2050,
-        dPeak: at(dnv, 2040), d60: at(dnv, 2060), fNow: C.dnvFossilNow, f50: C.dnvFossil2050, f60: C.dnvFossil2060, opec: C.opecGrowth2050, ei: last ? nf(energyTotal(last), 0) : '–', eiY: last ? last.year : '' })}</ul>
+        dPeak: at(dnv, 2040), d60: at(dnv, 2060), fNow: C.dnvFossilNow, f50: C.dnvFossil2050, f60: C.dnvFossil2060, opec: C.opecGrowth2050, ry50: ry ? at(ry, 2050) : '–', ei: last ? nf(energyTotal(last), 0) : '–', eiY: last ? last.year : '' })}</ul>
       <p class="muted small">${t('futEODef')}</p>
     </div>`;
   }
@@ -1394,7 +1395,7 @@
     if (!cv || !window.Chart) return;
     const years = []; for (let y = 1965; y <= 2060; y++) years.push(y);
     const hist = new Map((E ? E.years : []).map((y) => [y.year, energyTotal(y)]));
-    const col = { IEA: COLORS.accent, DNV: COLORS.mixed };
+    const col = { IEA: COLORS.accent, DNV: COLORS.mixed, 'Rystad Energy': RYSTAD_COLOR };
     const ds = [{ type: 'line', label: t('futEOHist'), data: years.map((y) => hist.get(y) ?? null), borderColor: COLORS.ink, backgroundColor: COLORS.ink, borderWidth: 2.4, pointRadius: 0, tension: 0.15 }];
     for (const s of O.series) {
       ds.push({ type: 'line', label: `${s.org} – ${s.scenario[state.lang] || s.scenario.nb}`, data: years.map((y) => (s.points.find((p) => p[0] === y) || [])[1] ?? null),

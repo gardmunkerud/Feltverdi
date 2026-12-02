@@ -842,7 +842,7 @@
   // ----- rankings -----
   function viewRank(el) {
     const R = state.rank, y = state.data.lastFullYear;
-    const tabs = `<div class="seg" role="tablist"><button type="button" data-tab="fields" class="${R.tab === 'fields' ? 'on' : ''}">${t('rankFields')}</button><button type="button" data-tab="companies" class="${R.tab === 'companies' ? 'on' : ''}">${t('rankCompanies')}</button></div>`;
+    const tabs = `<div class="seg seg-toggle" id="rank-toggle" role="tablist"><button type="button" data-tab="fields" class="${R.tab === 'fields' ? 'on' : ''}">${t('rankFields')}</button><button type="button" data-tab="companies" class="${R.tab === 'companies' ? 'on' : ''}">${t('rankCompanies')}</button></div>`;
     let rows, cols;
     if (R.tab === 'fields') {
       rows = state.data.fields.map((f) => { const v = state.vals.get(f.slug); return { href: `#/felt/${f.slug}`, name: f.name, area: tmap('area', f.area), areaKey: f.area, status: tmap('status', f.status), statusKey: f.status, operator: shortCompany(f.operator), rem: v.remBoe, prod: kboed(v.q0), npv: v.npv, end: v.endYear || 0 }; })
@@ -875,7 +875,8 @@
         <div class="tbl-wrap"><table class="rank-tbl rank-${R.tab}"><thead><tr>${cols.map(([k, l, c]) => `<th class="sortable col-${k} ${c || ''} ${sortKey === k ? 'sorted' + (R.asc ? ' asc' : '') : ''}" data-sort="${k}" scope="col">${esc(l)}</th>`).join('')}</tr></thead>
         <tbody>${rows.map((r) => `<tr class="link" data-href="${r.href}">${cols.map(([k, , c]) => `<td class="col-${k} ${c || ''}">${cell(r, k)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="empty">–</td></tr>`}</tbody></table></div>
       </div>`;
-    $$('[data-tab]', el).forEach((b) => b.addEventListener('click', () => { R.tab = b.dataset.tab; R.sort = R.tab === 'companies' ? 'total' : 'npv'; R.asc = false; route(); }));
+    // Two-way toggle: a click anywhere in the box switches to the other tab (like NO/EN)
+    $('#rank-toggle', el).addEventListener('click', () => { R.tab = R.tab === 'fields' ? 'companies' : 'fields'; R.sort = R.tab === 'companies' ? 'total' : 'npv'; R.asc = false; route(); });
     $$('th[data-sort]', el).forEach((th) => th.addEventListener('click', () => { const k = th.dataset.sort; if (R.sort === k) R.asc = !R.asc; else { R.sort = k; R.asc = ['name', 'area', 'status', 'operator'].includes(k); } route({ keepScroll: true }); }));
     const q = $('#rq', el); let tm;
     q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { R.q = q.value; route({ keepScroll: true, refocus: '#rq' }); }, 150); });
@@ -1185,7 +1186,7 @@
         now: now ? r0(histVal(now, k)) : null, nowY: now ? now.y : null, months: H.ytd ? H.ytd.months : 0, real: FUT.real, ...ext });
     };
     const priceHead = (title, sub) => `<div class="card-head fut-price-head"><div><h2>${t(title)}</h2><span class="muted">${sub}</span></div>
-      <div class="seg seg-sm" role="group" aria-label="${esc(t('futDollars'))}"><button type="button" data-fut-real="1" class="${FUT.real ? 'on' : ''}">${t('futReal')}</button><button type="button" data-fut-real="0" class="${FUT.real ? '' : 'on'}">${t('futNominal')}</button></div></div>`;
+      <div class="seg seg-sm seg-toggle fut-real-toggle" role="group" aria-label="${esc(t('futDollars'))}"><button type="button" data-fut-real="1" class="${FUT.real ? 'on' : ''}">${t('futReal')}</button><button type="button" data-fut-real="0" class="${FUT.real ? '' : 'on'}">${t('futNominal')}</button></div></div>`;
 
     el.innerHTML = `<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
       <div class="kpis">
@@ -1286,7 +1287,8 @@
         if (location.hash.startsWith('#/futures')) route({ keepScroll: true });
       }).catch(() => { /* annual history stays */ });
     }
-    $$('[data-fut-real]', el).forEach((b) => b.addEventListener('click', () => { FUT.real = b.dataset.futReal === '1'; route({ keepScroll: true }); }));
+    // Two-way toggles (one per chart, both switch together): a click anywhere in the box switches to the other option
+    $$('.fut-real-toggle', el).forEach((box) => box.addEventListener('click', () => { FUT.real = !FUT.real; route({ keepScroll: true }); }));
 
     // Use a scenario as the model's price assumptions.
     $$('.fut-use', el).forEach((b) => b.addEventListener('click', () => {

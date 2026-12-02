@@ -3125,7 +3125,6 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     fitNumbers();
     markScrollTables();
   }
-  window.addEventListener('hashchange', () => route());
   // Hide the deals ticker when scrolled down (with a small hysteresis so it doesn't flicker)
   const topBar = $('.top');
   let tickerHidden = false;
@@ -3137,21 +3136,27 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
   window.addEventListener('scroll', onScroll, { passive: true });
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => route({ keepScroll: true })); } catch { /* old browsers */ }
 
-  // ---------- scroll position kept across a page refresh ----------
+  // ---------- scroll position kept across a refresh and the browser's Back and Forward ----------
   // The page draws its content after loading the data (and some parts – maps, price history – later still), so the
-  // browser's own scroll restoration lands at the top. Instead the position is saved per page (sessionStorage, this tab
-  // only) while scrolling, and on a refresh it is put back once the page is tall enough – retried as late content
-  // arrives, for up to 6 seconds, and given up as soon as the reader scrolls, clicks or types.
+  // browser's own scroll restoration lands at the top. Instead the position is saved while scrolling – in the history
+  // entry itself (history.state, so each visit to a page keeps its own place) and per page in sessionStorage (this tab
+  // only) – and on a refresh or Back/Forward it is put back once the page is tall enough: retried as late content
+  // arrives, for up to 6 seconds, and given up as soon as the reader scrolls, clicks or types. Following a link to a
+  // new page creates a new history entry without a position, so that page starts at the top.
   const SCROLL_KEY = 'fv-scroll';
   let restoreTo = null; // { y, until } while a restore is pending
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch { /* old browsers */ }
   const saveScroll = () => {
     if (restoreTo) return; // not while the old position is still being put back
-    try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ hash: location.hash || '#/', y: Math.round(window.scrollY) })); } catch { /* storage blocked */ }
+    const y = Math.round(window.scrollY);
+    try { history.replaceState({ ...(history.state || {}), fvY: y }, ''); } catch { /* rate-limited or blocked */ }
+    try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ hash: location.hash || '#/', y })); } catch { /* storage blocked */ }
   };
   let saveTimer;
   window.addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveScroll, 150); }, { passive: true });
   window.addEventListener('pagehide', saveScroll);
+  // A click that opens another page (a deal, a field) saves the position right away, before the page changes.
+  window.addEventListener('click', () => { clearTimeout(saveTimer); restoreTo = null; saveScroll(); }, true);
   function tryRestore() {
     if (!restoreTo) return;
     if (Date.now() > restoreTo.until) { restoreTo = null; return; }
@@ -3164,14 +3169,18 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
   }
   const stopRestore = () => { restoreTo = null; };
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, stopRestore, { passive: true }));
-  window.addEventListener('hashchange', stopRestore);
+  // Page changes: Back/Forward lands on a history entry with a saved position, which is put back; a new page has none.
+  window.addEventListener('hashchange', () => {
+    const y = history.state && history.state.fvY;
+    restoreTo = y > 0 ? { y, until: Date.now() + 6000 } : null;
+    route();
+  });
+  if (window.ResizeObserver) new ResizeObserver(() => tryRestore()).observe(document.body);
   try {
     const navEntry = performance.getEntriesByType('navigation')[0];
     const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null');
-    if (navEntry && (navEntry.type === 'reload' || navEntry.type === 'back_forward') && saved && saved.hash === (location.hash || '#/') && saved.y > 0) {
-      restoreTo = { y: saved.y, until: Date.now() + 6000 };
-      if (window.ResizeObserver) new ResizeObserver(() => tryRestore()).observe(document.body);
-    }
+    const y = history.state && history.state.fvY > 0 ? history.state.fvY : saved && saved.hash === (location.hash || '#/') ? saved.y : 0;
+    if (navEntry && (navEntry.type === 'reload' || navEntry.type === 'back_forward') && y > 0) restoreTo = { y, until: Date.now() + 6000 };
   } catch { /* storage blocked */ }
 
   // ---------- boot ----------

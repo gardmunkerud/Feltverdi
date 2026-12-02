@@ -99,7 +99,7 @@ The Futures page shows the outlook for oil and European gas prices (the market w
   - **ECB, September 2026 projections:** oil and gas prices implied by futures markets on 19 August 2026.
   - **Ministry of Finance, Meld. St. 1 (2026–2027), table 2.1:** oil and the gas price for Norwegian exports, in real 2027 prices.
   - **Demand:** OPEC's World Oil Outlook 2026 publishes demand only (124.1 mb/d in 2050), which is compared with the IEA scenarios.
-  - **Rystad Energy (public summaries only; the full reports are for subscribers):** Oil Macro Scenarios, September 2026: oil demand peaks at 107.5 mb/d in 2030 and falls to 88 mb/d in 2050, shown in the demand chart. Global Energy Scenarios 2026, October 2026: primary energy of 702 EJ in 2050 in the main scenario, Pragmatism, shown as a single point in the energy outlook chart. Rystad publishes no long-term oil or gas price path openly, so it is not in the price charts.
+  - **Rystad Energy (public summaries only; the full reports are for subscribers):** Oil Macro Scenarios, September 2026: oil demand peaks at 107.5 mb/d in 2030 and falls to 88 mb/d in 2050, shown in the demand chart. Global Energy Scenarios 2026, October 2026: primary energy of about 650 EJ in 2025 and 702 EJ in 2050 in the main scenario, Pragmatism, shown in the energy outlook chart. Rystad publishes no long-term oil or gas price path openly, so it is not in the price charts.
 - **Updating:** refresh futures.json when a new edition is published. That is the IEA in November, the EIA in spring, the World Bank in April and October, the ECB quarterly, the National Budget in October and OPEC in summer. A test checks that every series has a source, a date and a known price basis.
 - **Gas units:** USD/MBtu is converted to EUR/MWh with 1 MBtu = 0.293071 MWh and the model's EURUSD rate.
 - **Price history in the oil and gas charts (2000 to today, then the outlooks to 2050):** [scripts/build-prices.js](scripts/build-prices.js) writes public/data/prices.json. build-data runs it at the end, or run `npm run build:prices`. The page loads it the first time Futures opens.
@@ -114,9 +114,9 @@ The Futures page shows the outlook for oil and European gas prices (the market w
 - **World energy use:** [scripts/build-energy.js](scripts/build-energy.js) fetches the Energy Institute's Statistical Review (2026 edition, data to 2025) via Our World in Data (chart `energy-consumption-by-source-and-country`, CC BY 4.0) and writes public/data/energy.json, covering 1965 onwards, in EJ, by source. build-data runs it at the end, or you can run `npm run build:energy`.
   - The page shows key figures, stacked bars (fossil fuels at the bottom) with a fossil-share line, and a table.
   - From 2026 the Review uses physical energy content: nuclear by the heat used, and hydro, wind and solar by the electricity produced.
-- **World energy use to 2060:** history from energy.json plus `futures.json` → `energyOutlook`, each shown as published.
+- **World energy use to 2050:** history from energy.json plus `futures.json` → `energyOutlook`, each shown as published.
   - **IEA STEPS:** total energy supply 667 / 719 / 731 / 756 EJ in 2025 / 2035 / 2040 / 2050 (WEO 2026 table A.1b), with CPS (847) and NZE (570) for 2050 in the text. Annex A is CC BY-NC-SA; only a few figures are cited.
-  - **DNV:** Energy Transition Outlook 2025 total, peaking at 696 EJ around 2040 and 670 EJ in 2060. The 2024 point is derived (peak +8 %). The 2026 edition gives only oil, gas and the fossil share (about 80 % → 51 % in 2050 → under 40 % in 2060).
+  - **DNV:** Energy Transition Outlook 2025 total, peaking at 696 EJ around 2040 and 670 EJ in 2060. The chart ends in 2050, so it shows a derived 2050 point midway between 2040 and 2060 (683 EJ); the 2024 point is derived too (peak +8 %). The 2026 edition gives only oil, gas and the fossil share (about 80 % → 51 % in 2050 → under 40 % in 2060).
   - **Definitions:** the IEA includes traditional biomass and the Energy Institute does not, so levels differ while trends are comparable.
 ## Infrastructure ("Infrastruktur")
 

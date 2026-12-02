@@ -1364,7 +1364,7 @@
     }));
   }
 
-  // World energy use to 2060: history (Energy Institute) and the outlooks (IEA to 2050, DNV to 2060, Rystad 2050 only), as published.
+  // World energy use to 2050: history (Energy Institute) and the outlooks (IEA, DNV, Rystad), as published.
   function energyOutlookCard(O, E) {
     const C = O.context || {};
     const iea = O.series.find((s) => s.org === 'IEA'); const dnv = O.series.find((s) => s.org === 'DNV'); const ry = O.series.find((s) => s.org === 'Rystad Energy');
@@ -1374,7 +1374,7 @@
       <div class="card-head"><h2>${t('futEO')}</h2><span class="muted">${t('futEOSub')}</span></div>
       <div class="chart-box" style="height:360px"><canvas id="c-fut-eo"></canvas></div>
       <ul class="fut-points">${t('futEOPoints', { ie25: at(iea, 2025), ie35: at(iea, 2035), ie50: at(iea, 2050), cps50: C.ieaCps2050, nze50: C.ieaNze2050, ren25: C.ieaRen2025, ren50: C.ieaRen2050,
-        dPeak: at(dnv, 2040), d60: at(dnv, 2060), fNow: C.dnvFossilNow, f50: C.dnvFossil2050, f60: C.dnvFossil2060, opec: C.opecGrowth2050, ry50: ry ? at(ry, 2050) : '–', ei: last ? nf(energyTotal(last), 0) : '–', eiY: last ? last.year : '' })}</ul>
+        dPeak: at(dnv, 2040), d60: at(dnv, 2060), fNow: C.dnvFossilNow, f50: C.dnvFossil2050, f60: C.dnvFossil2060, opec: C.opecGrowth2050, ry25: ry ? at(ry, 2025) : '–', ry50: ry ? at(ry, 2050) : '–', ryG: ry && at(ry, 2025) ? nf((at(ry, 2050) / at(ry, 2025) - 1) * 100, 0) : '–', ei: last ? nf(energyTotal(last), 0) : '–', eiY: last ? last.year : '' })}</ul>
       <p class="muted small">${t('futEODef')}</p>
     </div>`;
   }
@@ -1393,7 +1393,7 @@
   function drawEnergyOutlook(O, E) {
     const cv = $('#c-fut-eo');
     if (!cv || !window.Chart) return;
-    const years = []; for (let y = 1965; y <= 2060; y++) years.push(y);
+    const years = []; for (let y = 1965; y <= 2050; y++) years.push(y);
     const hist = new Map((E ? E.years : []).map((y) => [y.year, energyTotal(y)]));
     const col = { IEA: COLORS.accent, DNV: COLORS.mixed, 'Rystad Energy': RYSTAD_COLOR };
     const ds = [{ type: 'line', label: t('futEOHist'), data: years.map((y) => hist.get(y) ?? null), borderColor: COLORS.ink, backgroundColor: COLORS.ink, borderWidth: 2.4, pointRadius: 0, tension: 0.15 }];

@@ -440,17 +440,22 @@
             696
           ],
           [
+            2050,
+            683
+          ],
+          [
             2060,
             670
           ]
         ],
         "derived": [
-          2024
+          2024,
+          2050
         ],
         "url": "https://www.dnv.com/energy-transition-outlook/2026/",
         "note": {
-          "nb": "Topp på 696 EJ rundt 2040, deretter 4 % ned til 670 EJ i 2060. 2024-nivået er regnet ut fra at toppen er 8 % høyere.",
-          "en": "Peak of 696 EJ around 2040, then down 4 % to 670 EJ in 2060. The 2024 level is derived from the peak being 8 % higher."
+          "nb": "Topp på 696 EJ rundt 2040, deretter 4 % ned til 670 EJ i 2060. 2024-nivået er regnet ut fra at toppen er 8 % høyere; 2050-punktet er midt mellom 2040 og 2060.",
+          "en": "Peak of 696 EJ around 2040, then down 4 % to 670 EJ in 2060. The 2024 level is derived from the peak being 8 % higher; the 2050 point is midway between 2040 and 2060."
         }
       },
       {
@@ -464,14 +469,18 @@
         "date": "2026-10",
         "points": [
           [
+            2025,
+            650
+          ],
+          [
             2050,
             702
           ]
         ],
         "url": "https://www.rystadenergy.com/news/global-energy-scenarios-2026",
         "note": {
-          "nb": "Hovedscenariet «Pragmatism»: primærenergi 702 EJ i 2050. Det offentlige sammendraget oppgir bare 2050, derfor ett punkt.",
-          "en": "The main scenario, Pragmatism: primary energy of 702 EJ in 2050. The public summary gives only 2050, hence a single point."
+          "nb": "Hovedscenariet «Pragmatism»: primærenergi om lag 650 EJ i 2025 og 702 EJ i 2050.",
+          "en": "The main scenario, Pragmatism: primary energy of about 650 EJ in 2025 and 702 EJ in 2050."
         }
       }
     ],

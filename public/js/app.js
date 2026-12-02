@@ -3120,6 +3120,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     $('.mnav-more').classList.toggle('active', sheetNavs.includes(nav)); // the page is in the "Mer" sheet
     setSheet(false);
     if (opts.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+    if (restoreTo) requestAnimationFrame(tryRestore); // a refresh is still putting the reader back where they were
     if (focusSel) { const i = $(focusSel); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
     fitNumbers();
     markScrollTables();
@@ -3136,8 +3137,45 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
   window.addEventListener('scroll', onScroll, { passive: true });
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => route({ keepScroll: true })); } catch { /* old browsers */ }
 
+  // ---------- scroll position kept across a page refresh ----------
+  // The page draws its content after loading the data (and some parts – maps, price history – later still), so the
+  // browser's own scroll restoration lands at the top. Instead the position is saved per page (sessionStorage, this tab
+  // only) while scrolling, and on a refresh it is put back once the page is tall enough – retried as late content
+  // arrives, for up to 6 seconds, and given up as soon as the reader scrolls, clicks or types.
+  const SCROLL_KEY = 'fv-scroll';
+  let restoreTo = null; // { y, until } while a restore is pending
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch { /* old browsers */ }
+  const saveScroll = () => {
+    if (restoreTo) return; // not while the old position is still being put back
+    try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ hash: location.hash || '#/', y: Math.round(window.scrollY) })); } catch { /* storage blocked */ }
+  };
+  let saveTimer;
+  window.addEventListener('scroll', () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveScroll, 150); }, { passive: true });
+  window.addEventListener('pagehide', saveScroll);
+  function tryRestore() {
+    if (!restoreTo) return;
+    if (Date.now() > restoreTo.until) { restoreTo = null; return; }
+    window.scrollTo(0, restoreTo.y);
+    // There: keep checking for a moment – hiding the deals ticker once scrolled shifts the page by its height.
+    if (Math.abs(window.scrollY - restoreTo.y) < 2 && !restoreTo.settle) {
+      restoreTo.settle = true; restoreTo.until = Math.min(restoreTo.until, Date.now() + 1200);
+      [80, 250, 600, 1100].forEach((ms) => setTimeout(tryRestore, ms));
+    }
+  }
+  const stopRestore = () => { restoreTo = null; };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, stopRestore, { passive: true }));
+  window.addEventListener('hashchange', stopRestore);
+  try {
+    const navEntry = performance.getEntriesByType('navigation')[0];
+    const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null');
+    if (navEntry && (navEntry.type === 'reload' || navEntry.type === 'back_forward') && saved && saved.hash === (location.hash || '#/') && saved.y > 0) {
+      restoreTo = { y: saved.y, until: Date.now() + 6000 };
+      if (window.ResizeObserver) new ResizeObserver(() => tryRestore()).observe(document.body);
+    }
+  } catch { /* storage blocked */ }
+
   // ---------- boot ----------
   applyChrome();
   $('#view').innerHTML = `<div class="loading">${t('loading')}</div>`;
-  load().then(() => route()).catch((e) => { console.error(e); $('#view').innerHTML = `<div class="empty">${t('loadError')}</div>`; });
+  load().then(() => { route(); tryRestore(); }).catch((e) => { console.error(e); $('#view').innerHTML = `<div class="empty">${t('loadError')}</div>`; });
 })();

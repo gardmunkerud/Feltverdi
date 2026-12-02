@@ -1101,7 +1101,7 @@
 
 
   // ----- Futures: price outlooks for oil and European gas, their effect on the shelf, and the gas pipelines -----
-  const FUT = { real: true }; // Futures price charts: history in real 2025 dollars (true) or nominal
+  const FUT = { real: false }; // Futures price charts: history in nominal dollars by default (false) or real 2025 dollars
   const MS_YEAR = 31556952000; // mean Gregorian year in ms
   const fyOf = (ms) => 1970 + ms / MS_YEAR; // a moment as a fractional year (the price charts' x axis)
   function viewFutures(el) {

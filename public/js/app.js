@@ -1303,8 +1303,8 @@
     // Gas: the axis stops at GAS_YMAX so the scenarios to 2050 are readable; the 2022 crisis peak (over 400 dollars per
     // boe in the peak month) runs off the top, and a label at the top edge says how high it went.
     const GAS_YMAX = 200;
-    // Left out of both price charts (still in the tables, the text and the value table): the National Budget's paths.
-    const CHART_SKIP = new Set(['nb']);
+    // Left out of both price charts (still in the tables, the text and the value table): the National Budget's paths and the World Bank's Brent forecast.
+    const CHART_SKIP = new Set(['nb', 'wb']); // wb: the World Bank's Brent forecast (oil chart)
     const gasOpts = opts('USD/boe', 0); gasOpts.scales.y.max = GAS_YMAX;
     const offScale = { id: 'futOffScale', afterDatasetsDraw(ch) {
       const ds = ch.data.datasets[0]; if (!ds || !ds.data.length) return;

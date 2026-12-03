@@ -1,5 +1,5 @@
 {
-  "_about": "Price scenarios for the Futures page. Curated by hand from the publications below; every number is quoted as published (unit and price basis given per series). Update when a new edition is published (IEA WEO each November, EIA AEO each spring, World Bank CMO April/October, ECB projections March/June/September/December, the Norwegian National Budget each October, OPEC WOO each summer, Rystad Energy's Oil Macro Scenarios and Global Energy Scenarios each autumn – public summaries only, as the full reports are for subscribers). Only the IEA Stated Policies Scenario (STEPS) is shown: the IEA's main scenario, built on adopted and announced policies, and closest to futures and the National Budget.",
+  "_about": "Price scenarios for the Futures page. Curated by hand from the publications below; every number is quoted as published (unit and price basis given per series). Update when a new edition is published (IEA WEO each November, EIA AEO each spring, World Bank CMO April/October, ECB projections March/June/September/December, the Norwegian National Budget each October, OPEC WOO each summer, Rystad Energy's Oil Macro Scenarios and Global Energy Scenarios each autumn – public summaries only, as the full reports are for subscribers). For oil only the IEA Stated Policies Scenario (STEPS) is shown: the IEA's main scenario, built on adopted and announced policies, and closest to futures and the National Budget. For gas the IEA's Current Policies (CPS) and Net Zero (NZE) scenarios are shown as well, with the UK government's three NBP assumptions (DESNZ, each January) and the IEA's US Henry Hub price as the onshore reference.",
   "updated": "2026-11-29",
   "oil": {
     "unit": "USD/bbl",
@@ -189,6 +189,252 @@
           ]
         ],
         "url": "https://www.iea.org/reports/world-energy-outlook-2026"
+      },
+      {
+        "id": "iea-cps",
+        "org": "IEA",
+        "scenario": {
+          "nb": "Dagens politikk (CPS)",
+          "en": "Current Policies (CPS)"
+        },
+        "pub": "World Energy Outlook 2026, tabell 2.2 (EU, importpris)",
+        "date": "2026-11",
+        "basis": "real2025",
+        "kind": "scenario",
+        "unit": "USD/MBtu",
+        "points": [
+          [
+            2025,
+            11.1
+          ],
+          [
+            2035,
+            9.4
+          ],
+          [
+            2050,
+            10.5
+          ]
+        ],
+        "url": "https://www.iea.org/reports/world-energy-outlook-2026",
+        "note": {
+          "nb": "Gassforbruket fortsetter å vokse og tar opp det meste av den nye LNG-en, så prisen holder seg rundt 10 dollar per MBtu.",
+          "en": "Gas use keeps growing and absorbs most of the new LNG, so prices stay around 10 dollars per MBtu."
+        }
+      },
+      {
+        "id": "iea-nze",
+        "org": "IEA",
+        "scenario": {
+          "nb": "Netto null 2050 (NZE)",
+          "en": "Net Zero 2050 (NZE)"
+        },
+        "pub": "World Energy Outlook 2026, tabell 2.2 (EU, importpris)",
+        "date": "2026-11",
+        "basis": "real2025",
+        "kind": "scenario",
+        "unit": "USD/MBtu",
+        "points": [
+          [
+            2025,
+            11.1
+          ],
+          [
+            2035,
+            4.2
+          ],
+          [
+            2050,
+            4
+          ]
+        ],
+        "url": "https://www.iea.org/reports/world-energy-outlook-2026",
+        "note": {
+          "nb": "Etterspørselen faller raskt; prisen settes av de billigste produsentene.",
+          "en": "Demand falls fast; prices are set by the cheapest producers."
+        }
+      },
+      {
+        "id": "desnz-a",
+        "org": "DESNZ",
+        "orgEn": "DESNZ",
+        "scenario": {
+          "nb": "Lav (A)",
+          "en": "Low (A)"
+        },
+        "pub": "Fossil Fuel Price Assumptions 2025, tabell 1 (britisk NBP, engrospris)",
+        "date": "2026-01",
+        "basis": "real2024",
+        "kind": "scenario",
+        "unit": "GBp/therm",
+        "fx": 1.278,
+        "points": [
+          [
+            2025,
+            77
+          ],
+          [
+            2026,
+            52
+          ],
+          [
+            2027,
+            44
+          ],
+          [
+            2030,
+            42
+          ],
+          [
+            2035,
+            37
+          ],
+          [
+            2040,
+            32
+          ],
+          [
+            2050,
+            32
+          ]
+        ],
+        "url": "https://www.gov.uk/government/publications/fossil-fuel-price-assumptions-2025",
+        "band": {
+          "group": "desnz",
+          "role": "low"
+        }
+      },
+      {
+        "id": "desnz-c",
+        "org": "DESNZ",
+        "orgEn": "DESNZ",
+        "scenario": {
+          "nb": "Høy (C)",
+          "en": "High (C)"
+        },
+        "pub": "Fossil Fuel Price Assumptions 2025, tabell 1 (britisk NBP, engrospris)",
+        "date": "2026-01",
+        "basis": "real2024",
+        "kind": "scenario",
+        "unit": "GBp/therm",
+        "fx": 1.278,
+        "points": [
+          [
+            2025,
+            121
+          ],
+          [
+            2026,
+            143
+          ],
+          [
+            2027,
+            124
+          ],
+          [
+            2030,
+            120
+          ],
+          [
+            2035,
+            114
+          ],
+          [
+            2040,
+            108
+          ],
+          [
+            2050,
+            108
+          ]
+        ],
+        "url": "https://www.gov.uk/government/publications/fossil-fuel-price-assumptions-2025",
+        "band": {
+          "group": "desnz",
+          "role": "high"
+        }
+      },
+      {
+        "id": "desnz-b",
+        "org": "DESNZ",
+        "orgEn": "DESNZ",
+        "scenario": {
+          "nb": "Sentral (B)",
+          "en": "Central (B)"
+        },
+        "pub": "Fossil Fuel Price Assumptions 2025, tabell 1 (britisk NBP, engrospris)",
+        "date": "2026-01",
+        "basis": "real2024",
+        "kind": "scenario",
+        "unit": "GBp/therm",
+        "fx": 1.278,
+        "points": [
+          [
+            2025,
+            94
+          ],
+          [
+            2026,
+            85
+          ],
+          [
+            2027,
+            73
+          ],
+          [
+            2030,
+            71
+          ],
+          [
+            2035,
+            69
+          ],
+          [
+            2040,
+            66
+          ],
+          [
+            2050,
+            66
+          ]
+        ],
+        "url": "https://www.gov.uk/government/publications/fossil-fuel-price-assumptions-2025",
+        "band": {
+          "group": "desnz",
+          "role": "mid"
+        }
+      },
+      {
+        "id": "iea-us",
+        "org": "IEA",
+        "scenario": {
+          "nb": "USA (Henry Hub), vedtatt politikk",
+          "en": "United States (Henry Hub), Stated Policies"
+        },
+        "pub": "World Energy Outlook 2026, tabell 2.2 (USA, innenlands engrospris)",
+        "date": "2026-11",
+        "basis": "real2025",
+        "kind": "reference",
+        "unit": "USD/MBtu",
+        "points": [
+          [
+            2025,
+            3.5
+          ],
+          [
+            2035,
+            4.1
+          ],
+          [
+            2050,
+            4.6
+          ]
+        ],
+        "url": "https://www.iea.org/reports/world-energy-outlook-2026",
+        "note": {
+          "nb": "Til sammenligning: gassprisen i USA. Forskjellen til Europa er i hovedsak kostnaden ved å gjøre gassen flytende, frakte den og gjøre den til gass igjen.",
+          "en": "For comparison: the US gas price. The gap to Europe is mainly the cost of liquefying, shipping and regasifying the gas."
+        }
       },
       {
         "id": "ecb",

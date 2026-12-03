@@ -792,7 +792,7 @@ i.mk.term-mark { width: 10px; height: 10px; }
 .fut-price { height: 420px; }
 .fut-price-head { align-items: flex-start; gap: 12px; }
 .fut-price-head h2 { margin-bottom: 2px; }
-@media (max-width: 560px) { .fut-price { height: 360px; } .fut-price-head .seg { margin-top: 4px; } .fut-price-head .seg button { font-size: 13px; padding: 7px 12px; } }
+@media (max-width: 560px) { .fut-price { height: 360px; } .fut-price.fut-price-gas { height: 520px; } .fut-price-head .seg { margin-top: 4px; } .fut-price-head .seg button { font-size: 13px; padding: 7px 12px; } }
 
 /* ===== Phones: polish (keep this block last so it wins) =====
    Tables use the full card width (edge-to-edge rows, like iOS lists), compact cells; tables that are still wider

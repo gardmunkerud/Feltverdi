@@ -392,15 +392,26 @@ test('futures: scenario data is sourced and consistent, pipelines include the ex
   const F = read('futures.json');
   for (const s of [...F.oil.series, ...F.gas.series]) {
     assert.ok(/^https:\/\//.test(s.url) && s.date && s.pub, `${s.id} needs url, date and publication`);
-    assert.ok(['real2025', 'real2027', 'nominal'].includes(s.basis), s.id);
-    assert.ok(['scenario', 'forecast', 'futures'].includes(s.kind), s.id);
+    assert.ok(['real2024', 'real2025', 'real2027', 'nominal'].includes(s.basis), s.id);
+    assert.ok(['scenario', 'forecast', 'futures', 'reference'].includes(s.kind), s.id);
+    assert.ok(['USD/bbl', 'USD/MBtu', 'EUR/MWh', 'GBp/therm', undefined].includes(s.unit), s.id + ' unit');
+    if (s.unit === 'GBp/therm') assert.ok(s.fx > 1 && s.fx < 2, s.id + ' needs its GBPUSD rate');
     const ys = s.points.map((p) => p[0]);
     assert.deepEqual(ys, [...ys].sort((a, b) => a - b), `${s.id} years in order`);
     assert.ok(s.points.every(([y, v]) => y >= 2025 && y <= 2050 && v > 0), s.id);
   }
-  // Only the IEA's main scenario (STEPS) is shown – WEO 2026 table 2.2: crude 68 / 75 / 70, EU gas 11.1 USD/MBtu in 2025.
-  const ieaIds = [...F.oil.series, ...F.gas.series].filter((s) => s.org === 'IEA').map((s) => s.id);
-  assert.deepEqual([...new Set(ieaIds)], ['iea-steps']);
+  // Oil: only the IEA's main scenario (STEPS). Gas: STEPS plus CPS and NZE, and the US price as a reference – WEO 2026
+  // table 2.2: crude 68 / 75 / 70; EU gas 11.1 in 2025, CPS 9.4 / 10.5 and NZE 4.2 / 4.0 in 2035 / 2050; US 4.1 / 4.6 (STEPS).
+  assert.deepEqual(F.oil.series.filter((s) => s.org === 'IEA').map((s) => s.id), ['iea-steps']);
+  const g = (id) => F.gas.series.find((s) => s.id === id);
+  assert.deepEqual(g('iea-cps').points, [[2025, 11.1], [2035, 9.4], [2050, 10.5]]);
+  assert.deepEqual(g('iea-nze').points, [[2025, 11.1], [2035, 4.2], [2050, 4.0]]);
+  assert.deepEqual(g('iea-us').points, [[2025, 3.5], [2035, 4.1], [2050, 4.6]]);
+  // DESNZ 2025 (NBP, p/therm, real 2024): low ≤ central ≤ high every year, and the band's low edge comes just before the high.
+  const [lo, hi, mid] = ['desnz-a', 'desnz-c', 'desnz-b'].map(g);
+  lo.points.forEach(([y, v], i) => assert.ok(v <= mid.points[i][1] && mid.points[i][1] <= hi.points[i][1] && y === hi.points[i][0], 'DESNZ ' + y));
+  assert.equal(F.gas.series.indexOf(hi), F.gas.series.indexOf(lo) + 1);
+  assert.equal(mid.points.find((p) => p[0] === 2050)[1], 66);
   assert.deepEqual(F.oil.series.find((s) => s.id === 'iea-steps').points, [[2025, 68], [2035, 75], [2050, 70]]);
   assert.equal(F.gas.series.find((s) => s.id === 'iea-steps').points[0][1], 11.1);
   const P = read('pipelines.json');

@@ -1,5 +1,5 @@
 {
-  "_about": "Price scenarios for the Futures page. Curated by hand from the publications below; every number is quoted as published (unit and price basis given per series). Update when a new edition is published (IEA WEO each November, EIA AEO each spring, World Bank CMO April/October, ECB projections March/June/September/December, the Norwegian National Budget each October, OPEC WOO each summer, Rystad Energy's Oil Macro Scenarios and Global Energy Scenarios each autumn – public summaries only, as the full reports are for subscribers). For oil only the IEA Stated Policies Scenario (STEPS) is shown: the IEA's main scenario, built on adopted and announced policies, and closest to futures and the National Budget. For gas the UK government's three NBP assumptions (DESNZ, each January) are shown as well, with the IEA's US Henry Hub price (STEPS) as the onshore reference.",
+  "_about": "Price scenarios for the Futures page. Curated by hand from the publications below; every number is quoted as published (unit and price basis given per series). Update when a new edition is published (IEA WEO each November, EIA AEO each spring, World Bank CMO April/October, ECB projections March/June/September/December, the Norwegian National Budget each October, OPEC WOO each summer, Rystad Energy's Oil Macro Scenarios and Global Energy Scenarios each autumn – public summaries only, as the full reports are for subscribers). For oil only the IEA Stated Policies Scenario (STEPS) is shown: the IEA's main scenario, built on adopted and announced policies, and closest to futures and the National Budget. For gas the UK government's three NBP assumptions (DESNZ, each January) are shown as well.",
   "updated": "2026-11-29",
   "oil": {
     "unit": "USD/bbl",
@@ -338,38 +338,6 @@
         "band": {
           "group": "desnz",
           "role": "mid"
-        }
-      },
-      {
-        "id": "iea-us",
-        "org": "IEA",
-        "scenario": {
-          "nb": "USA (Henry Hub), vedtatt politikk",
-          "en": "United States (Henry Hub), Stated Policies"
-        },
-        "pub": "World Energy Outlook 2026, tabell 2.2 (USA, innenlands engrospris)",
-        "date": "2026-11",
-        "basis": "real2025",
-        "kind": "reference",
-        "unit": "USD/MBtu",
-        "points": [
-          [
-            2025,
-            3.5
-          ],
-          [
-            2035,
-            4.1
-          ],
-          [
-            2050,
-            4.6
-          ]
-        ],
-        "url": "https://www.iea.org/reports/world-energy-outlook-2026",
-        "note": {
-          "nb": "Til sammenligning: gassprisen i USA. Forskjellen til Europa er i hovedsak kostnaden ved å gjøre gassen flytende, frakte den og gjøre den til gass igjen.",
-          "en": "For comparison: the US gas price. The gap to Europe is mainly the cost of liquefying, shipping and regasifying the gas."
         }
       },
       {

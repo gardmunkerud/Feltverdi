@@ -1122,13 +1122,12 @@
     const r0 = (v) => nf(v, 0); const r1 = (v) => nf(v, 1);
     // The table lists a band low, central, high (the chart needs the high edge right after the low one).
     const gasTableOrder = (list) => { const rank = { low: 0, mid: 1, high: 2 }; const out = list.filter((s) => !s.band); const at0 = list.findIndex((s) => s.band); const bands = list.filter((s) => s.band).sort((p, q) => rank[p.band.role] - rank[q.band.role]); out.splice(at0, 0, ...bands); return out; };
-    // The UK gas assumptions to 2050 and the gap to the US price (filled in only for the series that are in the data).
+    // The UK gas assumptions to 2050 (filled in only if they are in the data).
     const gasScen = () => {
       const g = (id, y) => { const s = byId(gas, id); const v = s && gasBoe(s, y); return v == null ? null : r0(v); };
       const out = [];
       if (g('desnz-b', 2030)) out.push(t('futGasDesnz', { b26: g('desnz-b', 2026), b30: g('desnz-b', 2030), b50: g('desnz-b', 2050), a50: g('desnz-a', 2050), c50: g('desnz-c', 2050), c26: g('desnz-c', 2026) }));
-      const us = byId(gas, 'iea-us'); const st = byId(gas, 'iea-steps');
-      if (us && st) out.push(t('futGasUs', { u35: r0(gasBoe(us, 2035)), u50: r0(gasBoe(us, 2050)), gap35: r0(gasBoe(st, 2035) - gasBoe(us, 2035)), gap50: r0(gasBoe(st, 2050) - gasBoe(us, 2050)), m35: r1(at(us, 2035)), m50: r1(at(us, 2050)) }));
+
       return out.join('');
     };
 
@@ -1242,7 +1241,7 @@
     // mid-year, since they are annual averages. Years a source does not give are bridged (the points are the data).
     const years = []; for (let y = 2000; y <= 2050; y++) years.push(y);
     const palette = { 'iea-steps': COLORS.accent, 'eia-cb': COLORS.ngl, wb: COLORS.text, ecb: COLORS.ink, nb: COLORS.neg,
-      'desnz-a': '#8b6fc9', 'desnz-b': '#7c5cc4', 'desnz-c': '#8b6fc9', 'iea-us': COLORS.text };
+      'desnz-a': '#8b6fc9', 'desnz-b': '#7c5cc4', 'desnz-c': '#8b6fc9' };
     const P = state.prices || null;
     const nowX = fyOf(Date.now());
     const histLine = (k, color) => {

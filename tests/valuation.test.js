@@ -400,12 +400,10 @@ test('futures: scenario data is sourced and consistent, pipelines include the ex
     assert.deepEqual(ys, [...ys].sort((a, b) => a - b), `${s.id} years in order`);
     assert.ok(s.points.every(([y, v]) => y >= 2025 && y <= 2050 && v > 0), s.id);
   }
-  // Only the IEA's main scenario (STEPS) as a European price path, plus its US price as a reference – WEO 2026 table 2.2:
-  // crude 68 / 75 / 70; EU gas 11.1 USD/MBtu in 2025; US 3.5 / 4.1 / 4.6.
+  // Only the IEA's main scenario (STEPS) – WEO 2026 table 2.2: crude 68 / 75 / 70; EU gas 11.1 USD/MBtu in 2025.
   assert.deepEqual(F.oil.series.filter((s) => s.org === 'IEA').map((s) => s.id), ['iea-steps']);
-  assert.deepEqual(F.gas.series.filter((s) => s.org === 'IEA').map((s) => s.id), ['iea-steps', 'iea-us']);
+  assert.deepEqual(F.gas.series.filter((s) => s.org === 'IEA').map((s) => s.id), ['iea-steps']);
   const g = (id) => F.gas.series.find((s) => s.id === id);
-  assert.deepEqual(g('iea-us').points, [[2025, 3.5], [2035, 4.1], [2050, 4.6]]);
   // DESNZ 2025 (NBP, p/therm, real 2024): low ≤ central ≤ high every year, and the band's low edge comes just before the high.
   const [lo, hi, mid] = ['desnz-a', 'desnz-c', 'desnz-b'].map(g);
   lo.points.forEach(([y, v], i) => assert.ok(v <= mid.points[i][1] && mid.points[i][1] <= hi.points[i][1] && y === hi.points[i][0], 'DESNZ ' + y));

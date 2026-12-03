@@ -1302,8 +1302,8 @@
     // Gas: the axis stops at GAS_YMAX so the scenarios to 2050 are readable; the 2022 crisis peak (over 400 dollars per
     // boe in the peak month) runs off the top, and a label at the top edge says how high it went.
     const GAS_YMAX = 200;
-    // Left out of the gas chart (still in the table, the text and the value table): the National Budget's gas path.
-    const GAS_CHART_SKIP = new Set(['nb']);
+    // Left out of both price charts (still in the tables, the text and the value table): the National Budget's paths.
+    const CHART_SKIP = new Set(['nb']);
     const gasOpts = opts('USD/boe', 0); gasOpts.scales.y.max = GAS_YMAX;
     const offScale = { id: 'futOffScale', afterDatasetsDraw(ch) {
       const ds = ch.data.datasets[0]; if (!ds || !ds.data.length) return;
@@ -1315,8 +1315,8 @@
       g.fillStyle = COLORS.text; g.fillText(txt, x - 6, ty); g.restore();
     } };
     if (window.Chart) {
-      charts.push(new Chart($('#c-fut-oil'), { type: 'line', data: { datasets: [histLine('b', COLORS.oil), ...oil.map((s) => line(s, (v) => v)), yours(() => state.a.brent)] }, options: opts('USD/bbl', 0), plugins: [todayLine] }));
-      charts.push(new Chart($('#c-fut-gas'), { type: 'line', data: { datasets: [histLine('g', COLORS.gas), ...gas.filter((s) => !GAS_CHART_SKIP.has(s.id)).map((s) => line(s, (v, x) => toUsdBoe(v, x.unit, x.fx))), yours((y) => gasUsd(V.gasEurAt({ ...V.DEFAULTS, ...state.a }, y)))] }, options: gasOpts, plugins: [todayLine, offScale] }));
+      charts.push(new Chart($('#c-fut-oil'), { type: 'line', data: { datasets: [histLine('b', COLORS.oil), ...oil.filter((s) => !CHART_SKIP.has(s.id)).map((s) => line(s, (v) => v)), yours(() => state.a.brent)] }, options: opts('USD/bbl', 0), plugins: [todayLine] }));
+      charts.push(new Chart($('#c-fut-gas'), { type: 'line', data: { datasets: [histLine('g', COLORS.gas), ...gas.filter((s) => !CHART_SKIP.has(s.id)).map((s) => line(s, (v, x) => toUsdBoe(v, x.unit, x.fx))), yours((y) => gasUsd(V.gasEurAt({ ...V.DEFAULTS, ...state.a }, y)))] }, options: gasOpts, plugins: [todayLine, offScale] }));
     }
     // Daily and monthly history: fetched the first time the page opens, then the page redraws with it.
     if (state.prices === undefined) {

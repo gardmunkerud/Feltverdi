@@ -1227,9 +1227,10 @@
       </div>
       ${E ? energyCard(E) : ''}
       ${F.energyOutlook ? energyOutlookCard(F.energyOutlook, E) : ''}
+      ${F.eiaCheck ? eiaCheckCard(F.eiaCheck) : ''}
       <div class="grid g-2 section-gap">
         <div class="card"><div class="card-head"><h2>${t('futSources')}</h2></div>
-          <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows, ...((F.energyOutlook || {}).series || [])].map((s) => [s.url + s.org, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
+          <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows, ...((F.energyOutlook || {}).series || []), ...(F.eiaCheck ? [F.eiaCheck.projection, F.eiaCheck.actual] : [])].map((s) => [s.url + s.org, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
           <p class="muted small">${t('futNote')}</p></div>
         <div class="card"><div class="card-head"><h2>${t('futEnergySrcTitle')}</h2></div><p class="muted small">${t('futEnergySrc')}</p></div>
       </div>
@@ -1340,6 +1341,7 @@
     drawDemandChart(F.demand);
     if (E) drawEnergyChart(E);
     if (F.energyOutlook) drawEnergyOutlook(F.energyOutlook, E);
+    if (F.eiaCheck) drawEiaCheck(F.eiaCheck);
   }
 
   const RYSTAD_COLOR = '#8b6fc9'; // Rystad Energy, the same in the demand and energy outlook charts
@@ -1417,6 +1419,57 @@
         dPeak: at(dnv, 2040), d60: at(dnv, 2060), fNow: C.dnvFossilNow, f50: C.dnvFossil2050, f60: C.dnvFossil2060, opec: C.opecGrowth2050, ry25: ry ? at(ry, 2025) : '–', ry50: ry ? at(ry, 2050) : '–', ryG: ry && at(ry, 2025) ? nf((at(ry, 2050) / at(ry, 2025) - 1) * 100, 0) : '–', ei: last ? nf(energyTotal(last), 0) : '–', eiY: last ? last.year : '' })}</ul>
       <p class="muted small">${t('futEODef')}</p>
     </div>`;
+  }
+  // Looking back: what the EIA expected in 2015 (International Energy Outlook 2016, history as of May 2015) against what
+  // happened (the EIA's own international statistics today). The EIA has since revised its history (2012: 549 then,
+  // 526 now – partly a new way of counting renewable power), so the projection is rebased: its growth from 2012 is
+  // applied to today's figure for 2012. Years between the published ones are interpolated at a constant growth rate.
+  const QBTU_EJ = 1.055056;
+  function eiaCheckData(C) {
+    const P = C.projection; const act = new Map(C.actual.points);
+    const base = P.points.find((p) => p[0] === P.base)[1]; const k = act.get(P.base) / base;
+    const pts = P.points.filter((p) => p[0] >= P.base).map(([y, v]) => [y, v * k]);
+    const at = (y) => { for (let i = 1; i < pts.length; i++) { const [y0, v0] = pts[i - 1]; const [y1, v1] = pts[i]; if (y >= y0 && y <= y1) return v0 * (v1 / v0) ** ((y - y0) / (y1 - y0)); } return null; };
+    const lastY = Math.max(...act.keys()); const endY = pts[pts.length - 1][0];
+    return { pts, at, act, lastY, endY, raw: P.points, k };
+  }
+  function eiaCheckCard(C) {
+    const D = eiaCheckData(C); const ej = (q) => nf(q * QBTU_EJ, 0);
+    const pLast = D.at(D.lastY); const aLast = D.act.get(D.lastY);
+    const grow = (a, b, n) => pct(((b / a) ** (1 / n) - 1) * 100, 1);
+    const v = { y: D.lastY, end: D.endY, pEnd: ej(D.at(D.endY)), pLast: ej(pLast), aLast: ej(aLast), miss: nf((pLast / aLast - 1) * 100, 0),
+      gP: grow(D.at(2015), D.at(D.endY), D.endY - 2015), gA: grow(D.act.get(2015), aLast, D.lastY - 2015),
+      a19: ej(D.act.get(2019)), a20: ej(D.act.get(2020)), p20: ej(D.at(2020)), raw12: nf(C.projection.points.find((p) => p[0] === 2012)[1], 0), now12: nf(D.act.get(2012), 0),
+      rawEnd: ej(C.projection.points.find((p) => p[0] === D.endY)[1]) };
+    return `<div class="card section-gap">
+      <div class="card-head"><h2>${t('futEia')}</h2><span class="muted">${t('futEiaSub')}</span></div>
+      <div class="kpis k3 fut-eia-kpis">
+        <div class="kpi"><div class="l">${t('futEiaKP', v.y)}</div><div class="v">${v.pLast} EJ</div><div class="s">${t('futEiaKPs', v.end, v.pEnd)}</div></div>
+        <div class="kpi"><div class="l">${t('futEiaKA', v.y)}</div><div class="v">${v.aLast} EJ</div><div class="s">${t('futEiaKAs')}</div></div>
+        <div class="kpi hl"><div class="l">${t('futEiaKM')}</div><div class="v">+${v.miss} %</div><div class="s">${t('futEiaKMs', v.y)}</div></div>
+      </div>
+      <div class="chart-box" style="height:340px"><canvas id="c-fut-eia"></canvas></div>
+      <ul class="fut-points">${t('futEiaPoints', v)}</ul>
+      <p class="muted small">${t('futEiaDef', v)}</p>
+    </div>`;
+  }
+  function drawEiaCheck(C) {
+    const cv = $('#c-fut-eia');
+    if (!cv || !window.Chart) return;
+    const D = eiaCheckData(C);
+    const years = []; for (let y = C.actual.points[0][0]; y <= D.endY; y++) years.push(y);
+    const pubYears = new Set(D.pts.map((p) => p[0]));
+    charts.push(new Chart(cv, {
+      type: 'line',
+      data: { labels: years, datasets: [
+        { label: t('futEiaAct'), data: years.map((y) => (D.act.has(y) ? D.act.get(y) * QBTU_EJ : null)), borderColor: COLORS.ink, backgroundColor: COLORS.ink, borderWidth: 2.4, pointRadius: 0, tension: 0.15 },
+        { label: t('futEiaProj'), data: years.map((y) => { const p = D.at(y); return p == null ? null : p * QBTU_EJ; }), borderColor: COLORS.accent, backgroundColor: COLORS.accent, borderDash: [6, 4], borderWidth: 2.2, tension: 0,
+          pointRadius: years.map((y) => (pubYears.has(y) ? 4 : 0)) },
+      ] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        scales: { x: { grid: { display: false }, ticks: yearTicks() }, y: { suggestedMin: 420, title: { display: true, text: 'EJ' }, ticks: { callback: (x) => nf(x) } } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)} EJ`) } } } },
+    }));
   }
   // Year axis for every chart with years along the bottom: round years only (every 1, 2, 5, 10, 20 … years), flat,
   // at most 6 labels on a phone and 12 on a wider screen, so labels never crowd, tilt or land on odd years.

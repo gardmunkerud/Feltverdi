@@ -158,6 +158,8 @@ main { padding: 40px 22px 90px; outline: none; }
 /* KPI tiles */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .kpis.k6 { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.kpis.k3 { grid-template-columns: repeat(3, 1fr); }
+.fut-eia-kpis { margin-bottom: 16px; }
 .kpis.k6 .kpi { padding: 20px 16px 18px; }
 .kpi { background: var(--surface); border-radius: var(--radius); padding: 22px 22px 20px; min-width: 0; }
 /* Label, number and subtext line up across a row even when a label wraps (subgrid; older browsers just stack) */
@@ -554,7 +556,7 @@ th .info { text-transform: none; letter-spacing: 0; }
 }
 @media (max-width: 900px) {
   .g-2, .g-3, .g-map { grid-template-columns: 1fr; }
-  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpis, .kpis.k3 { grid-template-columns: repeat(2, 1fr); }
   .nav { display: none; }
   .top-actions { margin-left: auto; }
   .map { height: 360px; }

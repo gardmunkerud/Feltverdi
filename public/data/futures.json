@@ -644,5 +644,122 @@
       "dnvFossil2060": 40,
       "opecGrowth2050": 23
     }
+  },
+  "eiaCheck": {
+    "unit": "quad Btu",
+    "projection": {
+      "org": "EIA",
+      "pub": "International Energy Outlook 2016, tabell A1 (referansebane, samlet energiforbruk i verden)",
+      "date": "2016-05",
+      "historyAsOf": "2015-05",
+      "url": "https://www.eia.gov/outlooks/ieo/pdf/0484(2016).pdf",
+      "points": [
+        [
+          2011,
+          540.5
+        ],
+        [
+          2012,
+          549.3
+        ],
+        [
+          2020,
+          628.9
+        ],
+        [
+          2025,
+          673.9
+        ]
+      ],
+      "base": 2012
+    },
+    "actual": {
+      "org": "EIA",
+      "pub": "International Energy Statistics (serie INTL.44-2-WORL-QBTU.A, samlet energiforbruk i verden)",
+      "date": "2026-03",
+      "url": "https://www.eia.gov/international/data/world/total-energy/total-energy-consumption",
+      "points": [
+        [
+          2005,
+          444.8
+        ],
+        [
+          2006,
+          459.1
+        ],
+        [
+          2007,
+          472
+        ],
+        [
+          2008,
+          477.6
+        ],
+        [
+          2009,
+          471.8
+        ],
+        [
+          2010,
+          503.2
+        ],
+        [
+          2011,
+          516.6
+        ],
+        [
+          2012,
+          526.1
+        ],
+        [
+          2013,
+          534.4
+        ],
+        [
+          2014,
+          538.3
+        ],
+        [
+          2015,
+          538.5
+        ],
+        [
+          2016,
+          544.1
+        ],
+        [
+          2017,
+          549.3
+        ],
+        [
+          2018,
+          562.2
+        ],
+        [
+          2019,
+          570.5
+        ],
+        [
+          2020,
+          546.5
+        ],
+        [
+          2021,
+          573
+        ],
+        [
+          2022,
+          579.3
+        ],
+        [
+          2023,
+          592
+        ],
+        [
+          2024,
+          606
+        ]
+      ]
+    }
   }
 }

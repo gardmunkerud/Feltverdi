@@ -5,8 +5,8 @@
  "baseline": 1.09,
  "n": 20,
  "typical": {
-  "irr": 0.056,
-  "be8": 73,
+  "irr": 0.058,
+  "be8": 72,
   "n": 21
  },
  "metrics": {
@@ -43,7 +43,7 @@
    "perFlowing": 30221,
    "perBoe": 19.32,
    "perBoePctBrent": 28,
-   "hindsightValue": 163,
+   "hindsightValue": 164,
    "finds": [
     {
      "id": "est:Brage area 2C",
@@ -51,10 +51,10 @@
      "share": 33.8434,
      "estimated": true,
      "mmboe": 16.9,
-     "valueUsdM": 79
+     "valueUsdM": 80
     }
    ],
-   "findsValueUsdM": 79,
+   "findsValueUsdM": 80,
    "otherValueUsdM": 26,
    "otherNote": {
     "nb": "Fjerningsavtalen på Brage (95 % av andelens fjerningskostnad dekkes av tidligere eier, inntil 2 260 mill. kroner før skatt)",
@@ -156,9 +156,9 @@
      ]
     ]
    },
-   "ratio": 1.17,
+   "ratio": 1.16,
    "reserveGrowth": 1,
-   "relative": 1.07,
+   "relative": 1.06,
    "estDisc": [
     {
      "id": "est:Brage area 2C",
@@ -184,7 +184,7 @@
     }
    ],
    "ref": {
-    "irr": 0.012,
+    "irr": 0.014,
     "be8": 77
    }
   },
@@ -221,7 +221,7 @@
        "share": 20,
        "pg": 0.3,
        "meanMmboe": 100,
-       "ifFoundUsdM": 73,
+       "ifFoundUsdM": 74,
        "valueUsdM": 19,
        "note": null
       },
@@ -453,38 +453,38 @@
    "perFlowing": 35955,
    "perBoe": 12.26,
    "perBoePctBrent": 17.8,
-   "hindsightValue": 3462,
+   "hindsightValue": 3487,
    "finds": [
     {
      "id": "37817141",
      "name": "Slagugle",
      "share": 80,
      "mmboe": 37.8,
-     "valueUsdM": 162
+     "valueUsdM": 163
     },
     {
      "id": "44066",
      "name": "2/4-17 Tjalve",
      "share": 35.112,
      "mmboe": 3.1,
-     "valueUsdM": 8
+     "valueUsdM": 9
     },
     {
      "id": "5490430",
      "name": "Corvus",
      "share": 2.583,
      "mmboe": 0.9,
-     "valueUsdM": 3
+     "valueUsdM": 4
     },
     {
      "id": "29491636",
      "name": "Carmen",
      "share": 27.91,
      "mmboe": 1.7,
-     "valueUsdM": 3
+     "valueUsdM": 4
     }
    ],
-   "findsValueUsdM": 178,
+   "findsValueUsdM": 179,
    "taxInheritedUsdM": 60,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -497,12 +497,12 @@
      ]
     ]
    },
-   "ratio": 1.28,
+   "ratio": 1.27,
    "reserveGrowth": 1,
    "relative": 1.17,
    "ref": {
-    "irr": -0.027,
-    "be8": 81
+    "irr": -0.017,
+    "be8": 80
    }
   },
   "2026-kistos-var-ringhorne": {
@@ -553,7 +553,7 @@
    "reserveGrowth": 1,
    "relative": 0.56,
    "ref": {
-    "irr": 0.151,
+    "irr": 0.152,
     "be8": 51
    }
   },
@@ -576,8 +576,8 @@
    "perFlowing": 72895,
    "perBoe": 15.77,
    "perBoePctBrent": 22.8,
-   "hindsightValue": 1648,
-   "ducValueUsdM": 1448,
+   "hindsightValue": 1666,
+   "ducValueUsdM": 1466,
    "taxInheritedUsdM": 0,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -610,22 +610,22 @@
      ]
     ]
    },
-   "ratio": 1.65,
+   "ratio": 1.63,
    "reserveGrowth": null,
    "shareDeal": {
-    "varModelUsdM": 8791,
+    "varModelUsdM": 8881,
     "varMarketEvUsdM": 14705,
     "varMarketCapUsdM": 11317,
     "varNibdUsdM": 3388,
-    "k": 0.598,
-    "priceInModelUsdM": 1625,
+    "k": 0.604,
+    "priceInModelUsdM": 1642,
     "ratio": 0.99
    },
    "extProb": 0.5,
-   "ducBaseUsdM": 1418,
-   "ducExtUsdM": 1478,
+   "ducBaseUsdM": 1434,
+   "ducExtUsdM": 1499,
    "ref": {
-    "irr": -0.045,
+    "irr": -0.043,
     "be8": 91
    },
    "relative": 0.99
@@ -654,7 +654,7 @@
    "perFlowing": 37090,
    "perBoe": 34.43,
    "perBoePctBrent": 49.9,
-   "hindsightValue": 182,
+   "hindsightValue": 185,
    "finds": [
     {
      "id": "est:Sierra Solberg Rodrigues",
@@ -662,7 +662,7 @@
      "share": 49,
      "estimated": true,
      "mmboe": 24.5,
-     "valueUsdM": 99
+     "valueUsdM": 102
     },
     {
      "id": "40915842",
@@ -672,7 +672,7 @@
      "valueUsdM": 44
     }
    ],
-   "findsValueUsdM": 143,
+   "findsValueUsdM": 146,
    "taxInheritedUsdM": 1,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -733,9 +733,9 @@
      ]
     ]
    },
-   "ratio": 0.6,
+   "ratio": 0.59,
    "reserveGrowth": 1,
-   "relative": 0.55,
+   "relative": 0.54,
    "estDisc": [
     {
      "id": "est:Sierra Solberg Rodrigues",
@@ -761,8 +761,8 @@
     }
    ],
    "ref": {
-    "irr": 0.163,
-    "be8": 49
+    "irr": 0.166,
+    "be8": 48
    }
   },
   "2026-var-dno-swap": {
@@ -884,17 +884,17 @@
    "perFlowing": 47315,
    "perBoe": 7.87,
    "perBoePctBrent": 11.4,
-   "hindsightValue": 243,
+   "hindsightValue": 244,
    "finds": [
     {
      "id": "42002520",
      "name": "Vidsyn",
      "share": 25,
      "mmboe": 8.8,
-     "valueUsdM": 31
+     "valueUsdM": 32
     }
    ],
-   "findsValueUsdM": 31,
+   "findsValueUsdM": 32,
    "taxInheritedUsdM": 4,
    "taxPositionUsdM": 0,
    "sanctioned": {
@@ -905,11 +905,11 @@
     "pvUsdM": 0,
     "rows": []
    },
-   "ratio": 1.44,
+   "ratio": 1.43,
    "reserveGrowth": 0.5,
-   "relative": 1.32,
+   "relative": 1.31,
    "ref": {
-    "irr": 0.012,
+    "irr": 0.013,
     "be8": 84
    }
   },
@@ -918,8 +918,8 @@
    "swap": true,
    "buyer": "Aker BP",
    "swapGivesUsdM": 123,
-   "swapGetsUsdM": 178,
-   "ratio": 0.69,
+   "swapGetsUsdM": 183,
+   "ratio": 0.67,
    "legs": [
     {
      "from": "Aker BP",
@@ -956,21 +956,21 @@
        "name": "Grosbeak",
        "share": 19,
        "mmboe": 20.1,
-       "valueUsdM": 90
+       "valueUsdM": 92
       },
       {
        "id": "38216372",
        "name": "Røver Nord",
        "share": 19,
        "mmboe": 8.3,
-       "valueUsdM": 39
+       "valueUsdM": 40
       },
       {
        "id": "39280996",
        "name": "Toppand",
        "share": 19,
        "mmboe": 6.9,
-       "valueUsdM": 31
+       "valueUsdM": 32
       },
       {
        "id": "37704421",
@@ -980,28 +980,28 @@
        "valueUsdM": 5
       }
      ],
-     "findsValueUsdM": 165,
+     "findsValueUsdM": 169,
      "prospects": [
       {
        "name": "P2343 (UK, Omega Alfa)",
        "share": 38.16,
        "pg": 0.6,
        "meanMmboe": 20,
-       "ifFoundUsdM": 22,
-       "valueUsdM": 13,
+       "ifFoundUsdM": 23,
+       "valueUsdM": 14,
        "note": "cross-border appraisal; size not disclosed"
       }
      ],
-     "prospectsValueUsdM": 13,
+     "prospectsValueUsdM": 14,
      "prodKboed": 0,
      "remMmboe": 0,
-     "hindsightValue": 178,
+     "hindsightValue": 183,
      "taxInheritedUsdM": 0
     }
    ],
    "brent": 69.04,
    "items": [],
-   "relative": 0.69
+   "relative": 0.67
   },
   "2025-dno-akerbp-swap": {
    "year": 2025,
@@ -1090,8 +1090,8 @@
    "swap": true,
    "buyer": "JAPEX",
    "swapGivesUsdM": 55,
-   "swapGetsUsdM": 56,
-   "ratio": 0.99,
+   "swapGetsUsdM": 57,
+   "ratio": 0.97,
    "legs": [
     {
      "from": "Aker BP",
@@ -1120,7 +1120,7 @@
      "prospectsValueUsdM": 0,
      "prodKboed": 0,
      "remMmboe": 5.5,
-     "hindsightValue": 56,
+     "hindsightValue": 57,
      "taxInheritedUsdM": 2
     },
     {
@@ -1171,7 +1171,7 @@
      "remMmboe": 1.3
     }
    ],
-   "relative": 0.99
+   "relative": 0.97
   },
   "2025-dno-sval": {
    "year": 2025,
@@ -1349,21 +1349,21 @@
    "perFlowing": 24288,
    "perBoe": 11.1,
    "perBoePctBrent": 16.1,
-   "hindsightValue": 1497,
+   "hindsightValue": 1506,
    "finds": [
+    {
+     "id": "42002520",
+     "name": "Vidsyn",
+     "share": 17.5,
+     "mmboe": 6.2,
+     "valueUsdM": 21
+    },
     {
      "id": "42002495",
      "name": "Ringhorne Nord",
      "share": 15,
      "mmboe": 5,
      "valueUsdM": 21
-    },
-    {
-     "id": "42002520",
-     "name": "Vidsyn",
-     "share": 17.5,
-     "mmboe": 6.2,
-     "valueUsdM": 20
     },
     {
      "id": "17826500",
@@ -1402,7 +1402,7 @@
      "undeveloped": true
     }
    ],
-   "findsValueUsdM": 66,
+   "findsValueUsdM": 67,
    "taxInheritedUsdM": 39,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -1415,7 +1415,7 @@
      ],
      [
       2027,
-      1.9
+      1.89
      ],
      [
       2028,
@@ -1439,7 +1439,7 @@
      ],
      [
       2033,
-      1.31
+      1.32
      ],
      [
       2034,
@@ -1495,7 +1495,7 @@
      ],
      [
       2047,
-      0.58
+      0.59
      ],
      [
       2048,
@@ -1523,7 +1523,7 @@
      ],
      [
       2054,
-      0.07
+      0.18
      ],
      [
       2055,
@@ -1535,7 +1535,7 @@
      ],
      [
       2057,
-      0.05
+      0.07
      ]
     ]
    },
@@ -1543,7 +1543,7 @@
    "reserveGrowth": 1.05,
    "relative": 1.01,
    "ref": {
-    "irr": 0.042,
+    "irr": 0.045,
     "be8": 71
    }
   },
@@ -1551,9 +1551,9 @@
    "year": 2024,
    "swap": true,
    "buyer": "Equinor",
-   "swapGivesUsdM": 694,
-   "swapGetsUsdM": 459,
-   "ratio": 1.51,
+   "swapGivesUsdM": 696,
+   "swapGetsUsdM": 463,
+   "ratio": 1.5,
    "legs": [
     {
      "from": "Petoro",
@@ -1578,15 +1578,15 @@
        "name": "Noatun",
        "share": 7.5,
        "mmboe": 5.8,
-       "valueUsdM": 15
+       "valueUsdM": 16
       }
      ],
-     "findsValueUsdM": 15,
+     "findsValueUsdM": 16,
      "prospects": [],
      "prospectsValueUsdM": 0,
      "prodKboed": 16.1,
      "remMmboe": 77.3,
-     "hindsightValue": 459,
+     "hindsightValue": 463,
      "taxInheritedUsdM": 12
     },
     {
@@ -1669,7 +1669,7 @@
      "prospectsValueUsdM": 0,
      "prodKboed": 16.5,
      "remMmboe": 60.6,
-     "hindsightValue": 694,
+     "hindsightValue": 696,
      "taxInheritedUsdM": 11
     }
    ],
@@ -1697,7 +1697,7 @@
      "remMmboe": 20.7
     }
    ],
-   "relative": 1.51
+   "relative": 1.5
   },
   "2023-harbour-wintershalldea": {
    "year": 2023,
@@ -1904,21 +1904,21 @@
    "perFlowing": 38142,
    "perBoe": 12.01,
    "perBoePctBrent": 14.5,
-   "hindsightValue": 6390,
+   "hindsightValue": 6427,
    "finds": [
     {
      "id": "5071896",
      "name": "Noatun",
      "share": 45,
      "mmboe": 34.6,
-     "valueUsdM": 85
+     "valueUsdM": 88
     },
     {
      "id": "42147289",
      "name": "Adriana Sabina",
      "share": 40,
      "mmboe": 23.8,
-     "valueUsdM": 76
+     "valueUsdM": 79
     },
     {
      "id": "36998822",
@@ -1932,7 +1932,7 @@
      "name": "Kaneljo",
      "share": 30,
      "mmboe": 12,
-     "valueUsdM": 39
+     "valueUsdM": 41
     },
     {
      "id": "40915842",
@@ -1970,21 +1970,21 @@
      "valueUsdM": 8
     },
     {
+     "id": "41691090",
+     "name": "Obelix",
+     "share": 10,
+     "mmboe": 3.3,
+     "valueUsdM": 2
+    },
+    {
      "id": "36997934",
      "name": "Iving",
      "share": 6.5,
      "mmboe": 0.7,
      "valueUsdM": 2
-    },
-    {
-     "id": "41691090",
-     "name": "Obelix",
-     "share": 10,
-     "mmboe": 3.3,
-     "valueUsdM": 1
     }
    ],
-   "findsValueUsdM": 338,
+   "findsValueUsdM": 347,
    "taxInheritedUsdM": 350,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -2049,11 +2049,11 @@
      ],
      [
       2038,
-      2.13
+      2.12
      ],
      [
       2039,
-      2.1
+      2.09
      ],
      [
       2040,
@@ -2061,7 +2061,7 @@
      ],
      [
       2041,
-      1.55
+      1.68
      ],
      [
       2042,
@@ -2081,11 +2081,11 @@
      ],
      [
       2046,
-      1.42
+      1.41
      ],
      [
       2047,
-      1.3
+      1.4
      ],
      [
       2048,
@@ -2093,15 +2093,15 @@
      ],
      [
       2049,
-      1.22
-     ],
-     [
-      2050,
       1.21
      ],
      [
+      2050,
+      1.2
+     ],
+     [
       2051,
-      1.19
+      1.2
      ],
      [
       2052,
@@ -2121,15 +2121,15 @@
      ],
      [
       2056,
-      0.53
+      1.15
      ],
      [
       2057,
-      0.42
+      0.52
      ],
      [
       2058,
-      0.29
+      0.3
      ],
      [
       2059,
@@ -2185,8 +2185,8 @@
    "reserveGrowth": 1.15,
    "relative": 0.99,
    "ref": {
-    "irr": 0.056,
-    "be8": 73
+    "irr": 0.058,
+    "be8": 72
    }
   },
   "2023-var-neptune": {
@@ -2289,7 +2289,7 @@
    "perFlowing": 40096,
    "perBoe": 8.99,
    "perBoePctBrent": 10.9,
-   "hindsightValue": 2587,
+   "hindsightValue": 2613,
    "finds": [
     {
      "id": "37086976",
@@ -2303,28 +2303,28 @@
      "name": "Ofelia",
      "share": 40,
      "mmboe": 18.1,
-     "valueUsdM": 69
+     "valueUsdM": 70
     },
     {
      "id": "5071896",
      "name": "Noatun",
      "share": 22.5,
      "mmboe": 17.3,
-     "valueUsdM": 42
+     "valueUsdM": 44
     },
     {
      "id": "5818175",
      "name": "Grosbeak",
      "share": 10,
      "mmboe": 10.6,
-     "valueUsdM": 38
+     "valueUsdM": 39
     },
     {
      "id": "42002485",
      "name": "Mulder",
      "share": 15,
      "mmboe": 2,
-     "valueUsdM": 6
+     "valueUsdM": 7
     },
     {
      "id": "43886",
@@ -2341,7 +2341,7 @@
      "valueUsdM": 1
     }
    ],
-   "findsValueUsdM": 233,
+   "findsValueUsdM": 237,
    "taxInheritedUsdM": 147,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -2390,12 +2390,12 @@
      ]
     ]
    },
-   "ratio": 0.96,
+   "ratio": 0.95,
    "reserveGrowth": 1.11,
-   "relative": 0.88,
+   "relative": 0.87,
    "ref": {
-    "irr": 0.09,
-    "be8": 61
+    "irr": 0.092,
+    "be8": 60
    }
   },
   "2022-okea-wintershalldea": {
@@ -2500,8 +2500,8 @@
    "swap": true,
    "merger": true,
    "buyer": "Aker BP",
-   "swapGivesUsdM": 4314,
-   "swapGetsUsdM": 3968,
+   "swapGivesUsdM": 4318,
+   "swapGetsUsdM": 3974,
    "ratio": 1.09,
    "legs": [
     {
@@ -2679,7 +2679,7 @@
        "name": "Kaneljo",
        "share": 30.1,
        "mmboe": 12.1,
-       "valueUsdM": 36
+       "valueUsdM": 38
       },
       {
        "id": "23761885",
@@ -2738,12 +2738,12 @@
        "valueUsdM": 1
       }
      ],
-     "findsValueUsdM": 76,
+     "findsValueUsdM": 78,
      "prospects": [],
      "prospectsValueUsdM": 0,
      "prodKboed": 89.8,
      "remMmboe": 330.2,
-     "hindsightValue": 2877,
+     "hindsightValue": 2881,
      "taxInheritedUsdM": 408
     },
     {
@@ -2830,7 +2830,7 @@
        "name": "Lupa",
        "share": 28.5,
        "mmboe": 31.4,
-       "valueUsdM": 67
+       "valueUsdM": 71
       },
       {
        "id": "25288497",
@@ -2851,7 +2851,7 @@
        "name": "Neiden",
        "share": 31.35,
        "mmboe": 6.9,
-       "valueUsdM": 16
+       "valueUsdM": 17
       },
       {
        "id": "17196400",
@@ -2872,7 +2872,7 @@
        "name": "Iving",
        "share": 23.37,
        "mmboe": 2.6,
-       "valueUsdM": 6
+       "valueUsdM": 7
       },
       {
        "id": "34750020",
@@ -2910,12 +2910,12 @@
        "valueUsdM": 0
       }
      ],
-     "findsValueUsdM": 344,
+     "findsValueUsdM": 348,
      "prospects": [],
      "prospectsValueUsdM": 0,
      "prodKboed": 110.2,
      "remMmboe": 355,
-     "hindsightValue": 3968,
+     "hindsightValue": 3974,
      "taxInheritedUsdM": 246
     }
    ],
@@ -3280,14 +3280,14 @@
    "perFlowing": 20766,
    "perBoe": 8.6,
    "perBoePctBrent": 12.2,
-   "hindsightValue": 2074,
+   "hindsightValue": 2076,
    "finds": [
     {
      "id": "36998822",
      "name": "Bergknapp",
      "share": 30,
      "mmboe": 9.2,
-     "valueUsdM": 27
+     "valueUsdM": 28
     },
     {
      "id": "38748600",
@@ -3305,7 +3305,7 @@
      "undeveloped": true
     }
    ],
-   "findsValueUsdM": 32,
+   "findsValueUsdM": 33,
    "taxInheritedUsdM": 301,
    "taxPositionUsdM": 0,
    "synergy": {
@@ -3414,7 +3414,7 @@
      ],
      [
       2047,
-      0.15
+      0.16
      ],
      [
       2048,
@@ -3498,7 +3498,7 @@
    "perFlowing": null,
    "perBoe": 12.7,
    "perBoePctBrent": 30,
-   "hindsightValue": 231,
+   "hindsightValue": 232,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 83,
@@ -3569,7 +3569,7 @@
      ],
      [
       2036,
-      0.14
+      0.13
      ],
      [
       2037,
@@ -3577,7 +3577,7 @@
      ],
      [
       2038,
-      0.13
+      0.12
      ],
      [
       2039,
@@ -3650,15 +3650,19 @@
      [
       2056,
       0.02
+     ],
+     [
+      2057,
+      0.02
      ]
     ]
    },
-   "ratio": 1.67,
+   "ratio": 1.66,
    "reserveGrowth": 1.04,
-   "relative": 1.53,
+   "relative": 1.52,
    "ref": {
-    "irr": -0.005,
-    "be8": 145
+    "irr": -0.003,
+    "be8": 144
    }
   },
   "2019-var-exxonmobil": {
@@ -3855,7 +3859,7 @@
    "perFlowing": 28620,
    "perBoe": 10.75,
    "perBoePctBrent": 16.8,
-   "hindsightValue": 5669,
+   "hindsightValue": 5676,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 632,
@@ -3898,7 +3902,7 @@
      ],
      [
       2028,
-      3.29
+      3.28
      ],
      [
       2029,
@@ -3910,11 +3914,11 @@
      ],
      [
       2031,
-      3.1
+      3.09
      ],
      [
       2032,
-      3.05
+      3.04
      ],
      [
       2033,
@@ -3938,7 +3942,7 @@
      ],
      [
       2038,
-      2.85
+      2.84
      ],
      [
       2039,
@@ -3950,11 +3954,11 @@
      ],
      [
       2041,
-      2.79
+      2.78
      ],
      [
       2042,
-      2.05
+      2.77
      ],
      [
       2043,
@@ -3990,7 +3994,7 @@
      ],
      [
       2051,
-      1.58
+      1.86
      ],
      [
       2052,
@@ -3998,7 +4002,7 @@
      ],
      [
       2053,
-      1.44
+      1.57
      ],
      [
       2054,
@@ -4169,7 +4173,7 @@
    "perFlowing": 77227,
    "perBoe": 12.2,
    "perBoePctBrent": 19.1,
-   "hindsightValue": 396,
+   "hindsightValue": 397,
    "finds": [
     {
      "id": "23286464",
@@ -4285,7 +4289,7 @@
      ],
      [
       2044,
-      0.16
+      0.15
      ],
      [
       2045,
@@ -4325,7 +4329,7 @@
      ],
      [
       2054,
-      0.1
+      0.11
      ],
      [
       2055,
@@ -4333,7 +4337,7 @@
      ],
      [
       2056,
-      0.01
+      0.1
      ],
      [
       2057,
@@ -4345,21 +4349,21 @@
      ]
     ]
    },
-   "ratio": 2.27,
+   "ratio": 2.26,
    "reserveGrowth": 1.1,
-   "relative": 2.08,
+   "relative": 2.07,
    "ref": {
-    "irr": -0.03,
-    "be8": 185
+    "irr": -0.029,
+    "be8": 184
    }
   },
   "2018-var-energi-formed": {
    "year": 2018,
    "swap": true,
    "buyer": "Eni",
-   "swapGivesUsdM": 1772,
-   "swapGetsUsdM": 547,
-   "ratio": 3.24,
+   "swapGivesUsdM": 1774,
+   "swapGetsUsdM": 549,
+   "ratio": 3.23,
    "legs": [
     {
      "from": "Eni",
@@ -4545,7 +4549,7 @@
        "name": "Alke Sør",
        "share": 12.16,
        "mmboe": 7.3,
-       "valueUsdM": 15
+       "valueUsdM": 16
       },
       {
        "id": "29447699",
@@ -4580,15 +4584,15 @@
        "name": "2/4-17 Tjalve",
        "share": 3.766,
        "mmboe": 0.3,
-       "valueUsdM": 0
+       "valueUsdM": 1
       }
      ],
-     "findsValueUsdM": 47,
+     "findsValueUsdM": 48,
      "prospects": [],
      "prospectsValueUsdM": 0,
      "prodKboed": 37.5,
      "remMmboe": 110.5,
-     "hindsightValue": 1772,
+     "hindsightValue": 1774,
      "taxInheritedUsdM": 464
     },
     {
@@ -4684,7 +4688,7 @@
        "name": "Noatun",
        "share": 3.48,
        "mmboe": 2.7,
-       "valueUsdM": 4
+       "valueUsdM": 5
       },
       {
        "id": "22506411",
@@ -4706,7 +4710,7 @@
      "prospectsValueUsdM": 0,
      "prodKboed": 32.6,
      "remMmboe": 106.3,
-     "hindsightValue": 547,
+     "hindsightValue": 549,
      "taxInheritedUsdM": 320
     }
    ],
@@ -4944,7 +4948,7 @@
      "remMmboe": 0
     }
    ],
-   "relative": 3.24
+   "relative": 3.23
   },
   "2018-akerbp-total": {
    "year": 2018,
@@ -4980,7 +4984,7 @@
    "perFlowing": null,
    "perBoe": null,
    "perBoePctBrent": null,
-   "hindsightValue": 240,
+   "hindsightValue": 241,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 0,
@@ -4990,12 +4994,12 @@
     "pvUsdM": 0,
     "rows": []
    },
-   "ratio": 1.13,
+   "ratio": 1.12,
    "reserveGrowth": null,
-   "relative": 1.04,
+   "relative": 1.03,
    "ref": {
-    "irr": 0.068,
-    "be8": 72
+    "irr": 0.069,
+    "be8": 71
    }
   },
   "2018-okea-shell": {
@@ -5030,14 +5034,14 @@
    "perFlowing": 22963,
    "perBoe": 21.2,
    "perBoePctBrent": 29.8,
-   "hindsightValue": 803,
+   "hindsightValue": 802,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 242,
    "taxPositionUsdM": 0,
    "synergy": {
     "basis": "rule",
-    "pvUsdM": 33,
+    "pvUsdM": 32,
     "rows": [
      [
       2019,
@@ -5093,7 +5097,7 @@
      ],
      [
       2032,
-      3.16
+      3.15
      ],
      [
       2033,
@@ -5125,7 +5129,7 @@
      ],
      [
       2040,
-      3.13
+      3.12
      ],
      [
       2041,
@@ -5133,10 +5137,6 @@
      ],
      [
       2042,
-      3.12
-     ],
-     [
-      2043,
       3.12
      ]
     ]
@@ -5264,7 +5264,7 @@
      ],
      [
       2036,
-      10.84
+      10.83
      ],
      [
       2037,
@@ -5276,11 +5276,11 @@
      ],
      [
       2039,
-      10.8
+      10.79
      ],
      [
       2040,
-      10.79
+      10.78
      ],
      [
       2041,
@@ -5397,7 +5397,7 @@
    "perFlowing": 13686,
    "perBoe": 5.91,
    "perBoePctBrent": 10.9,
-   "hindsightValue": 1808,
+   "hindsightValue": 1813,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 135,
@@ -5488,7 +5488,7 @@
      ],
      [
       2038,
-      0.18
+      0.17
      ],
      [
       2039,
@@ -5516,7 +5516,7 @@
      ],
      [
       2045,
-      0.12
+      0.14
      ],
      [
       2046,
@@ -5532,7 +5532,7 @@
      ],
      [
       2049,
-      0.09
+      0.11
      ],
      [
       2050,
@@ -5556,6 +5556,14 @@
      ],
      [
       2055,
+      0.08
+     ],
+     [
+      2056,
+      0.08
+     ],
+     [
+      2057,
       0.08
      ]
     ]
@@ -5661,7 +5669,7 @@
    "perFlowing": 36936,
    "perBoe": 11.77,
    "perBoePctBrent": 21.6,
-   "hindsightValue": 2029,
+   "hindsightValue": 2039,
    "finds": [
     {
      "id": "5071896",
@@ -5727,7 +5735,7 @@
      ],
      [
       2028,
-      0.63
+      0.62
      ],
      [
       2029,
@@ -5803,7 +5811,7 @@
      ],
      [
       2047,
-      0.37
+      0.38
      ],
      [
       2048,
@@ -5835,11 +5843,11 @@
      ],
      [
       2055,
-      0.31
+      0.3
      ],
      [
       2056,
-      0.12
+      0.3
      ],
      [
       2057,
@@ -5899,12 +5907,12 @@
      ]
     ]
    },
-   "ratio": 1.54,
+   "ratio": 1.53,
    "reserveGrowth": 1.36,
-   "relative": 1.41,
+   "relative": 1.4,
    "ref": {
-    "irr": 0.012,
-    "be8": 203
+    "irr": 0.014,
+    "be8": 202
    }
   },
   "2017-point-exxonmobil": {
@@ -5948,7 +5956,7 @@
    "perFlowing": 16798,
    "perBoe": 12.28,
    "perBoePctBrent": 22.6,
-   "hindsightValue": 926,
+   "hindsightValue": 927,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 549,
@@ -5963,7 +5971,7 @@
    "relative": 1.26,
    "ref": {
     "irr": 0.048,
-    "be8": 85
+    "be8": 84
    }
   },
   "2016-aker-bp-merger": {
@@ -6030,7 +6038,7 @@
    "perFlowing": 37256,
    "perBoe": 10.12,
    "perBoePctBrent": 23,
-   "hindsightValue": 2314,
+   "hindsightValue": 2316,
    "finds": [],
    "findsValueUsdM": 0,
    "taxInheritedUsdM": 571,
@@ -6185,7 +6193,7 @@
    "reserveGrowth": 1.41,
    "relative": 1.25,
    "ref": {
-    "irr": 0.02,
+    "irr": 0.021,
     "be8": 154
    }
   }

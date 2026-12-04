@@ -455,13 +455,13 @@ test('discoveries: plateau 0–5 years by size; user overrides; profile still pr
   for (const d of D.filter((x) => x.owners.length)) assert.ok(Math.abs(d.owners.reduce((s, o) => s + o[1], 0) - 100) < 0.01, d.name);
 });
 
-// Gas price path: the assumption holds through 2027, then a straight line to USD 35/boe in 2050, flat after.
-test('gas price path: flat to 2027, linear to $35/boe in 2050; switch off for flat decks', () => {
+// Gas price path: the assumption holds through 2027, then a straight line to USD 40/boe in 2050, flat after.
+test('gas price path: flat to 2027, linear to $40/boe in 2050; switch off for flat decks', () => {
   const usd = (y, a = {}) => V.gasEurAt({ ...V.DEFAULTS, ...a }, y) * V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd;
   const start = V.DEFAULTS.gasEur * V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd;
   for (const y of [2025, 2026, 2027]) assert.ok(Math.abs(usd(y) - start) < 1e-9, `${y}`);
-  assert.ok(Math.abs(usd(2050) - 35) < 1e-9 && Math.abs(usd(2060) - 35) < 1e-9);
-  assert.ok(Math.abs(usd(2038) - (start + (35 - start) * 11 / 23)) < 1e-9, 'linear in between');
+  assert.ok(Math.abs(usd(2050) - 40) < 1e-9 && Math.abs(usd(2060) - 40) < 1e-9);
+  assert.ok(Math.abs(usd(2038) - (start + (40 - start) * 11 / 23)) < 1e-9, 'linear in between');
   assert.equal(usd(2040, { gasDecline: false }), start);
   // A gas field is worth less on the path than at a flat price; an oil field barely changes.
   const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'fields.json'), 'utf8'));

@@ -49,7 +49,7 @@
     gasEur: 35,       // EUR/MWh (TTF/NBP-type), real – the price through gasHoldUntil
     // Gas price path: gasEur through gasHoldUntil, then a straight line to gasEndUsdBoe (USD per boe) in gasEndYear,
     // flat after. gasDecline = false gives a flat price (used for fixed price decks and scenarios).
-    gasDecline: true, gasHoldUntil: 2027, gasEndYear: 2050, gasEndUsdBoe: 35,
+    gasDecline: true, gasHoldUntil: 2027, gasEndYear: 2050, gasEndUsdBoe: 40,
     eurusd: 1.15,
     usdnok: 10.0,
     discount: 0.08,   // real, after tax
@@ -226,7 +226,7 @@
   function gasEurAt(a, year) {
     if (!a.gasDecline) return a.gasEur;
     const hold = a.gasHoldUntil ?? 2027, end = a.gasEndYear ?? 2050;
-    const endEur = (a.gasEndUsdBoe ?? 35) / (MWH_PER_BOE_GAS * a.eurusd);
+    const endEur = (a.gasEndUsdBoe ?? 40) / (MWH_PER_BOE_GAS * a.eurusd);
     if (year <= hold) return a.gasEur;
     if (year >= end) return endEur;
     return a.gasEur + (endEur - a.gasEur) * (year - hold) / (end - hold);

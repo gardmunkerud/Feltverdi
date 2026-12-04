@@ -799,7 +799,7 @@
           y: { ticks: { callback: (x) => nf(x) } },
           y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => nf(x) } },
         },
-        plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${nf(c.raw, 0)}` } } },
+        plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${nf(c.raw, 0)}`, afterLabel: (c) => (c.datasetIndex === 0 ? negCfLines(cfEnd(cf, c.dataIndex), (x) => `${nf(toCur(x * k), 0)} ${t('mn')} ${state.cur}`) : []) } } },
       },
     }));
   }
@@ -1108,7 +1108,7 @@
         ],
       },
       options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { grid: { display: false }, ticks: yearTicks() }, y: { ticks: { callback: (x) => nf(x) } } },
-        plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${nf(c.raw, 0)}` } } } },
+        plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${nf(c.raw, 0)}`, afterLabel: (c) => (c.datasetIndex === 0 ? negCfLines(cfEnd(v.years, c.dataIndex), (x) => `${nf(toCur(x * k), 0)} ${t('mn')} ${state.cur}`) : []) } } } },
     }));
 
     function wireShare() {
@@ -1497,6 +1497,30 @@
   }
   // Year axis for every chart with years along the bottom: round years only (every 1, 2, 5, 10, 20 … years), flat,
   // at most 6 labels on a phone and 12 on a wider screen, so labels never crowd, tilt or land on odd years.
+  // Hover text for a negative cash-flow bar: why that year is negative, from the row's own numbers (revenue, operating
+  // costs, investment, decommissioning, tax). fmt turns a row amount into display text in the chart's currency.
+  function negCfLines(r, fmt) {
+    if (!r || !(r.fcf < 0)) return [];
+    const W = t('cfWhy'); const rev = r.rev || 0, opex = r.opex || 0, decom = (r.decom || 0) + (r.abex || 0);
+    let capex = r.capex || 0; const tax = r.tax || 0;
+    const out = [];
+    if (r.rev == null && r.opex == null && r.capex == null) return [];
+    const q = r.q || 0;
+    // decommissioning: an explicit amount, or investment in a year with no production after the field has produced
+    if (decom > 0.005 || (q <= 0 && rev <= 0 && capex > 0 && r.end)) { const d = decom > 0.005 ? decom : capex; if (decom <= 0.005) capex = 0; out.push(q > 0 ? W.decomPart(fmt(d)) : W.decom(fmt(d))); }
+    if (q <= 0 && rev <= 0 && capex > 0.005) out.push(W.dev(fmt(capex)));
+    else if (q > 0 || rev > 0) {
+      const pre = rev - opex - capex - decom, op = rev - opex - capex;
+      if (op < 0) { if (opex > rev) out.push(W.opex(fmt(opex), fmt(rev))); else out.push(W.capex(fmt(capex), fmt(rev - opex))); }
+      else if (pre >= 0 && tax > pre) { const x = W.tax(fmt(tax), fmt(pre)); out.push(r.dk ? x.split(':')[0] + '.' : x); }
+    }
+    const loss = rev - opex - capex - decom;
+    if (tax < -0.005 && loss < 0) out.push(W.relief(fmt(-tax), pct(Math.min(100, -tax / -loss * 100), 0)));
+    if (!out.length) return [];
+    return ['', W.head, ...out.flatMap((s) => wrapTip(s))];
+  }
+  const cfEnd = (rows, i) => { const r = rows[i]; if (!r) return r; const before = rows.slice(0, i).some((x) => (x.q || 0) > 0); return before && !(r.q > 0) ? { ...r, end: true } : r; };
+  function wrapTip(s, n = window.innerWidth < 600 ? 34 : 56) { const w = s.split(' '); const lines = []; let cur = ''; for (const x of w) { if (cur && (cur + ' ' + x).length > n) { lines.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; } if (cur) lines.push(cur); return lines; }
   function yearTicks() {
     return { autoSkip: false, maxRotation: 0, minRotation: 0,
       callback(v) {
@@ -2290,9 +2314,11 @@
       const rows = V.stakeCashflow(f, state.hist, a, state.data.lastFullYear, ov, year, deck && deck.flat ? { flat: deck.flat } : {});
       const s = it.share / 100;
       per.push({ it, f, s, rows });
+      const lastQ = Math.max(-Infinity, ...rows.filter((x) => x.q > 0).map((x) => x.year)); // after this: decommissioning
       for (const r of rows) {
         const o = byYear.get(r.year) || { year: r.year, hist: r.hist, q: 0, rev: 0, opex: 0, capex: 0, tax: 0, fcf: 0, taxInh: 0 };
         for (const k of ['q', 'rev', 'opex', 'capex', 'tax', 'fcf', 'taxInh']) o[k] += (r[k] || 0) * s;
+        if (r.year > lastQ && !(r.q > 0) && r.capex > 0) { o.capex -= r.capex * s; o.decom = (o.decom || 0) + r.capex * s; }
         byYear.set(r.year, o);
       }
     }
@@ -2308,6 +2334,7 @@
       for (const r of rows) {
         const o = byYear.get(r.year) || { year: r.year, hist: r.year <= state.data.lastFullYear, q: 0, rev: 0, opex: 0, capex: 0, tax: 0, fcf: 0, taxInh: 0 };
         for (const k of ['q', 'rev', 'opex', 'capex', 'tax', 'fcf']) o[k] += (r[k] || 0) * s;
+        if (r.decom) o.decom = (o.decom || 0) + r.decom * s; // decommissioning, shown in the hover text on negative bars
         byYear.set(r.year, o);
       }
     }
@@ -2868,7 +2895,9 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
     const cumLine = (rows) => { const mp = new Map(rows.map((x) => [x.year, x])); let c = 0; return labels.map((y) => { const x = mp.get(y); if (x) c += V.pvCash(x.fcf, x.tax, y - year + 0.5, r); return toCur(c); }); };
     const datasets = [];
     const palette = [COLORS.gas, COLORS.oil];
+    const barSeries = {}; // dataset index → series, for the hover text on negative bars
     series.forEach((s, i) => {
+      barSeries[datasets.length] = s;
       const mp = new Map(s.rows.map((x) => [x.year, x]));
       const c = s.color || palette[i % 2];
       datasets.push({ type: 'bar', label: s.label ? `${s.label} · ${t('fcf')}` : t('fcf'), data: labels.map((y) => (mp.has(y) ? toCur(mp.get(y).fcf) : null)), yAxisID: 'y', order: 3, borderRadius: 2,
@@ -2885,7 +2914,8 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
         scales: { x: { grid: { display: false }, ticks: yearTicks() },
           y: { ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${t('fcf')} (${state.cur} ${t('mn')})` } },
           y1: { position: 'right', grid: { display: false }, ticks: { callback: (x) => nf(x) }, title: { display: true, text: `${t('ddCumPv')} (${state.cur} ${t('mn')})` } } },
-        plugins: { tooltip: { callbacks: { title: (c) => `${c[0].label}${+c[0].label <= last ? ` · ${t('ddHist')}` : ` · ${t('ddFc')}`}`, label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)}`) } } } },
+        plugins: { tooltip: { callbacks: { title: (c) => `${c[0].label}${+c[0].label <= last ? ` · ${t('ddHist')}` : ` · ${t('ddFc')}`}`, label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 0)}`),
+          afterLabel: (c) => { const s = barSeries[c.datasetIndex]; if (!s) return []; const i = s.rows.findIndex((x) => x.year === +c.label); return i < 0 ? [] : negCfLines(cfEnd(s.rows, i), (x) => `${nf(toCur(x), 0)} ${t('mn')} ${state.cur}`); } } } } },
     }));
   }
 
@@ -3068,7 +3098,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
         scales: { x: { stacked: true, grid: { display: false }, ticks: yearTicks() }, y: { stacked: true, beginAtZero: true, title: { display: true, text: t('kboed') }, ticks: { callback: (x) => nf(x) } } },
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => (c.raw == null ? null : `${c.dataset.label}: ${nf(c.raw, 1)} ${t('kboed')}`) } } } },
     }));
-    const cfRows = base.rows.filter((x) => x.year >= from).map((x) => ({ year: x.year, fcf: x.fcf + (synRows.find(([y]) => y === x.year) || [0, 0])[1], tax: x.tax, hist: false }));
+    const cfRows = base.rows.filter((x) => x.year >= from).map((x) => ({ year: x.year, fcf: x.fcf + (synRows.find(([y]) => y === x.year) || [0, 0])[1], tax: x.tax, hist: false, q: x.q, rev: x.rev, opex: x.opex, capex: x.capex, abex: x.abex, dk: true }));
     drawDealDcf($('#c-dd'), from, r, [{ label: '', rows: cfRows, color: COLORS.gas }], price, null);
     const curve = [40, 50, 60, 70, 80, 90, 100, 110, 120].map((b) => [b, npvAt(r, flatAt(b))]);
     charts.push(new Chart($('#c-dd-brent'), {

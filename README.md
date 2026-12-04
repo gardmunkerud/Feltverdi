@@ -159,6 +159,8 @@ Simplifications:
 - **Investments:** pipelines and onshore facilities aren't included in the field investments, which matters for Snøhvit, Ormen Lange and Troll.
 - **NGL:** priced at 60% of Brent.
 
+**Negative cash-flow bars** (field, discovery and deal pages, incl. the DUC page) explain themselves on hover: `negCfLines` in app.js reads the year’s own revenue, operating costs, investment, decommissioning and tax and says why the year is negative (development before first oil, decommissioning, operating costs above revenue, investment above the operating margin, or tax above the pre-tax surplus), plus how much the tax deduction softens the loss. On deal pages, decommissioning is tracked separately from investment for each field in the package.
+
 ## Deals
 
 The list of deals lives in `public/data/deals.json`. Each deal has a date, type, parties, fields, value, a source link and a written assessment.

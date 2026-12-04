@@ -267,6 +267,30 @@
     const c = this._container;
     c.focus = (opts) => HTMLElement.prototype.focus.call(c, { ...(opts || {}), preventScroll: true });
   });
+  // Maps: a hover box (tooltip) near the map's edge was cut off by it (Johan Castberg at the top of the discovery map).
+  // After Leaflet places a box, it is moved inside the map with a small margin: one that would stick out above the top
+  // flips below its point, and one that sticks out at a side or the bottom is pushed back in. Every map, every hover box;
+  // the permanent name labels are left as placed.
+  if (window.L && L.Tooltip && L.Tooltip.prototype._setPosition) {
+    const place = L.Tooltip.prototype._setPosition;
+    L.Tooltip.prototype._setPosition = function (pos) {
+      place.call(this, pos);
+      const el = this._container; const m = this._map;
+      if (!el || !m || this.options.permanent) return;
+      el.style.translate = '';
+      const box = m.getContainer().getBoundingClientRect(); const r = el.getBoundingClientRect(); const pad = 6;
+      let dx = 0; let dy = 0;
+      if (r.top < box.top + pad) {
+        // Above the top edge: below the point instead (as far below it as the box was above, plus its own height).
+        const gap = Math.abs((this.options.offset && L.point(this.options.offset).y) || 0) + 8;
+        dy = el.classList.contains('leaflet-tooltip-top') ? r.height + 2 * gap : box.top + pad - r.top;
+      }
+      if (r.bottom + dy > box.bottom - pad) dy -= r.bottom + dy - (box.bottom - pad);
+      if (r.right > box.right - pad) dx = box.right - pad - r.right;
+      if (r.left + dx < box.left + pad) dx = box.left + pad - r.left;
+      if (dx || dy) el.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+    };
+  }
   if (window.Chart) {
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.color = COLORS.text;

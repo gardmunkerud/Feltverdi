@@ -183,6 +183,8 @@ main { padding: 40px 22px 90px; outline: none; }
 .sea-label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-align: center; white-space: nowrap; pointer-events: none; opacity: .8; }
 .leaflet-tooltip.fv-tip { background: var(--surface-solid); color: var(--text); border: 0; border-radius: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16); padding: 9px 12px; font-size: 13px; letter-spacing: -0.01em; }
 .leaflet-tooltip.fv-tip::before { display: none; }
+/* long hover text wraps instead of running past a narrow map (phones), so the box can always be moved inside it */
+.leaflet-tooltip.fv-tip { white-space: normal; width: max-content; max-width: min(300px, calc(100vw - 64px)); }
 .leaflet-control-attribution { background: transparent !important; color: var(--muted) !important; font-size: 11px; }
 .leaflet-control-attribution a { color: var(--muted) !important; }
 .leaflet-bar { border: 0 !important; box-shadow: var(--shadow-sm) !important; border-radius: 10px !important; overflow: hidden; }

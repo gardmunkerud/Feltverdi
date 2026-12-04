@@ -1,15 +1,193 @@
 {
- "generated": "2026-12-01",
+ "generated": "2026-12-04",
  "baseYear": 2026,
  "discount": 0.08,
- "baseline": 1.08,
- "n": 19,
+ "baseline": 1.09,
+ "n": 20,
  "typical": {
-  "irr": 0.057,
-  "be8": 72.5,
-  "n": 20
+  "irr": 0.056,
+  "be8": 73,
+  "n": 21
  },
  "metrics": {
+  "2026-okea-lime": {
+   "year": 2026,
+   "valYear": 2027,
+   "partial": false,
+   "note": null,
+   "items": [
+    {
+     "field": "Brage",
+     "slug": "brage",
+     "share": 33.843,
+     "prodKboed": 6.3,
+     "remMmboe": 5.8,
+     "syn": "operator"
+    },
+    {
+     "field": "Bestla",
+     "slug": "bestla",
+     "share": 17,
+     "prodKboed": 0,
+     "remMmboe": 4,
+     "syn": "operator"
+    }
+   ],
+   "prodKboed": 6.3,
+   "remMmboe": 10,
+   "brent": 69.04,
+   "priceUsdM": 190,
+   "headlineUsdM": 190,
+   "priceBasis": "headline",
+   "priceReal": 190,
+   "perFlowing": 30221,
+   "perBoe": 19.32,
+   "perBoePctBrent": 28,
+   "hindsightValue": 163,
+   "finds": [
+    {
+     "id": "est:Brage area 2C",
+     "name": "Brage area 2C",
+     "share": 33.8434,
+     "estimated": true,
+     "mmboe": 16.9,
+     "valueUsdM": 79
+    }
+   ],
+   "findsValueUsdM": 79,
+   "otherValueUsdM": 26,
+   "otherNote": {
+    "nb": "Fjerningsavtalen på Brage (95 % av andelens fjerningskostnad dekkes av tidligere eier, inntil 2 260 mill. kroner før skatt)",
+    "en": "Brage decommissioning carry (95 % of the stake’s decommissioning cost covered by an earlier owner, up to NOK 2,260 m before tax)"
+   },
+   "taxInheritedUsdM": 5,
+   "taxPositionUsdM": 0,
+   "synergy": {
+    "basis": "rule",
+    "pvUsdM": 7,
+    "rows": [
+     [
+      2028,
+      1.83
+     ],
+     [
+      2029,
+      1.82
+     ],
+     [
+      2030,
+      1.8
+     ],
+     [
+      2031,
+      1.78
+     ],
+     [
+      2032,
+      1.76
+     ],
+     [
+      2033,
+      0.11
+     ],
+     [
+      2034,
+      0.1
+     ],
+     [
+      2035,
+      0.09
+     ],
+     [
+      2036,
+      0.09
+     ],
+     [
+      2037,
+      0.08
+     ],
+     [
+      2038,
+      0.08
+     ],
+     [
+      2039,
+      0.07
+     ],
+     [
+      2040,
+      0.07
+     ],
+     [
+      2041,
+      0.07
+     ],
+     [
+      2042,
+      0.06
+     ],
+     [
+      2043,
+      0.06
+     ],
+     [
+      2044,
+      0.06
+     ],
+     [
+      2045,
+      0.06
+     ],
+     [
+      2046,
+      0.06
+     ],
+     [
+      2047,
+      0.06
+     ],
+     [
+      2048,
+      0.05
+     ],
+     [
+      2049,
+      0.05
+     ]
+    ]
+   },
+   "ratio": 1.17,
+   "reserveGrowth": 1,
+   "relative": 1.07,
+   "estDisc": [
+    {
+     "id": "est:Brage area 2C",
+     "name": "Brage area 2C",
+     "mmboe": 50,
+     "hc": "OIL/GAS",
+     "concept": "tieback",
+     "area": "North sea",
+     "status": "Production likely but unclarified",
+     "rec": {
+      "oil": 5.961844197138315,
+      "cond": 0,
+      "gas": 1.987281399046105,
+      "ngl": 0,
+      "oe": 7.94912559618442
+     },
+     "capex": {
+      "usdM": 855,
+      "low": 643,
+      "high": 1138
+     },
+     "estimated": true
+    }
+   ],
+   "ref": {
+    "irr": 0.012,
+    "be8": 77
+   }
+  },
   "2026-equinor-japex-swap": {
    "year": 2026,
    "swap": true,
@@ -321,7 +499,7 @@
    },
    "ratio": 1.28,
    "reserveGrowth": 1,
-   "relative": 1.19,
+   "relative": 1.17,
    "ref": {
     "irr": -0.027,
     "be8": 81
@@ -557,7 +735,7 @@
    },
    "ratio": 0.6,
    "reserveGrowth": 1,
-   "relative": 0.56,
+   "relative": 0.55,
    "estDisc": [
     {
      "id": "est:Sierra Solberg Rodrigues",
@@ -729,7 +907,7 @@
    },
    "ratio": 1.44,
    "reserveGrowth": 0.5,
-   "relative": 1.33,
+   "relative": 1.32,
    "ref": {
     "irr": 0.012,
     "be8": 84
@@ -1363,7 +1541,7 @@
    },
    "ratio": 1.1,
    "reserveGrowth": 1.05,
-   "relative": 1.02,
+   "relative": 1.01,
    "ref": {
     "irr": 0.042,
     "be8": 71
@@ -2005,7 +2183,7 @@
    },
    "ratio": 1.08,
    "reserveGrowth": 1.15,
-   "relative": 1,
+   "relative": 0.99,
    "ref": {
     "irr": 0.056,
     "be8": 73
@@ -2214,7 +2392,7 @@
    },
    "ratio": 0.96,
    "reserveGrowth": 1.11,
-   "relative": 0.89,
+   "relative": 0.88,
    "ref": {
     "irr": 0.09,
     "be8": 61
@@ -2310,7 +2488,7 @@
    },
    "ratio": 0.58,
    "reserveGrowth": 1.41,
-   "relative": 0.54,
+   "relative": 0.53,
    "ref": {
     "irr": 0.547,
     "be8": 10
@@ -3477,7 +3655,7 @@
    },
    "ratio": 1.67,
    "reserveGrowth": 1.04,
-   "relative": 1.55,
+   "relative": 1.53,
    "ref": {
     "irr": -0.005,
     "be8": 145
@@ -3846,7 +4024,7 @@
    },
    "ratio": 1.03,
    "reserveGrowth": 1.52,
-   "relative": 0.95,
+   "relative": 0.94,
    "ref": {
     "irr": 0.072,
     "be8": 71
@@ -4169,7 +4347,7 @@
    },
    "ratio": 2.27,
    "reserveGrowth": 1.1,
-   "relative": 2.1,
+   "relative": 2.08,
    "ref": {
     "irr": -0.03,
     "be8": 185
@@ -4814,7 +4992,7 @@
    },
    "ratio": 1.13,
    "reserveGrowth": null,
-   "relative": 1.05,
+   "relative": 1.04,
    "ref": {
     "irr": 0.068,
     "be8": 72
@@ -4965,7 +5143,7 @@
    },
    "ratio": 0.92,
    "reserveGrowth": 2.84,
-   "relative": 0.85,
+   "relative": 0.84,
    "ref": {
     "irr": 0.117,
     "be8": 42
@@ -5152,7 +5330,7 @@
    },
    "ratio": 1.07,
    "reserveGrowth": 1.61,
-   "relative": 0.99,
+   "relative": 0.98,
    "ref": {
     "irr": 0.058,
     "be8": 85
@@ -5384,7 +5562,7 @@
    },
    "ratio": 0.55,
    "reserveGrowth": 1.37,
-   "relative": 0.51,
+   "relative": 0.5,
    "ref": {
     "irr": 0.309,
     "be8": 10
@@ -5723,7 +5901,7 @@
    },
    "ratio": 1.54,
    "reserveGrowth": 1.36,
-   "relative": 1.43,
+   "relative": 1.41,
    "ref": {
     "irr": 0.012,
     "be8": 203
@@ -5782,7 +5960,7 @@
    },
    "ratio": 1.37,
    "reserveGrowth": 4.17,
-   "relative": 1.27,
+   "relative": 1.26,
    "ref": {
     "irr": 0.048,
     "be8": 85
@@ -6005,7 +6183,7 @@
    },
    "ratio": 1.36,
    "reserveGrowth": 1.41,
-   "relative": 1.26,
+   "relative": 1.25,
    "ref": {
     "irr": 0.02,
     "be8": 154

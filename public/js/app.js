@@ -2842,6 +2842,7 @@ ${ddTaxCard(d, tb, V0, year, base.per, r)}
         ${ddStakeTable(m.items, base.per, year, r)}
         ${ddFindTable(base.perFind, year, r)}
         ${ddProspectTable(m.prospects)}
+        ${m.otherValueUsdM && m.otherNote ? `<p class="muted dd-small">${esc(m.otherNote[state.lang] || m.otherNote.nb)}: <strong>${m.otherValueUsdM < 0 ? '−' : '+'}${money(Math.abs(m.otherValueUsdM))}</strong></p>` : ''}
       </div>
       ${ddGlossaryCard()}`;
     bindDealViews(el, d);

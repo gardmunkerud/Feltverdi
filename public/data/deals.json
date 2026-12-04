@@ -1,7 +1,49 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-12-04",
  "note": "Curated list of announced M&A, mergers and asset swaps involving the Norwegian Continental Shelf. Values in USD million as reported at announcement (enterprise value or consideration, see valueNote). Each deal links to its source.",
  "deals": [
+  {
+   "id": "2026-okea-lime",
+   "date": "2026-12-03",
+   "type": "asset",
+   "status": "pending",
+   "parties": [
+    "OKEA",
+    "Lime Petroleum"
+   ],
+   "title": {
+    "nb": "OKEA kjøper Lime Petroleums andeler i Brage og Bestla",
+    "en": "OKEA acquires Lime Petroleum’s interests in Brage and Bestla"
+   },
+   "summary": {
+    "nb": "33,8434 % i Brage-unitiseringen (med PL055 E og PL055 FS) og 17 % i Bestla (PL740). OKEA får 69,0434 % i Brage og 56,2788 % i Bestla. 7,4 mill. fat o.e. 2P og 16,9 mill. fat o.e. 2C, 8–10 tusen fat o.e./d i 2027. Virkningsdato 1. januar 2027; venter på myndighetsgodkjenning, ventet fullført i første kvartal 2027. Lime er i en restrukturering etter mislighold på obligasjonslånet.",
+    "en": "33.8434 % of the Brage Unit (with PL055 E and PL055 FS) and 17 % of Bestla (PL740). OKEA ends up with 69.0434 % of Brage and 56.2788 % of Bestla. 7.4 MMboe 2P and 16.9 MMboe 2C, 8–10 thousand boe/d in 2027. Effective date 1 January 2027; awaits government approval, expected to complete in the first quarter of 2027. Lime is in a restructuring after a default on its bond."
+   },
+   "fields": [
+    "Brage",
+    "Bestla"
+   ],
+   "valueUsdM": 190,
+   "valueNote": {
+    "nb": "kontantvederlag",
+    "en": "cash consideration"
+   },
+   "source": "https://www.inderes.fi/en/releases/okea-asa-increases-ownership-in-the-brage-hub",
+   "assessment": {
+    "verdict": "fair",
+    "confidence": "low",
+    "text": {
+     "nb": "Markedsmessig, i øvre del av normalen (1,07 ganger medianen). OKEA betaler 190 mill. dollar – om lag 19 dollar per fat av Sodirs gjenværende reserver i andelene, men under 8 dollar per fat når 2C-ressursene (16,9 mill. fat o.e. netto) regnes med. De produserende andelene er verdt om lag 50 mill. dollar i modellen: Brage er et gammelt felt med høye driftskostnader, og Bestla kom i produksjon i desember 2026. Mesteparten av verdien ligger i 2C-ressursene rundt Brage (om lag 80 mill. dollar i funnmodellen) og i fjerningsavtalen på Brage som følger med (om lag 26 mill.). OKEA opererer allerede begge feltene og eier etter avtalen 69 % av Brage og 56 % av Bestla, så synergiene er små. Kjøpet trenger om lag 70 dollar olje for 8 % realavkastning, omtrent som en typisk avtale (73 dollar). Oppsiden er Bestla: operatøren venter et platå på om lag 25 000 fat o.e./d (brutto), mer enn modellen legger til grunn. Risikoen er at 2C-ressursene ikke blir bygd ut, og at Limes økonomiske situasjon forsinker godkjenningen.",
+     "en": "Market-level, in the upper part of the normal range (1.07 times the median). OKEA pays 190 million dollars – about 19 dollars per barrel of Sodir’s remaining reserves in the stakes, but under 8 dollars per barrel once the 2C resources (16.9 MMboe net) are counted. The producing stakes are worth about 50 million dollars in the model: Brage is an old field with high operating costs, and Bestla came on stream in December 2026. Most of the value lies in the 2C resources around Brage (about 80 million dollars in the discovery model) and in the Brage decommissioning carry that comes with the stake (about 26 million). OKEA already operates both fields and after the deal owns 69 % of Brage and 56 % of Bestla, so synergies are small. The purchase needs about 70-dollar oil for an 8 % real return, about the same as a typical deal (73 dollars). The upside is Bestla: the operator expects a plateau of about 25,000 boe/d (gross), more than the model assumes. The risks are that the 2C resources are not developed and that Lime’s financial situation delays approval."
+    }
+   },
+   "views": {
+    "note": {
+     "nb": "Lime selger som del av en restrukturering etter mislighold på obligasjonslånet (mars 2026). OKEA overtar også fjerningsavtalen på Brage.",
+     "en": "Lime is selling as part of a restructuring after a default on its bond (March 2026). OKEA also takes over the Brage decommissioning carry."
+    }
+   }
+  },
   {
    "id": "2026-equinor-japex-swap",
    "date": "2026-11-25",

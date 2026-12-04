@@ -116,6 +116,13 @@ const SPEC = {
     estFinds: [{ name: 'Sierra Solberg Rodrigues', mmboe: 50, hc: 'GAS/CONDENSATE', concept: 'tieback', area: 'Norwegian sea', liquids: 0.35, share: 49 }] },
   '2026-var-goliat-fenja': { shares: { GOLIAT: 20, FENJA: 25 }, fields: ['GOLIAT', 'FENJA'], finds: { VIDSYN: 25 }, seller: 'Vår Energi' },
   '2026-var-conocophillips': { sellers: ['ConocoPhillips Skandinavia AS'] },
+  // OKEA buys Lime's 33.8434 % of Brage and 17 % of Bestla for USD 190 m, effective 1 January 2027 (so valued from 2027).
+  // The earlier owner's carry of 95 % of Brage decommissioning (up to NOK 2,260 m pre-tax) passes from Lime to OKEA and is
+  // valued from the model's Brage decommissioning cost. The 16.9 MMboe net 2C (Brage area: infill and near-field resources,
+  // not in Nye funn) is valued with the discovery model as a tie-back of about 50 MMboe gross at Lime's Brage share.
+  '2026-okea-lime': { shares: { BRAGE: 33.8434, BESTLA: 17 }, valYear: 2027, seller: 'Lime Petroleum',
+    estFinds: [{ name: 'Brage area 2C', mmboe: 50, hc: 'OIL/GAS', concept: 'tieback', area: 'North sea', liquids: 0.75, share: 33.8434 }],
+    decomCarry: { field: 'brage', share: 33.8434, pct: 0.95, capNokM: 2260, note: { nb: 'Fjerningsavtalen på Brage (95 % av andelens fjerningskostnad dekkes av tidligere eier, inntil 2 260 mill. kroner før skatt)', en: 'Brage decommissioning carry (95 % of the stake’s decommissioning cost covered by an earlier owner, up to NOK 2,260 m before tax)' } } },
   // JAPEX pays 65 m and gives 3.5 % of Verdande; gets 8 % of Goliat (with the sanctioned gas export) and 20 % of the
   // Arkenstone and 10 % of the Rhadamanthys exploration licences (Norwegian Sea), valued as risked prospects: Arkenstone
   // pre-drill 30–250 MMboe gross (mean ~100), 30 % chance, well about USD 70 m (2027); Rhadamanthys no public estimate –
@@ -335,7 +342,17 @@ const BUYERS = {
   '2019-var-exxonmobil': /^(Vår Energi|Point Resources|Eni Norge)/, '2020-sval-edison': /^Sval/, '2021-sval-spirit': /^Sval/,
   '2021-akerbp-lundin': /^Aker BP/, '2022-okea-wintershalldea': /^OKEA/, '2023-var-neptune': /^Vår Energi/, '2025-dno-sval': /^DNO/,
   '2026-var-pandion': /^Vår Energi/, '2026-var-goliat-fenja': /^(Orlen|PGNiG|Concedo)/, '2026-var-conocophillips': /^Vår Energi/,
+  '2026-okea-lime': /^OKEA/,
 };
+// Value to the buyer of a decommissioning carry that comes with the stakes: the carried part of the stake's modelled
+// decommissioning cost (capped, at USD/NOK 10 like the model's NOK costs), less the tax deduction the buyer then forgoes.
+function carryValue(c, vy) {
+  const f = data.fields.find((x) => x.slug === c.field); if (!f) return 0;
+  const rows = V.stakeCashflow(f, H, {}, data.lastFullYear, { tiebacks: V.tiebacksOf(f, data.fields) }, vy);
+  const last = rows[rows.length - 1]; if (!last || last.q > 0) return 0;
+  const cost = Math.min(last.capex * c.share / 100 * c.pct, c.capNokM / 10);
+  return V.pvCash(cost * (1 - V.MARGINAL), cost * V.MARGINAL, last.year - vy + 0.5, RATE);
+}
 function buyerStakes(re, date) {
   const names = [...new Set(lic.map((r) => r.cmpLongName))].filter((n) => re.test(n));
   return mergeParts(stakesAt(names, date));
@@ -496,7 +513,9 @@ for (const d of deals) {
   // Discoveries: all the seller held for company deals (no field list); for asset deals only those named in the spec
   const fz = evalFinds((spec.sellers && !spec.fields && !spec.shares ? findStakesAt(spec.sellers, date) : findsByName(spec.finds)).concat(findsByName(null, spec.estFinds)).map((x) => (spec.pkgFactor ? { ...x, share: r3(x.share * spec.pkgFactor) } : x)), vy);
   const pr = (spec.prospects || []).map((p) => prospectValue(p, vy)); const prV = pr.reduce((t, p) => t + p.valueUsdM, 0);
-  const hindsight = fieldValue + fz.v + prV + (spec.otherValueUsdM || 0) * realF + taxPos * Math.pow(1 + RATE, -(0.5 + V.TAX_LAG)) + synergy.pvUsdM; // tax position used in the deal year, paid like tax (half a year after mid-year), as on the deal pages
+  const carry = spec.decomCarry ? carryValue(spec.decomCarry, vy) : 0;
+  const otherV = (spec.otherValueUsdM || 0) * realF + carry;
+  const hindsight = fieldValue + fz.v + prV + otherV + taxPos * Math.pow(1 + RATE, -(0.5 + V.TAX_LAG)) + synergy.pvUsdM; // tax position used in the deal year, paid like tax (half a year after mid-year), as on the deal pages
   const b = brent.get(year) ?? brent.get(year - 1);
   const m = {
     year, ...(vy !== year ? { valYear: vy } : {}), ...(ROLES[d.id] || {}), partial: !!spec.partial, note: spec.note || null, items,
@@ -507,7 +526,7 @@ for (const d of deals) {
     perBoePctBrent: price != null && rem > 0 && b ? Math.round(price / rem / b * 1000) / 10 : null,
     hindsightValue: Math.round(hindsight), // real USD of the CPI base year, at the deal year (incl. tax deductions taken over and discoveries)
     finds: fz.items, findsValueUsdM: Math.round(fz.v), // discovery stakes in the package (Nye funn) and their value at the deal year
-    ...(pr.length ? { prospects: pr, prospectsValueUsdM: prV } : {}), ...(spec.otherValueUsdM ? { otherValueUsdM: Math.round(spec.otherValueUsdM * realF), otherNote: spec.otherNote } : {}),
+    ...(pr.length ? { prospects: pr, prospectsValueUsdM: prV } : {}), ...(otherV ? { otherValueUsdM: Math.round(otherV), otherNote: spec.otherNote || (spec.decomCarry && spec.decomCarry.note) } : {}),
     taxInheritedUsdM: Math.round(taxInh), // PV of deductions from the seller's past investments in the stakes
     taxPositionUsdM: taxPos ? Math.round(taxPos) : 0, // company tax positions (real)
     ...(d.sanctioned ? { sanctioned: SANCTIONED } : {}), // sanctioned additions counted in the base (gross MMboe per field)

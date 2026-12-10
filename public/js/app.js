@@ -1463,12 +1463,33 @@
       ${P.judgement.map((j) => `<tr><td>${esc(peaceL(j.k))}</td><td class="r">${esc(peaceL(j.v))}</td><td class="r">${esc(peaceL(j.range))}</td></tr>`).join('')}</tbody></table></div>`;
     const hist = `<div class="tbl-wrap"><table class="fut-tbl peace-drv"><thead><tr><th>${en ? 'Event' : 'Hendelse'}</th><th>${en ? 'What happened' : 'Hva skjedde'}</th><th>${en ? 'What it means here' : 'Hva det betyr her'}</th></tr></thead><tbody>
       ${P.history.map((h) => `<tr><td><strong>${esc(peaceL(h.event))}</strong></td><td class="small">${esc(peaceL(h.what))}</td><td class="small">${esc(peaceL(h.lesson))}</td></tr>`).join('')}</tbody></table></div>`;
+    const S = P.summary;
+    const sumTbl = S ? `<div class="tbl-wrap"><table class="fut-tbl peace-cases peace-sum4"><thead><tr><th>${en ? 'Average 2028–31' : 'Snitt 2028–31'}</th><th class="r">${en ? 'Market' : 'Marked'}</th><th class="r">${en ? 'Peace' : 'Fred'}</th><th class="r">${en ? 'Change' : 'Endring'}</th><th class="r">${en ? 'Robust range' : 'Robust spenn'}</th></tr></thead><tbody>
+      <tr><td>Brent ($/bbl)</td><td class="r">${pf(S.oil.m)}</td><td class="r"><strong>${pf(S.oil.p)}</strong></td><td class="r neg">${psg(S.oil.p - S.oil.m)}</td><td class="r">${pf(S.oil.rangeVsM[0])} ${en ? 'to' : 'til'} ${pf(S.oil.rangeVsM[1])}</td></tr>
+      <tr><td>TTF (€/MWh)</td><td class="r">${pf(S.gas.m)}</td><td class="r"><strong>${pf(S.gas.p)}</strong></td><td class="r neg">${psg(S.gas.p - S.gas.m)}</td><td class="r">${pf(S.gas.rangeVsM[0])} ${en ? 'to' : 'til'} ${pf(S.gas.rangeVsM[1])}</td></tr>
+      <tr><td>${en ? 'Shelf value (NOK bn)' : 'Sokkelverdi (mrd. kr)'}</td><td class="r">${nf(S.value.m, 0)}</td><td class="r"><strong>${nf(S.value.p, 0)}</strong></td><td class="r neg">${pct((S.value.p / S.value.m - 1) * 100, 1)}</td><td class="r">${pct((S.value.lowGasP / S.value.lowGasM - 1) * 100, 1)} ${en ? 'to' : 'til'} ${pct((S.value.perm / S.value.m - 1) * 100, 1)}</td></tr>
+      </tbody></table></div><p class="muted small">${en ? 'Robust range: lowest to highest change against the market across the probability grid; for value, the low-gas path to the permanent-effect variant.' : 'Robust spenn: minste til største endring mot markedet i hele sannsynlighetsrutenettet; for verdi, fra lav gassbane til varig effekt.'}</p>` : '';
+    const R = P.robust;
+    const gridTbl = R ? `<div class="tbl-wrap"><table class="fut-tbl peace-cases"><thead><tr><th>${en ? 'Full peace / escalation' : 'Full fred / opptrapping'}</th><th class="r">Brent Δ</th><th class="r">TTF Δ</th><th class="r">${en ? 'SQ – market' : 'SQ – marked'}</th></tr></thead><tbody>
+      ${R.grid.map((g) => `<tr><td>${Math.round(g.pf * 100)} % / ${Math.round(g.pe * 100)} %</td><td class="r">${psg(g.dOil)}</td><td class="r">${psg(g.dGas)}</td><td class="r">${psg(g.sqGapOil)} / ${psg(g.sqGapGas)}</td></tr>`).join('')}
+      ${R.premSens.map((g) => `<tr><td>${en ? 'Market path' : 'Markedsbanen'} ${esc(g.name)}</td><td class="r">${psg(g.dOil)}</td><td class="r">${psg(g.dGas)}</td><td class="r">${psg(g.sqGapOil)} / ${psg(g.sqGapGas)}</td></tr>`).join('')}
+      <tr><td>${en ? 'Low gas path (Cal-28 ≈ €27)' : 'Lav gassbane (Cal-28 ≈ 27 euro)'}</td><td class="r">${psg(R.gasLow.dOil)}</td><td class="r">${psg(R.gasLow.dGas)}</td><td class="r">${psg(R.gasLow.sqGapOil)} / ${psg(R.gasLow.sqGapGas)}</td></tr>
+      </tbody></table></div><p class="muted small">${esc(peaceL(R.note))} ${en ? `Cross-check: the forward curve fell $${pf(R.implied.drop)} when the expected surplus grew by ${pf(R.implied.mbd)} mb/d, i.e. about ${pf(R.implied.pct)} % of the price per mb/d – close to the 6 % used.` : `Kontroll: terminkurven falt ${pf(R.implied.drop)} dollar da ventet overskudd økte med ${pf(R.implied.mbd)} mill. fat/dag, altså om lag ${pf(R.implied.pct)} % av prisen per mill. fat/dag – nær de 6 % som er brukt.`}</p>` : '';
+    const brN = { me: en ? 'Middle East only' : 'Bare Midtøsten', ua: en ? 'Ukraine only' : 'Bare Ukraina' };
+    const branchTbl = P.branches ? `<div class="tbl-wrap"><table class="fut-tbl peace-br"><thead><tr><th>${en ? 'Partial peace vs status quo' : 'Delvis fred mot status quo'}</th>${P.years.filter((y) => y >= 2027).map((y) => `<th class="r">${y}</th>`).join('')}</tr></thead><tbody>
+      ${P.branches.map((b) => `<tr><td>${brN[b.k]}: ${en ? 'extra oil, mb/d' : 'mer olje, mill. fat/dag'}</td>${b.oil.net.map((v) => `<td class="r">${psg2(v)}</td>`).join('')}</tr><tr><td>${brN[b.k]}: Brent $</td>${b.oil.tot.map((v) => `<td class="r">${psg(v)}</td>`).join('')}</tr><tr><td>${brN[b.k]}: ${en ? 'extra gas, bcm' : 'mer gass, mrd. Sm³'}</td>${b.gas.net.map((v) => `<td class="r">${psg(v)}</td>`).join('')}</tr><tr class="peace-row"><td>${brN[b.k]}: TTF €</td>${b.gas.tot.map((v) => `<td class="r">${psg(v)}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>` : '';
+    const vYrs = (Vv && Vv.yearly) ? Vv.yearly.filter((r) => r.y >= 2027 && r.y <= 2034) : [];
+    const yearTbl = vYrs.length ? `<div class="tbl-wrap"><table class="fut-tbl peace-cases"><thead><tr><th>${en ? 'Year' : 'År'}</th><th class="r">${en ? 'Revenue Δ' : 'Inntekt Δ'}</th><th class="r">${en ? 'Tax Δ' : 'Skatt Δ'}</th><th class="r">${en ? 'PV after tax Δ' : 'NV etter skatt Δ'}</th></tr></thead><tbody>
+      ${vYrs.map((r) => `<tr><td>${r.y}</td><td class="r">${nf(r.dRev, 1)}</td><td class="r">${nf(r.dTax, 1)}</td><td class="r">${nf(r.dPv, 1)}</td></tr>`).join('')}
+      </tbody></table></div><p class="muted small">${en ? 'Peace minus market path, NOK bn (real 2025); PV at 8 % real. ' : 'Fred minus markedsbanen, mrd. kr (faste 2025-kroner); nåverdi med 8 % reell rente. '}${esc(peaceL(Vv.taxNote || ''))}</p>` : '';
     const pts = (k) => `<ul class="fut-points">${P[k].map((x) => `<li>${esc(peaceL(x))}</li>`).join('')}</ul>`;
     const o28 = peaceAt(P.oil.peace, 2028) - peaceAt(P.oil.baseline, 2028); const g28 = peaceAt(P.gas.peace, 2028) - peaceAt(P.gas.baseline, 2028);
     const pctAvg = (k) => (peaceAvg(P[k].peace, 2028, 2031) / peaceAvg(P[k].baseline, 2028, 2031) - 1) * 100;
     return `<div class="card section-gap peace-card" id="peace">
       <div class="card-head"><div><h2>${esc(peaceL(P.title))}</h2><span class="muted">${en ? 'Ceasefire and peace in Ukraine and the Middle East by end-2027 · annual averages, real 2025 money' : 'Våpenhvile og fred i Ukraina og Midtøsten innen utgangen av 2027 · årssnitt, faste 2025-priser'}</span></div></div>
       <p class="peace-lead">${esc(peaceL(P.lead))}</p>
+      ${sumTbl}
       <div class="kpis k4 peace-kpis">
         <div class="kpi"><div class="l">${en ? 'Brent 2028, peace' : 'Brent 2028, fred'}</div><div class="v">$${pf(peaceAt(P.oil.peace, 2028))}</div><div class="s">${en ? 'market' : 'markedet'} $${pf(peaceAt(P.oil.baseline, 2028))} · <span class="neg">${psg(o28)}</span></div></div>
         <div class="kpi"><div class="l">${en ? 'Gas 2028, peace' : 'Gass 2028, fred'}</div><div class="v">€${pf(peaceAt(P.gas.peace, 2028))}<span class="u">/MWh</span></div><div class="s">${en ? 'market' : 'markedet'} €${pf(peaceAt(P.gas.baseline, 2028))} · <span class="neg">${psg(g28)}</span></div></div>
@@ -1482,6 +1503,7 @@
       <p class="muted small">${esc(peaceL(P.bands))}</p>
       <h3 class="peace-h3 section-gap">${en ? 'Where we start (December 2026)' : 'Utgangspunktet (desember 2026)'}</h3>${pts('start')}
       <h3 class="peace-h3 section-gap">${en ? 'Five outcomes – and the market in between' : 'Fem utfall – og markedet midt imellom'}</h3>${treeTbl}
+      <div class="grid g-2 section-gap"><div><h3 class="peace-h3">${en ? 'Does the answer depend on the probabilities?' : 'Avhenger svaret av sannsynlighetene?'}</h3>${gridTbl}</div><div><h3 class="peace-h3">${en ? 'Partial peace: the two building blocks' : 'Delvis fred: de to byggeklossene'}</h3>${branchTbl}</div></div>
       <h3 class="peace-h3 section-gap">${en ? 'Oil: from barrels to price (full peace vs status quo)' : 'Olje: fra fat til pris (full fred mot status quo)'}</h3>
       <div class="grid g-2"><div>${volTbl('oil', psg2)}</div><div>${brTbl('oil', '$/bbl')}</div></div>
       <h3 class="peace-h3 section-gap">${en ? 'Gas: from volumes to price (full peace vs status quo)' : 'Gass: fra volum til pris (full fred mot status quo)'}</h3>
@@ -1494,8 +1516,9 @@
         <div><h3 class="peace-h3">${en ? 'Shelf value on the full path' : 'Sokkelens verdi på hele banen'}</h3>${valTbl}</div>
         <div><h3 class="peace-h3">${en ? 'Beyond 2031' : 'Etter 2031'}</h3>${lrTbl}</div>
       </div>
+      ${yearTbl ? `<h3 class="peace-h3 section-gap">${en ? 'Year by year: where the value goes' : 'År for år: hvor verdien blir av'}</h3>${yearTbl}` : ''}
       <div class="grid g-2 section-gap">
-        <div><h3 class="peace-h3">${en ? 'What it means for the Norwegian shelf' : 'Hva det betyr for norsk sokkel'}</h3>${pts('ncs')}</div>
+        <div><h3 class="peace-h3">${en ? 'What it means for the Norwegian shelf' : 'Hva det betyr for norsk sokkel'}</h3>${pts('ncs')}${P.ncsExtra ? pts('ncsExtra') : ''}</div>
         <div><h3 class="peace-h3">${en ? 'Risks to the scenario' : 'Risiko i scenarioet'}</h3>${pts('risks')}</div>
       </div>
       <h3 class="peace-h3 section-gap">${en ? 'History as a guide' : 'Historien som rettesnor'}</h3>${hist}
@@ -1504,7 +1527,7 @@
         <div class="grid g-2 section-gap"><div><h3 class="peace-h3">${en ? 'Market path anchors, Brent ($/bbl)' : 'Ankre for markedsbanen, Brent (dollar/fat)'}</h3>${anchors('oil')}</div><div><h3 class="peace-h3">${en ? 'Market path anchors, TTF (€/MWh)' : 'Ankre for markedsbanen, TTF (euro/MWh)'}</h3>${anchors('gas')}</div></div>
         <div class="grid g-2 section-gap"><div><h3 class="peace-h3">${en ? 'Premium check (Brent)' : 'Premiesjekk (Brent)'}</h3>${prem}</div><div><h3 class="peace-h3">${en ? 'Judgement register' : 'Skjønnsregister'}</h3>${judg}</div></div>
       </details>
-      <p class="muted small section-gap">${en ? 'Sources' : 'Kilder'}: ${P.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(en && x.orgEn ? x.orgEn : x.org)} – ${esc(en && x.pubEn ? x.pubEn : x.pub)}</a>`).join(' · ')}. ${en ? 'Market path and scenarios are Feltverdi\'s own estimates built on these sources; not investment advice.' : 'Markedsbane og scenarioer er Feltverdis egne anslag bygget på disse kildene; ikke investeringsråd.'} ${en ? 'Updated' : 'Oppdatert'} ${esc(P.asOf)} · v${P.version}.</p>
+      <p class="muted small section-gap">${en ? 'Sources' : 'Kilder'}: ${P.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(en && x.orgEn ? x.orgEn : x.org)} – ${esc(en && x.pubEn ? x.pubEn : x.pub)}</a>${x.got ? ` (${en ? 'retrieved' : 'hentet'} ${esc(x.got)})` : ''}`).join(' · ')}. ${en ? 'Market path and scenarios are Feltverdi\'s own estimates built on these sources; not investment advice.' : 'Markedsbane og scenarioer er Feltverdis egne anslag bygget på disse kildene; ikke investeringsråd.'} ${en ? 'Updated' : 'Oppdatert'} ${esc(P.asOf)} · v${P.version}.</p>
     </div>`;
   }
   function drawPeaceCharts(P) {

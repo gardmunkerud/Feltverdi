@@ -63,6 +63,7 @@ const SHALE_PERSIST = 0.8;
 const opecShare = (p) => Math.min(0.7, Math.max(0.3, 0.3 + (70 - p) * (0.4 / 12))); // 30 % at ≥ $70 → 70 % at ≤ $58
 const GAS_C = 0.006;       // TTF falls 0.6 % of its level per bcm/yr of extra LNG (10 bcm ≈ 1.7 % of LNG trade → ≈ 6 %)
 const OIL_LINK = 0.125 * 0.3 * 3.412 / EURUSD; // €/MWh per $/bbl
+const K = { shale: SHALE_K, link: OIL_LINK }; // mutable for sensitivities
 
 // Exogenous volumes for full peace (mb/d and bcm/yr), each with its basis in the analysis.
 const FULL = {
@@ -79,14 +80,15 @@ const SCEN = {
 };
 // Escalation (Hormuz closed again / renewed war): Goldman's risk case ≈ $100 in 2027; the Oct 2026 TTF spike > €100.
 const ESC = { oil: [18, 12, 6, 3, 2], gas: [20, 10, 5, 3, 2] };
-const PROB = { full: 0.25, me: 0.2, ua: 0.15, sq: 0.3, esc: 0.1 };
+const PROBS = { full: 0.25, me: 0.2, ua: 0.15, sq: 0.3, esc: 0.1 };
+const PROB = PROBS;
 
 function oilDelta(sq, sc, opts = {}) {
   const gross = Y.map((_, i) => sc.oil.iran[i] + sc.oil.russia[i] + sc.oil.gulf[i]);
   const rows = { opec: [], shale: [], net: [], S: [], vol: [], tot: [] };
   let S = 0, shale = 0, prevGap = 0, prevOpec = 0;
   for (let i = 0; i < Y.length; i++) {
-    shale = SHALE_PERSIST * shale + SHALE_K * prevGap; // prevGap ≤ 0
+    shale = SHALE_PERSIST * shale + K.shale * prevGap; // prevGap ≤ 0
     // OPEC+ reacts to the price it sees (last year's peace price), with a half-year lag in the first year of new barrels
     const pPrev = i ? sq[i - 1] + rows.tot[i - 1] : sq[i];
     let share = opts.opecShare != null ? opts.opecShare : opecShare(pPrev);
@@ -106,13 +108,12 @@ function gasDelta(sqG, sc, dBrent, extra = {}) {
   const vols = { ...sc.gas, ...extra };
   const net = Y.map((_, i) => sum(Object.values(vols).map((a) => a[i])));
   const vol = net.map((n, i) => r1(-GAS_C * sqG[i] * n));
-  const link = dBrent.map((d) => r1(d * OIL_LINK));
+  const link = dBrent.map((d) => r1(d * K.link));
   const tot = Y.map((_, i) => r1(sc.gasPrem[i] + vol[i] + link[i]));
   return { net, vol, link, prem: sc.gasPrem, tot };
 }
 // Status quo SQ solves  B = SQ + Σ p_s · Δ_s(SQ)  (the market baseline is the probability-weighted outcome).
-function solve() {
-  const bO = Y.map((y) => B.oil[y]), bG = Y.map((y) => B.gas[y]);
+function solve(bO = Y.map((y) => B.oil[y]), bG = Y.map((y) => B.gas[y]), PROB = PROBS) {
   let sqO = bO.slice(), sqG = bG.slice(), D;
   for (let it = 0; it < 50; it++) {
     D = {};
@@ -208,15 +209,17 @@ const firmPct = pctOf(MCpeace.rawO, caseO.firm);
 
 // ---------------------------------------------------------------------------------------------------------------
 // 5. Long-run deck and shelf values (site valuation engine, post-tax NPV at 8 % real, NOK at USD/NOK 10)
+const GAS26 = (() => { const eur = H.ytd.gas * 3.412 / EURUSD / eurDefl[2026]; return Math.round((10 * eur + 2 * 72 / eurDefl[2026]) / 12); })();
 const LY = [2032, 2033, 2034, 2035];
 const lrBase = (v31, end) => LY.map((y) => r1(v31 + (end - v31) * (y - 2031) / 4));
 const gapHalve = (g31) => LY.map((y, i) => (y === 2035 ? 0 : r1(g31 * Math.pow(0.5, i + 1))));
 const LR = {
   oil: { base: lrBase(bO[4], 75), sq: lrBase(sqO[4], 75) }, gas: { base: lrBase(bG[4], 17), sq: lrBase(sqG[4], 17) },
 };
-LR.oil.peace = LR.oil.sq.map((v, i) => r1(v + gapHalve(peaceO[4] - sqO[4])[i]));
-LR.gas.peace = LR.gas.sq.map((v, i) => r1(v + gapHalve(peaceG[4] - sqG[4])[i]));
-const deck = (o, g, lo, lg) => ({ brent: Object.fromEntries([[2026, 94], ...Y.map((y, i) => [y, o[i]]), ...LY.map((y, i) => [y, lo[i]])]), gasEur: Object.fromEntries([[2026, 50], ...Y.map((y, i) => [y, g[i]]), ...LY.map((y, i) => [y, lg[i]])]) });
+LR.oil.sq = LR.oil.base.map((v, i) => r1(v + gapHalve(sqO[4] - bO[4])[i])); LR.gas.sq = LR.gas.base.map((v, i) => r1(v + gapHalve(sqG[4] - bG[4])[i]));
+LR.oil.peace = LR.oil.base.map((v, i) => r1(v + gapHalve(peaceO[4] - bO[4])[i]));
+LR.gas.peace = LR.gas.base.map((v, i) => r1(v + gapHalve(peaceG[4] - bG[4])[i]));
+const deck = (o, g, lo, lg) => ({ brent: Object.fromEntries([[2026, 94], ...Y.map((y, i) => [y, o[i]]), ...LY.map((y, i) => [y, lo[i]])]), gasEur: Object.fromEntries([[2026, GAS26], ...Y.map((y, i) => [y, g[i]]), ...LY.map((y, i) => [y, lg[i]])]) });
 const decks = { baseline: deck(bO, bG, LR.oil.base, LR.gas.base), sq: deck(sqO, sqG, LR.oil.sq, LR.gas.sq), peace: deck(peaceO, peaceG, LR.oil.peace, LR.gas.peace) };
 const V = require(pth.join(ROOT, 'public/js/valuation.js'));
 const FD = JSON.parse(fs.readFileSync(pth.join(ROOT, 'public/data/fields.json'), 'utf8'));
@@ -241,7 +244,52 @@ for (const f of FD.fields) { const b = vb.get(f.slug), p = vp.get(f.slug); if (!
 const grpChg = (g) => r1((sum(g.map((x) => x[1])) / sum(g.map((x) => x[0])) - 1) * 100);
 val.gasHeavy = grpChg(groups.gas); val.oilHeavy = grpChg(groups.oil);
 
-const out = { Y, usdDefl, eurDefl, EURUSD, MWH_PER_BOE, OIL_C, DECAY, SHALE_K, GAS_C, OIL_LINK: r2(OIL_LINK * 1000) / 1000, cal27: r1(cal27),
+// ---------------------------------------------------------------------------------------------------------------
+// 6. Robustness (v4)
+const avgPeace = (S) => ({ oil: r1(avg4(path(S.sqO, S.D.full.oil.tot))), gas: r1(avg4(path(S.sqG, S.D.full.gas.tot))), dOil: r1(avg4(path(S.sqO, S.D.full.oil.tot)) - avg4(S.bO)), dGas: r1(avg4(path(S.sqG, S.D.full.gas.tot)) - avg4(S.bG)), sqGapOil: r1(avg4(S.sqO) - avg4(S.bO)), sqGapGas: r1(avg4(S.sqG) - avg4(S.bG)) });
+// (a) probability grid: full peace 15/25/35 %, escalation 5/10/20 %; the rest split in the central proportions
+const grid = [];
+for (const pf of [0.15, 0.25, 0.35]) for (const pe of [0.05, 0.1, 0.2]) {
+  const rest = 1 - pf - pe, k = rest / 0.65;
+  const S = solve(undefined, undefined, { full: pf, me: 0.2 * k, ua: 0.15 * k, sq: 0.3 * k, esc: pe });
+  grid.push({ pf, pe, ...avgPeace(S) });
+}
+// (b) risk premium in the market path: M ± $3 (Brent) and ± €5 (TTF)
+const shiftArr = (a, x) => a.map((v) => v + x);
+const premSens = [['−3 $ / −5 €', -3, -5], ['+3 $ / +5 €', 3, 5]].map(([n, o, g]) => ({ name: n, ...avgPeace(solve(shiftArr(bO, o), shiftArr(bG, g))) }));
+// (c) low gas market path: Cal-28 from the older observed anchors (ECB Aug €30.3, National Budget €27.3 → ≈ €27 real)
+const bGlow = [B.gas[2027], 27, 25, 23, 21];
+const Slow = solve(undefined, bGlow);
+const gasLow = { base: bGlow, sq: Slow.sqG, peace: path(Slow.sqG, Slow.D.full.gas.tot), ...avgPeace(Slow) };
+// (d) peace in H1 2027 instead of at year-end
+const EARLY = JSON.parse(JSON.stringify(FULL));
+EARLY.oil.iran[0] = 0.4; EARLY.oil.russia[0] = 0.15; EARLY.oil.gulf[0] = 0.25; EARLY.oil.restock[0] = -0.2; EARLY.oilPrem[0] = -2.5; EARLY.oilFrt[0] = -0.5;
+EARLY.gas.ship[0] = 1.5; EARLY.gas.ruLng[0] = 0.5; EARLY.gas.ukraine[0] = 0.5; EARLY.gasPrem[0] = -3.5;
+const eo = oilDelta(sqO, EARLY); const early = { oil: path(sqO, eo.tot), gas: path(sqG, gasDelta(sqG, EARLY, eo.tot).tot) };
+// (e) extra tornado rows: shale calibration (2014–16: 0.025; 2020: ≈ 0.045) and oil-link pass-through 15 % / 45 %
+const withK = (k, fn) => { const old = { ...K }; Object.assign(K, k); const r = fn(); Object.assign(K, old); return r; };
+tornado.push({ name: 'Shale response 2014–16 / 2020 calibration', lo: variant(() => ({})), hi: withK({ shale: 0.045 }, () => variant(() => ({}))) });
+tornado.push({ name: 'Oil-to-gas pass-through 15 % / 45 %', lo: withK({ link: OIL_LINK / 2 }, () => variant(() => ({}))), hi: withK({ link: OIL_LINK * 1.5 }, () => variant(() => ({}))) });
+// (f) market-implied cross-check of the oil coefficient: the curve falls from the 2026 average ($94 real) to Cal-27 ($80.1 real)
+// while the IEA expects a 3.8 mb/d surplus, of which ≈ 1 mb/d goes into refilling stocks at decade lows.
+const implied = { drop: r1(94 - oilAnchors.find((a) => a.y === 2027 && a.id === 'curve').real), mbd: 2.8 };
+implied.perMbd = r1(implied.drop / implied.mbd); implied.pct = r1(100 * implied.perMbd / 80);
+
+// ---------------------------------------------------------------------------------------------------------------
+// 7. Valuation extras (v4): year-by-year NOK deltas, low-gas market path, permanent post-2035 peace effect
+const byYear = (dk) => { const m = new Map(); for (const v of V.valueAll(FD.fields, { ...V.DEFAULTS, gasDecline: false, pricePath: dk }, FD.lastFullYear).values()) for (const r of v.years || []) { const e = m.get(r.year) || { rev: 0, tax: 0, pv: 0 }; e.rev += r.rev || 0; e.tax += r.tax || 0; e.pv += r.pv || 0; m.set(r.year, e); } return m; };
+const yb = byYear(decks.baseline), yp = byYear(decks.peace);
+const yearly = [];
+for (let y = 2026; y <= 2040; y++) { const b = yb.get(y) || { rev: 0, tax: 0, pv: 0 }, p = yp.get(y) || { rev: 0, tax: 0, pv: 0 }; yearly.push({ y, dRev: Math.round((p.rev - b.rev) * 10 / 1000 * 10) / 10, dTax: Math.round((p.tax - b.tax) * 10 / 1000 * 10) / 10, dPv: Math.round((p.pv - b.pv) * 10 / 1000 * 10) / 10 }); }
+let restPv = 0; for (const [y, b] of yb) if (y > 2040) restPv += ((yp.get(y) || { pv: 0 }).pv - b.pv) * 10 / 1000;
+const deckLow = (o, g) => deck(o, g, LR.oil.base, lrBase(g[4], 17));
+val.baselineGasLow = NOK(shelf({ pricePath: deck(bO, gasLow.base, LR.oil.base, lrBase(21, 17)) }));
+val.peaceGasLow = NOK(shelf({ pricePath: deck(peaceO, gasLow.peace, LR.oil.peace, lrBase(gasLow.peace[4], 17).map((v, i) => r1(v + (i === 3 ? 0 : 0)))) }));
+const permDeck = JSON.parse(JSON.stringify(decks.peace)); permDeck.brent[2035] -= 3; permDeck.gasEur[2035] -= 1;
+val.peacePermanent = NOK(shelf({ pricePath: permDeck }));
+val.yearly = yearly; val.restPv = Math.round(restPv * 10) / 10;
+
+const out = { Y, grid, premSens, gasLow, early, implied, GAS26, usdDefl, eurDefl, EURUSD, MWH_PER_BOE, OIL_C, DECAY, SHALE_K, GAS_C, OIL_LINK: r2(OIL_LINK * 1000) / 1000, cal27: r1(cal27),
   oilAnchors, gasAnchors, B, bO, bG, sqO, sqG, peaceO, peaceG, wO, wG, PROB, ESC, FULL, D, scenPaths, premCheck, noConflict,
   caseO, caseG, slipO, slipG, tornado, central, sigB, sigG, rho, WITHIN, MCpeace: { oil: MCpeace.oil, gas: MCpeace.gas }, MCall: { oil: MCall.oil, gas: MCall.gas },
   priceWarPct, firmPct, LY, LR, decks, val };
@@ -258,4 +306,5 @@ console.log('sig', sigB, sigG, 'rho', rho, 'MCpeace', JSON.stringify(MCpeace.oil
 console.log('MCall', JSON.stringify(MCall.oil), JSON.stringify(MCall.gas));
 console.log('LR', JSON.stringify(LR));
 console.log('val', JSON.stringify(val));
+console.log('grid', JSON.stringify(grid)); console.log('premSens', JSON.stringify(premSens)); console.log('gasLow', JSON.stringify(gasLow)); console.log('early', JSON.stringify(early)); console.log('implied', JSON.stringify(implied), 'GAS26', GAS26); console.log('tornado+', JSON.stringify(tornado.slice(-2)));
 console.log('anchors', JSON.stringify(oilAnchors.map((a) => [a.y, a.nom, a.real])), JSON.stringify(gasAnchors.map((a) => [a.y, a.nom, a.real])));

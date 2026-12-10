@@ -13,7 +13,7 @@ const avg = (a) => Math.round(a.slice(1).reduce((x, y) => x + y, 0) / 4 * 10) / 
 const chg = Math.round((M.val.peace / M.val.baseline - 1) * 1000) / 10;
 
 d.peace = {
-  version: 4,
+  version: 5,
   asOf: '2026-12-10',
   basis: 'real2025',
   title: L('Fredsscenario', 'Peace Scenario'),
@@ -59,13 +59,18 @@ d.peace = {
     delta: DG.tot,
   },
   summary: {
-    oil: { m: avg(M.bO), sq: avg(M.sqO), p: avg(M.peaceO), rangeVsM: [Math.min(...M.grid.map((g) => g.dOil)), Math.max(...M.grid.map((g) => g.dOil))] },
-    gas: { m: avg(M.bG), sq: avg(M.sqG), p: avg(M.peaceG), rangeVsM: [Math.min(...M.grid.map((g) => g.dGas)), Math.max(...M.grid.map((g) => g.dGas))] },
-    value: { m: M.val.baseline, p: M.val.peace, lowGasM: M.val.baselineGasLow, lowGasP: M.val.peaceGasLow, perm: M.val.peacePermanent },
+    oil: { m: avg(M.bO), sq: avg(M.sqO), p: avg(M.peaceO), rangeVsM: [M.full.dOil.p10, M.full.dOil.p90], surprise: [M.full.sOil.p10, M.full.sOil.p90], combo: [M.combo.high.surprise.dOil, M.combo.low.surprise.dOil] },
+    gas: { m: avg(M.bG), sq: avg(M.sqG), p: avg(M.peaceG), rangeVsM: [M.full.dGas.p10, M.full.dGas.p90], surprise: [M.full.sGas.p10, M.full.sGas.p90], combo: [M.combo.high.surprise.dGas, M.combo.low.surprise.dGas] },
+    value: { m: M.val.baseline, p: M.val.peace, lowGasM: M.val.baselineGasLow, lowGasP: M.val.peaceGasLow, perm: M.val.peacePermanent, comboHigh: M.combo.high.value, comboLow: M.combo.low.value },
+    note: L(`Spenn: P10–P90 fra ${thNb(M.full.n)} trekninger der alle skjønnsparametre (volumer, OPEC+, skifer, priskoeffisient, premie, gjennomslag og sannsynligheter) trekkes samtidig og status quo løses på nytt. «Overraskelse»: markedet har sentrale parametre, virkeligheten trekker andre. Hvis alt går mot svak effekt samtidig (stram OPEC+, treg Iran, lav koeffisient), havner Brent med fred ${nbN(M.combo.low.surprise.dOil)} dollar mot markedet – fortegnet kan snu, men bare i ${nbN(M.full.sOil.pos)} % av trekningene.`,
+      `Range: P10–P90 from ${thEn(M.full.n)} draws in which every judgement parameter (volumes, OPEC+, shale, price coefficient, premium, pass-through and probabilities) is drawn at once and the status quo is re-solved. "Surprise": the market holds the central parameters while reality draws different ones. If everything goes towards a weak effect at once (firm OPEC+, slow Iran, low coefficient), peace Brent ends ${M.combo.low.surprise.dOil > 0 ? '+' : ''}$${M.combo.low.surprise.dOil} against the market – the sign can flip, but only in ${M.full.sOil.pos} % of draws.`),
   },
+  mBuild: M.mBuild, probs: M.probs, combo: M.combo,
+  probNote: L(`Sannsynlighetene gir 45 % for fred i Midtøsten og 40 % i Ukraina innen utgangen av 2027, og 25 % for begge. Var de uavhengige, ville begge gitt 18 %; vi legger inn positiv avhengighet (φ ≈ ${nbN(M.probs.phi)}) fordi en amerikansk-ledet pakke, felles sanksjonspolitikk og Russlands bånd til Iran knytter dem sammen. 30 % status quo speiler at begge krigene har vart lenge uten avtale; 10 % ny opptrapping speiler at dagens våpenhviler er skjøre. Dette er skjønn – tabellen under viser hva det betyr.`,
+    `The probabilities give 45 % for peace in the Middle East and 40 % in Ukraine by end-2027, and 25 % for both. Were they independent, both would be 18 %; we assume positive dependence (φ ≈ ${M.probs.phi}) because a US-led package, joint sanctions policy and Russia's ties to Iran link them. 30 % status quo reflects that both wars have run long without a deal; 10 % renewed escalation reflects how fragile today's truces are. This is judgement – the table below shows what it means.`),
   robust: { grid: M.grid, premSens: M.premSens, gasLow: M.gasLow, implied: M.implied,
-    note: L(`Resultatet tåler endringer i sannsynlighetene: fred senker Brent med ${nbN(-Math.max(...M.grid.map((g) => g.dOil)))}–${nbN(-Math.min(...M.grid.map((g) => g.dOil)))} dollar og TTF med ${nbN(-Math.max(...M.grid.map((g) => g.dGas)))}–${nbN(-Math.min(...M.grid.map((g) => g.dGas)))} euro mot markedet (snitt 2028–31) i hele rutenettet. Markedsbanen er en blanding av prognoser og terminpriser med risikopremie, ikke en ren forventning; flyttes den ±3 dollar og ±5 euro, endres fredseffekten med høyst 0,5 dollar og 0,2 euro.`,
-      `The result is robust to the probabilities: peace lowers Brent by $${-Math.max(...M.grid.map((g) => g.dOil))}–${-Math.min(...M.grid.map((g) => g.dOil))} and TTF by €${-Math.max(...M.grid.map((g) => g.dGas))}–${-Math.min(...M.grid.map((g) => g.dGas))} against the market (2028–31 average) across the whole grid. The market path is a blend of forecasts and futures with a risk premium, not a clean expectation; moving it by ±$3 and ±€5 changes the peace effect by at most $0.5 and €0.2.`) },
+    note: L(`Med andre sannsynligheter: fred senker Brent med ${nbN(-Math.max(...M.grid.map((g) => g.dOil)))}–${nbN(-Math.min(...M.grid.map((g) => g.dOil)))} dollar og TTF med ${nbN(-Math.max(...M.grid.map((g) => g.dGas)))}–${nbN(-Math.min(...M.grid.map((g) => g.dGas)))} euro mot markedet (snitt 2028–31) i hele rutenettet. Markedsbanen er en blanding av prognoser og terminpriser med risikopremie, ikke en ren forventning; flyttes den ±3 dollar og ±5 euro, endres fredseffekten med høyst 0,5 dollar og 0,2 euro.`,
+      `With other probabilities: peace lowers Brent by $${-Math.max(...M.grid.map((g) => g.dOil))}–${-Math.min(...M.grid.map((g) => g.dOil))} and TTF by €${-Math.max(...M.grid.map((g) => g.dGas))}–${-Math.min(...M.grid.map((g) => g.dGas))} against the market (2028–31 average) across the whole grid. The market path is a blend of forecasts and futures with a risk premium, not a clean expectation; moving it by ±$3 and ±€5 changes the peace effect by at most $0.5 and €0.2.`) },
   branches: ['me', 'ua'].map((k) => ({ k, oil: M.D[k].oil, gas: M.D[k].gas })),
   tree: [
     { k: 'full', name: L('Full fred innen 2027', 'Full peace by 2027'), p: M.PROB.full },
@@ -97,11 +102,12 @@ d.peace = {
     'Shelf value after tax (78 % marginal rate), present value at 8 % real, all fields, using Feltverdi\'s model and the full price path year by year (2026 actual, 2027–35 from the paths, flat after 2035). USD/NOK 10.0.') },
   judgement: [
     { k: L('Sannsynligheter (fred / Midtøsten / Ukraina / status quo / opptrapping)', 'Probabilities (peace / Middle East / Ukraine / status quo / escalation)'), v: '25 / 20 / 15 / 30 / 10 %', range: L('full fred 15–35 %', 'full peace 15–35 %') },
-    { k: L('Oljepris per mill. fat/dag', 'Oil price per mb/d'), v: '6 %', range: '4–8 %' },
-    { k: L('Gasspris per mrd. Sm³', 'Gas price per bcm'), v: L('0,6 %', '0.6 %'), range: L('0,4–0,8 %', '0.4–0.8 %') },
+    { k: L('Oljepris per mill. fat/dag', 'Oil price per mb/d'), v: '6 %', range: L('3–10 % (elastisiteter: 3–6 %; 2014–16 og 2017–18 rått: høyere, men inkl. OPEC-skifte)', '3–10 % (elasticities: 3–6 %; raw 2014–16 and 2017–18: higher, but incl. OPEC regime shifts)') },
+    { k: L('Gasspris per mrd. Sm³', 'Gas price per bcm'), v: L('0,6 %', '0.6 %'), range: L('0,4–0,8 % (2019: LNG +≈ 50 mrd. Sm³, TTF −41 % ⇒ ≤ 0,8 %)', '0.4–0.8 % (2019: LNG +≈ 50 bcm, TTF −41 % ⇒ ≤ 0.8 %)') },
     { k: L('Lageroverheng igjen etter ett år', 'Stock overhang left after one year'), v: '50 %', range: L('30–70 % (2017–18: ≈ 2 år å tømme)', '30–70 % (2017–18: ≈ 2 years to clear)') },
     { k: L('Skiferrespons per dollar', 'Shale response per dollar'), v: '0,025', range: L('0,025 (2014–16) – 0,045 (2020)', '0.025 (2014–16) – 0.045 (2020)') },
-    { k: L('Iran-økning 2028 (snitt)', 'Iran ramp 2028 (average)'), v: L('+1,0 mill. fat/dag', '+1.0 mb/d'), range: L('0,5–1,5 (2016: +0,9–1 på 4–5 mnd.)', '0.5–1.5 (2016: +0.9–1 in 4–5 months)') },
+    { k: L('Iran-økning 2028 (snitt)', 'Iran ramp 2028 (average)'), v: L('+1,0 mill. fat/dag', '+1.0 mb/d'), range: L('0,5–1,35 (tak: tilbake til førkrigsnivå 1,6; 2016: +0,9–1 på 4–5 mnd.)', '0.5–1.35 (cap: back to the pre-war 1.6; 2016: +0.9–1 in 4–5 months)') },
+    { k: L('Russisk sanksjonslettelse', 'Russian sanctions relief'), v: L('+0,5 mill. fat/dag', '+0.5 mb/d'), range: L('0,2–0,6 (mye flyter alt til India og Kina)', '0.2–0.6 (much already flows to India and China)') },
     { k: L('Olje → gass gjennomslag', 'Oil-to-gas pass-through'), v: '30 %', range: '15–45 %' },
     { k: L('OPEC+-andel kuttet', 'OPEC+ share cut'), v: L('30–70 % (etter pris)', '30–70 % (by price)'), range: L('30 % / 70 % fast (2017: 1,8 mill. fat/dag ved ≈ 50 $; 2020: 9,7 ved ≈ 20 $)', '30 % / 70 % fixed (2017: 1.8 mb/d at ≈ $50; 2020: 9.7 at ≈ $20)') },
     { k: L('Krigspremie olje 2027 / 2028', 'Oil war premium 2027 / 2028'), v: L('1 / 0,5 $', '$1 / $0.5'), range: '0–2 $' },
@@ -111,6 +117,7 @@ d.peace = {
     { k: L('TTF Cal-28 (ikke observert)', 'TTF Cal-28 (not observed)'), v: L('≈ 47,6 € nominelt', '≈ €47.6 nominal'), range: '40–55 €' },
   ],
   conventions: [
+    L('Deflatorene er Feltverdis egne antakelser (USA 3,0 % i 2026 og 2,6 % i 2027, så ned mot 2,0 % i 2031; euroområdet 2,6 % i 2026, så 2,0–2,1 %), nær sentralbankenes mål pluss dagens overskridelse – ikke en navngitt prognose.', "The deflators are Feltverdi's own assumptions (US 3.0 % in 2026 and 2.6 % in 2027, then easing to 2.0 % by 2031; euro area 2.6 % in 2026, then 2.0–2.1 %), close to the central-bank targets plus today's overshoot – not a named forecast."),
     L('Alle tall er kalenderårssnitt i faste 2025-priser (Brent i USD, gass i EUR/MWh). Desember 2027-kontrakten (77 dollar nominelt) er en punktpris, ikke et årssnitt.', 'All figures are calendar-year averages in real 2025 money (Brent in USD, gas in EUR/MWh). The December 2027 contract ($77 nominal) is a point price, not an annual average.'),
     L(`Deflatorer (2025 = 1): USD-KPI 2027 ${nbN(M.usdDefl[2027])}, 2028 ${nbN(M.usdDefl[2028])}, 2031 ${nbN(M.usdDefl[2031])}; euro-HKPI 2027 ${nbN(M.eurDefl[2027])}, 2028 ${nbN(M.eurDefl[2028])}, 2031 ${nbN(M.eurDefl[2031])}. EUR/USD 1,15, 1,75 MWh per fat o.e., USD/NOK 10,0 – samme som verdimodellen.`, `Deflators (2025 = 1): US CPI 2027 ${M.usdDefl[2027]}, 2028 ${M.usdDefl[2028]}, 2031 ${M.usdDefl[2031]}; euro HICP 2027 ${M.eurDefl[2027]}, 2028 ${M.eurDefl[2028]}, 2031 ${M.eurDefl[2031]}. EUR/USD 1.15, 1.75 MWh per boe, USD/NOK 10.0 – the same as the valuation model.`),
     L('Markedsbanen bruker de nyeste terminprisene vi fant (Brent 30. nov. 2026; TTF-månedskontrakter fra oktober–november 2026, veiledende) og EIA og Verdensbanken for 2027. ECB-tallene fra august og Nasjonalbudsjettet er eldre enn gasspiggen i oktober og vises bare som referanse. IEA STEPS er et politikkscenario, ikke en markedsprognose, og brukes bare for 2029–31 (halv vekt) og 2035.', 'The market path uses the latest futures we found (Brent 30 Nov 2026; TTF monthly contracts from October–November 2026, indicative) and EIA and the World Bank for 2027. The August ECB figures and the National Budget predate the October gas spike and are shown for reference only. IEA STEPS is a policy scenario, not a market forecast, and is used only for 2029–31 (half weight) and 2035.'),
@@ -140,6 +147,11 @@ d.peace = {
     L(`Med lavere gassbane (Cal-28 fra de eldre ankrene, ≈ 27 euro) er sokkelen verdt ${thNb(M.val.baselineGasLow)} mrd. på markedsbanen og ${thNb(M.val.peaceGasLow)} mrd. med fred (${nbN(Math.round((M.val.peaceGasLow / M.val.baselineGasLow - 1) * 1000) / 10)} %).`, `With a lower gas path (Cal-28 from the older anchors, ≈ €27) the shelf is worth NOK ${thEn(M.val.baselineGasLow)} bn on the market path and NOK ${thEn(M.val.peaceGasLow)} bn with peace (${Math.round((M.val.peaceGasLow / M.val.baselineGasLow - 1) * 1000) / 10} %).`),
     L(`Hvis freden holder prisene 3 dollar og 1 euro lavere også etter 2035 (lavere kostnader og risiko), blir fredsverdien ${thNb(M.val.peacePermanent)} mrd. (${nbN(Math.round((M.val.peacePermanent / M.val.baseline - 1) * 1000) / 10)} %).`, `If peace keeps prices $3 and €1 lower beyond 2035 too (lower costs and risk), the peace value is NOK ${thEn(M.val.peacePermanent)} bn (${Math.round((M.val.peacePermanent / M.val.baseline - 1) * 1000) / 10} %).`),
   ],
+  ncsExtra2: [
+    L(`Billigere leverandører: hvis lavere oljepris gir rundt 2 % lavere drifts- og investeringskostnader i 2028–31 (kostnadene følger oljeprisen med elastisitet rundt 0,4), blir fredsverdien ${thNb(M.val.peaceCost)} mrd. – en liten motvekt.`, `Cheaper suppliers: if a lower oil price cuts operating and investment costs by about 2 % in 2028–31 (costs follow oil with an elasticity of about 0.4), the peace value is NOK ${thEn(M.val.peaceCost)} bn – a small offset.`),
+    L(`Samlet spenn: med alle parametre mot sterk effekt er fredsverdien ${thNb(M.combo.high.value)} mrd. (${nbN(Math.round((M.combo.high.value / M.val.baseline - 1) * 1000) / 10)} %); mot svak effekt ${thNb(M.combo.low.value)} mrd. (${nbN(Math.round((M.combo.low.value / M.val.baseline - 1) * 1000) / 10)} %).`, `Combined range: with every parameter towards a strong effect the peace value is NOK ${thEn(M.combo.high.value)} bn (${Math.round((M.combo.high.value / M.val.baseline - 1) * 1000) / 10} %); towards a weak effect NOK ${thEn(M.combo.low.value)} bn (${Math.round((M.combo.low.value / M.val.baseline - 1) * 1000) / 10} %).`),
+    L(`Hvorfor ${thNb(M.val.baseline)} og ikke sidens standard ${thNb(M.val.defaults)} mrd.: standarden bruker flat Brent 65 dollar og gass 35 euro som faller mot 40 dollar per fat o.e. i 2050; her brukes markedsbanen år for år, med høyere priser i 2026–28.`, `Why NOK ${thEn(M.val.baseline)} bn and not the site default of NOK ${thEn(M.val.defaults)} bn: the default uses a flat $65 Brent and €35 gas falling to $40/boe by 2050; here the market path is used year by year, with higher prices in 2026–28.`),
+  ],
   risks: [
     L(`Freden ryker: opptrappingsgrenen gir Brent rundt ${Math.round(M.scenPaths.esc.oil[0])} dollar og TTF rundt ${Math.round(M.scenPaths.esc.gas[0])} euro i 2027.`, `Peace fails: the escalation branch gives Brent about $${Math.round(M.scenPaths.esc.oil[0])} and TTF about €${Math.round(M.scenPaths.esc.gas[0])} in 2027.`),
     L('OPEC+ uten UAE kan ende i priskrig: Brent 58–63 dollar i 2028–31.', 'OPEC+ without the UAE may end in a price war: Brent $58–63 in 2028–31.'),
@@ -166,6 +178,8 @@ d.peace = {
     { org: 'Commodity Board', pub: 'Brent- og WTI-kurven (aug.–nov. 2026)', pubEn: 'Brent and WTI curve notes (Aug–Nov 2026)', url: 'https://commodity-board.com/brent-curve-stays-elevated-as-war-premium-meets-distant-contango', got: '2026-12-10' },
     { org: 'S&P Global', pub: 'Fredsavtale og oljemarkedet', pubEn: 'A peace deal and oil markets', url: 'https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/121625-factbox-what-a-russia-ukraine-peace-deal-could-mean-for-oil-markets', got: '2026-12-10' },
     { org: 'OGJ', pub: 'OPEC+ utsetter 2027-kvotene', pubEn: 'OPEC+ defers 2027 quotas', url: 'https://www.ogj.com/general-interest/economics-markets/news/55421942/opec-defers-2027-output-decision-amid-production-capacity-disputes', got: '2026-12-10' },
+    { org: 'Kilian & Murphy', pub: 'The role of inventories and speculative trading (JAE 2014)', url: 'https://doi.org/10.1002/jae.2322', got: '2026-12-10' },
+    { org: 'IGU', pub: 'World LNG Report 2020', url: 'https://www.igu.org/resources/2020-world-lng-report/', got: '2026-12-10' },
     { org: 'Energy Institute', pub: 'Statistical Review of World Energy', url: 'https://www.energyinst.org/statistical-review', got: '2026-12-10' },
   ],
 };

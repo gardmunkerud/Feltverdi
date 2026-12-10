@@ -763,7 +763,7 @@
     }
   },
   "peace": {
-    "version": 4,
+    "version": 5,
     "asOf": "2026-12-10",
     "basis": "real2025",
     "title": {
@@ -915,15 +915,15 @@
         ],
         [
           2029,
-          44
+          43
         ],
         [
           2030,
-          42
+          41
         ],
         [
           2031,
-          39
+          38
         ]
       ],
       "wHigh": [
@@ -937,15 +937,15 @@
         ],
         [
           2029,
-          98
-        ],
-        [
-          2030,
           99
         ],
         [
+          2030,
+          100
+        ],
+        [
           2031,
-          102
+          104
         ]
       ],
       "anchors": [
@@ -1365,15 +1365,15 @@
       "wLow": [
         [
           2027,
-          34
+          33
         ],
         [
           2028,
-          17
+          16
         ],
         [
           2029,
-          14
+          13
         ],
         [
           2030,
@@ -1381,17 +1381,17 @@
         ],
         [
           2031,
-          10
+          9
         ]
       ],
       "wHigh": [
         [
           2027,
-          104
+          105
         ],
         [
           2028,
-          83
+          84
         ],
         [
           2029,
@@ -1403,7 +1403,7 @@
         ],
         [
           2031,
-          45
+          46
         ]
       ],
       "anchors": [
@@ -1611,8 +1611,16 @@
         "sq": 70.2,
         "p": 65,
         "rangeVsM": [
-          -4.3,
-          -2.8
+          -4.1,
+          -2.1
+        ],
+        "surprise": [
+          -4.1,
+          -1
+        ],
+        "combo": [
+          -8.6,
+          0.8
         ]
       },
       "gas": {
@@ -1620,8 +1628,16 @@
         "sq": 34.4,
         "p": 31.1,
         "rangeVsM": [
-          -3.2,
-          -1.9
+          -3,
+          -1.6
+        ],
+        "surprise": [
+          -3,
+          -1
+        ],
+        "combo": [
+          -5.1,
+          0.2
         ]
       },
       "value": {
@@ -1629,8 +1645,134 @@
         "p": 1403,
         "lowGasM": 1350,
         "lowGasP": 1292,
-        "perm": 1394
+        "perm": 1394,
+        "comboHigh": 1332,
+        "comboLow": 1446
+      },
+      "note": {
+        "nb": "Spenn: P10–P90 fra 2 000 trekninger der alle skjønnsparametre (volumer, OPEC+, skifer, priskoeffisient, premie, gjennomslag og sannsynligheter) trekkes samtidig og status quo løses på nytt. «Overraskelse»: markedet har sentrale parametre, virkeligheten trekker andre. Hvis alt går mot svak effekt samtidig (stram OPEC+, treg Iran, lav koeffisient), havner Brent med fred 0,8 dollar mot markedet – fortegnet kan snu, men bare i 0,5 % av trekningene.",
+        "en": "Range: P10–P90 from 2,000 draws in which every judgement parameter (volumes, OPEC+, shale, price coefficient, premium, pass-through and probabilities) is drawn at once and the status quo is re-solved. \"Surprise\": the market holds the central parameters while reality draws different ones. If everything goes towards a weak effect at once (firm OPEC+, slow Iran, low coefficient), peace Brent ends +$0.8 against the market – the sign can flip, but only in 0.5 % of draws."
       }
+    },
+    "mBuild": [
+      {
+        "k": "curve",
+        "m": [
+          80.1,
+          70.3,
+          66.1,
+          64.3,
+          63
+        ],
+        "mAvg": 65.9,
+        "oil": 62.8,
+        "gas": 31.1,
+        "dOil": -3.1,
+        "dGas": -2.4,
+        "sqGapOil": 1.5,
+        "sqGapGas": 0.9
+      },
+      {
+        "k": "agency",
+        "m": [
+          78.1,
+          70.1,
+          70.8,
+          71.5,
+          72.2
+        ],
+        "mAvg": 71.1,
+        "oil": 67.4,
+        "gas": 31.1,
+        "dOil": -3.8,
+        "dGas": -2.4,
+        "sqGapOil": 2,
+        "sqGapGas": 0.9
+      },
+      {
+        "k": "eqw",
+        "m": [
+          78.5,
+          69,
+          68.5,
+          68,
+          67.5
+        ],
+        "mAvg": 68.3,
+        "oil": 64.9,
+        "gas": 31.1,
+        "dOil": -3.4,
+        "dGas": -2.4,
+        "sqGapOil": 1.8,
+        "sqGapGas": 0.9
+      }
+    ],
+    "probs": {
+      "pME": 0.45,
+      "pUA": 0.4,
+      "joint": 0.25,
+      "indep": 0.18,
+      "phi": 0.29
+    },
+    "combo": {
+      "low": {
+        "oil": 67.6,
+        "gas": 32.9,
+        "dOil": -0.7,
+        "dGas": -0.6,
+        "sqGapOil": 0.1,
+        "sqGapGas": 0.1,
+        "surprise": {
+          "dOil": 0.8,
+          "dGas": 0.2
+        },
+        "oilPath": [
+          77.6,
+          68.2,
+          67.7,
+          67.6,
+          67
+        ],
+        "gasPath": [
+          63.8,
+          44.3,
+          34,
+          28.6,
+          24.6
+        ],
+        "value": 1446
+      },
+      "high": {
+        "oil": 60.4,
+        "gas": 28.5,
+        "dOil": -8,
+        "dGas": -5.1,
+        "sqGapOil": 2.7,
+        "sqGapGas": 1,
+        "surprise": {
+          "dOil": -8.6,
+          "dGas": -5.1
+        },
+        "oilPath": [
+          73.1,
+          58.3,
+          60.9,
+          61.2,
+          61.2
+        ],
+        "gasPath": [
+          57.7,
+          38.1,
+          29.6,
+          24.8,
+          21.3
+        ],
+        "value": 1332
+      }
+    },
+    "probNote": {
+      "nb": "Sannsynlighetene gir 45 % for fred i Midtøsten og 40 % i Ukraina innen utgangen av 2027, og 25 % for begge. Var de uavhengige, ville begge gitt 18 %; vi legger inn positiv avhengighet (φ ≈ 0,29) fordi en amerikansk-ledet pakke, felles sanksjonspolitikk og Russlands bånd til Iran knytter dem sammen. 30 % status quo speiler at begge krigene har vart lenge uten avtale; 10 % ny opptrapping speiler at dagens våpenhviler er skjøre. Dette er skjønn – tabellen under viser hva det betyr.",
+      "en": "The probabilities give 45 % for peace in the Middle East and 40 % in Ukraine by end-2027, and 25 % for both. Were they independent, both would be 18 %; we assume positive dependence (φ ≈ 0.29) because a US-led package, joint sanctions policy and Russia's ties to Iran link them. 30 % status quo reflects that both wars have run long without a deal; 10 % renewed escalation reflects how fragile today's truces are. This is judgement – the table below shows what it means."
     },
     "robust": {
       "grid": [
@@ -1781,8 +1923,8 @@
         "pct": 6.3
       },
       "note": {
-        "nb": "Resultatet tåler endringer i sannsynlighetene: fred senker Brent med 2,8–4,3 dollar og TTF med 1,9–3,2 euro mot markedet (snitt 2028–31) i hele rutenettet. Markedsbanen er en blanding av prognoser og terminpriser med risikopremie, ikke en ren forventning; flyttes den ±3 dollar og ±5 euro, endres fredseffekten med høyst 0,5 dollar og 0,2 euro.",
-        "en": "The result is robust to the probabilities: peace lowers Brent by $2.8–4.3 and TTF by €1.9–3.2 against the market (2028–31 average) across the whole grid. The market path is a blend of forecasts and futures with a risk premium, not a clean expectation; moving it by ±$3 and ±€5 changes the peace effect by at most $0.5 and €0.2."
+        "nb": "Med andre sannsynligheter: fred senker Brent med 2,8–4,3 dollar og TTF med 1,9–3,2 euro mot markedet (snitt 2028–31) i hele rutenettet. Markedsbanen er en blanding av prognoser og terminpriser med risikopremie, ikke en ren forventning; flyttes den ±3 dollar og ±5 euro, endres fredseffekten med høyst 0,5 dollar og 0,2 euro.",
+        "en": "With other probabilities: peace lowers Brent by $2.8–4.3 and TTF by €1.9–3.2 against the market (2028–31 average) across the whole grid. The market path is a blend of forecasts and futures with a risk premium, not a clean expectation; moving it by ±$3 and ±€5 changes the peace effect by at most $0.5 and €0.2."
       }
     },
     "branches": [
@@ -2170,18 +2312,18 @@
           "en": "Peace a year later (end-2028)"
         },
         "oil": [
-          76.7,
-          69.1,
-          64.5,
-          64.7,
+          77.3,
+          69.4,
+          65.7,
+          65,
           64.6
         ],
         "gas": [
-          62.9,
-          44.5,
-          32.8,
-          26,
-          22.9
+          64.1,
+          43,
+          33,
+          26.4,
+          23.2
         ]
       },
       {
@@ -2258,8 +2400,8 @@
           "gas": 31.3
         },
         "hi": {
-          "oil": 63.7,
-          "gas": 31
+          "oil": 64.5,
+          "gas": 31.1
         }
       },
       {
@@ -2575,6 +2717,10 @@
         }
       ],
       "restPv": 0,
+      "peaceCost": 1406,
+      "baselineAlt": {
+        "gasLowSame": 1350
+      },
       "taxNote": {
         "nb": "Skatt: 22 % selskapsskatt + 71,8 % særskatt på grunnlaget etter selskapsskatt = 78 % marginalskatt; investeringer fradragsføres direkte (særskatt) og over seks år (selskapsskatt); skatten betales et halvt år etter inntekten. Gass: hubpris minus Gassco-tariff (2 dollar per fat o.e.).",
         "en": "Tax: 22 % corporate tax + 71.8 % special tax on the base after corporate tax = 78 % marginal rate; investments are expensed directly (special tax) and over six years (corporate tax); tax is paid half a year after the income. Gas: hub price less the Gassco tariff ($2 per boe)."
@@ -2602,7 +2748,10 @@
           "en": "Oil price per mb/d"
         },
         "v": "6 %",
-        "range": "4–8 %"
+        "range": {
+          "nb": "3–10 % (elastisiteter: 3–6 %; 2014–16 og 2017–18 rått: høyere, men inkl. OPEC-skifte)",
+          "en": "3–10 % (elasticities: 3–6 %; raw 2014–16 and 2017–18: higher, but incl. OPEC regime shifts)"
+        }
       },
       {
         "k": {
@@ -2614,8 +2763,8 @@
           "en": "0.6 %"
         },
         "range": {
-          "nb": "0,4–0,8 %",
-          "en": "0.4–0.8 %"
+          "nb": "0,4–0,8 % (2019: LNG +≈ 50 mrd. Sm³, TTF −41 % ⇒ ≤ 0,8 %)",
+          "en": "0.4–0.8 % (2019: LNG +≈ 50 bcm, TTF −41 % ⇒ ≤ 0.8 %)"
         }
       },
       {
@@ -2650,8 +2799,22 @@
           "en": "+1.0 mb/d"
         },
         "range": {
-          "nb": "0,5–1,5 (2016: +0,9–1 på 4–5 mnd.)",
-          "en": "0.5–1.5 (2016: +0.9–1 in 4–5 months)"
+          "nb": "0,5–1,35 (tak: tilbake til førkrigsnivå 1,6; 2016: +0,9–1 på 4–5 mnd.)",
+          "en": "0.5–1.35 (cap: back to the pre-war 1.6; 2016: +0.9–1 in 4–5 months)"
+        }
+      },
+      {
+        "k": {
+          "nb": "Russisk sanksjonslettelse",
+          "en": "Russian sanctions relief"
+        },
+        "v": {
+          "nb": "+0,5 mill. fat/dag",
+          "en": "+0.5 mb/d"
+        },
+        "range": {
+          "nb": "0,2–0,6 (mye flyter alt til India og Kina)",
+          "en": "0.2–0.6 (much already flows to India and China)"
         }
       },
       {
@@ -2724,6 +2887,10 @@
       }
     ],
     "conventions": [
+      {
+        "nb": "Deflatorene er Feltverdis egne antakelser (USA 3,0 % i 2026 og 2,6 % i 2027, så ned mot 2,0 % i 2031; euroområdet 2,6 % i 2026, så 2,0–2,1 %), nær sentralbankenes mål pluss dagens overskridelse – ikke en navngitt prognose.",
+        "en": "The deflators are Feltverdi's own assumptions (US 3.0 % in 2026 and 2.6 % in 2027, then easing to 2.0 % by 2031; euro area 2.6 % in 2026, then 2.0–2.1 %), close to the central-bank targets plus today's overshoot – not a named forecast."
+      },
       {
         "nb": "Alle tall er kalenderårssnitt i faste 2025-priser (Brent i USD, gass i EUR/MWh). Desember 2027-kontrakten (77 dollar nominelt) er en punktpris, ikke et årssnitt.",
         "en": "All figures are calendar-year averages in real 2025 money (Brent in USD, gas in EUR/MWh). The December 2027 contract ($77 nominal) is a point price, not an annual average."
@@ -2871,6 +3038,20 @@
       {
         "nb": "Hvis freden holder prisene 3 dollar og 1 euro lavere også etter 2035 (lavere kostnader og risiko), blir fredsverdien 1 394 mrd. (-4,7 %).",
         "en": "If peace keeps prices $3 and €1 lower beyond 2035 too (lower costs and risk), the peace value is NOK 1,394 bn (-4.7 %)."
+      }
+    ],
+    "ncsExtra2": [
+      {
+        "nb": "Billigere leverandører: hvis lavere oljepris gir rundt 2 % lavere drifts- og investeringskostnader i 2028–31 (kostnadene følger oljeprisen med elastisitet rundt 0,4), blir fredsverdien 1 406 mrd. – en liten motvekt.",
+        "en": "Cheaper suppliers: if a lower oil price cuts operating and investment costs by about 2 % in 2028–31 (costs follow oil with an elasticity of about 0.4), the peace value is NOK 1,406 bn – a small offset."
+      },
+      {
+        "nb": "Samlet spenn: med alle parametre mot sterk effekt er fredsverdien 1 332 mrd. (-8,9 %); mot svak effekt 1 446 mrd. (-1,1 %).",
+        "en": "Combined range: with every parameter towards a strong effect the peace value is NOK 1,332 bn (-8.9 %); towards a weak effect NOK 1,446 bn (-1.1 %)."
+      },
+      {
+        "nb": "Hvorfor 1 462 og ikke sidens standard 1 270 mrd.: standarden bruker flat Brent 65 dollar og gass 35 euro som faller mot 40 dollar per fat o.e. i 2050; her brukes markedsbanen år for år, med høyere priser i 2026–28.",
+        "en": "Why NOK 1,462 bn and not the site default of NOK 1,270 bn: the default uses a flat $65 Brent and €35 gas falling to $40/boe by 2050; here the market path is used year by year, with higher prices in 2026–28."
       }
     ],
     "risks": [
@@ -3023,6 +3204,18 @@
         "pub": "OPEC+ utsetter 2027-kvotene",
         "pubEn": "OPEC+ defers 2027 quotas",
         "url": "https://www.ogj.com/general-interest/economics-markets/news/55421942/opec-defers-2027-output-decision-amid-production-capacity-disputes",
+        "got": "2026-12-10"
+      },
+      {
+        "org": "Kilian & Murphy",
+        "pub": "The role of inventories and speculative trading (JAE 2014)",
+        "url": "https://doi.org/10.1002/jae.2322",
+        "got": "2026-12-10"
+      },
+      {
+        "org": "IGU",
+        "pub": "World LNG Report 2020",
+        "url": "https://www.igu.org/resources/2020-world-lng-report/",
         "got": "2026-12-10"
       },
       {

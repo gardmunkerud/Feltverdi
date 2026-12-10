@@ -412,8 +412,10 @@
       }
       const tariff = q > 0 && s.tariff ? s.tariff[i] || 0 : 0; // processing tariffs received from tie-backs
       const rev = q * priceAt(y) + tariff;
-      const opex = q > 0 ? Math.min(fixed + varc * q, s.opexCap) : 0; // never above NOK 5 bn a year
-      if (q > 0) capex = s.capexBoe * q;
+      const cs = a.costScale ? (a.costScale[y] ?? 1) : 1; // optional year-by-year cost factor (scenarios); 1 = none
+      const opex = q > 0 ? Math.min(fixed + varc * q, s.opexCap) * cs : 0; // never above NOK 5 bn a year
+      if (q > 0) capex = s.capexBoe * q * cs;
+      else capex *= cs;
       if (q > 0 && rev - opex - 0.3 * capex <= 0) break; // economic limit
       dep.push(capex);
       // Tax depreciation is fixed in nominal NOK: in real terms each later year's sixth is worth 2 % a year less

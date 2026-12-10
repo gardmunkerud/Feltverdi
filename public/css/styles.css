@@ -864,7 +864,7 @@ i.mk.term-mark { width: 10px; height: 10px; }
 .peace-br td.r { white-space: nowrap; }
 .peace-tree td, .peace-tree th { font-size: 13px; }
 .peace-more > summary { cursor: pointer; font-weight: 600; }
-@media (max-width: 560px) { .peace-tree .c28 { display: none; } }
+@media (max-width: 560px) { .peace-tree .c28, .peace-sum4 .c28 { display: none; } .peace-sum4 td, .peace-sum4 th { padding-left: 6px; padding-right: 6px; } }
 @media (max-width: 767px) {
   .peace-chart { height: 230px; }
   /* driver and history tables as stacked rows on phones */

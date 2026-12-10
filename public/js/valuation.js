@@ -231,13 +231,27 @@
     if (year >= end) return endEur;
     return a.gasEur + (endEur - a.gasEur) * (year - hold) / (end - hold);
   }
-  // The field's realised price (USD/boe) per year: oil and NGL flat, gas on the path.
+  // Optional year-by-year price deck: a.pricePath = { brent: { year: USD/bbl }, gasEur: { year: EUR/MWh } } (real).
+  // Years before the first entry use the first value, years after the last use the last value.
+  function pathAt(map, year) {
+    if (!map) return null;
+    const ys = Object.keys(map).map(Number).sort((x, y) => x - y);
+    if (!ys.length) return null;
+    if (year <= ys[0]) return map[ys[0]];
+    for (let i = ys.length - 1; i >= 0; i--) if (year >= ys[i]) return map[ys[i]];
+    return map[ys[0]];
+  }
+  // The field's realised price (USD/boe) per year: oil and NGL flat (or on a.pricePath), gas on the path.
   function priceByYear(field, a) {
     const m = mix(field);
-    const fixed = m.liquids * (a.brent - 1) + m.ngl * 0.6 * a.brent;
+    const P = a.pricePath || {};
     const cache = new Map();
     return (year) => {
-      if (!cache.has(year)) cache.set(year, fixed + m.gas * Math.max(0, gasEurAt(a, year) * MWH_PER_BOE_GAS * a.eurusd - GAS_TARIFF));
+      if (!cache.has(year)) {
+        const brent = pathAt(P.brent, year) ?? a.brent;
+        const gasE = pathAt(P.gasEur, year) ?? gasEurAt(a, year);
+        cache.set(year, m.liquids * (brent - 1) + m.ngl * 0.6 * brent + m.gas * Math.max(0, gasE * MWH_PER_BOE_GAS * a.eurusd - GAS_TARIFF));
+      }
       return cache.get(year);
     };
   }

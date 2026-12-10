@@ -1,128 +1,261 @@
-// Peace Scenario model (v2+). Computes baseline, driver bridges, bands, sub-scenarios and the long-run deck.
-// Run: node peace-loop/model.js  → prints tables (markdown) and writes the numbers to peace-loop/model_out.json
+// Peace Scenario model (v3). Computes the market baseline, the status quo (no settlement), the scenario tree (full peace,
+// Middle East only, Ukraine only, status quo, escalation), driver bridges, empirical bands, and shelf values with the
+// site's own valuation engine on year-by-year price decks.
+// Run from the repo root: node peace-loop/model.js  → writes peace-loop/model_out.json and prints a summary.
 const fs = require('fs');
+const pth = require('path');
+const ROOT = pth.join(__dirname, '..');
 const Y = [2027, 2028, 2029, 2030, 2031];
-const r1 = (x) => Math.round(x * 10) / 10;
+const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
 const sum = (a) => a.reduce((s, x) => s + x, 0);
+const mean = (a) => sum(a) / a.length;
 
-// ---- Conventions: calendar-year averages, real 2025 money ----
+// ---------------------------------------------------------------------------------------------------------------
+// 1. Conventions
 const usdDefl = { 2026: 1.030, 2027: 1.057, 2028: 1.081, 2029: 1.105, 2030: 1.128, 2031: 1.151 }; // US CPI, 2025 = 1
-const eurDefl = { 2026: 1.026, 2027: 1.048, 2028: 1.069, 2029: 1.090, 2030: 1.112, 2031: 1.134 }; // euro-area HICP, 2025 = 1
-const EURUSD = 1.15, MWH_PER_BOE = 1.75, MWH_PER_MMBTU = 1 / 3.412;
+const eurDefl = { 2026: 1.026, 2027: 1.048, 2028: 1.069, 2029: 1.090, 2030: 1.112, 2031: 1.134 }; // euro HICP, 2025 = 1
+const EURUSD = 1.15, MWH_PER_BOE = 1.75;
 
-// ---- Baseline anchors (nominal → real 2025) ----
-const iea = (y) => 68 + (75 - 68) * (y - 2025) / 10; // IEA WEO 2026 STEPS, real
-const oilAnchors = {
-  2027: [['EIA STEO Nov 2026', 86, 'nom'], ['World Bank CMO Oct 2026', 79, 'nom'], ['Brent strip Cal-27, 30 Nov 2026 (≈)', 83, 'nom']],
-  2028: [['ECB futures (19 Aug 2026)', 73.6, 'nom'], ['Brent strip Cal-28 (≈, extrapolated)', 73, 'nom'], ['IEA STEPS interpolation', iea(2028), 'real']],
-};
-const real = (y, v, k, d) => (k === 'nom' ? v / d[y] : v);
-const oilBase = {};
-for (const y of [2027, 2028]) oilBase[y] = Math.round(2 * sum(oilAnchors[y].map(([, v, k]) => real(y, v, k, usdDefl))) / oilAnchors[y].length) / 2;
-oilBase[2029] = 70.5; oilBase[2030] = 71.5; oilBase[2031] = 72; // glide to IEA STEPS (70.8 / 71.5 / 72.2)
-const gasAnchors = {
-  2027: [['ECB futures (19 Aug 2026)', 43.3, 'nom']],
-  2028: [['ECB futures (19 Aug 2026)', 30.3, 'nom'], ['Nasjonalbudsjettet 2027: USD 9.2/MMBtu', 9.2 * 3.412 / EURUSD, 'nom']],
-};
-const gasBase = {};
-gasBase[2027] = Math.round(real(2027, 43.3, 'nom', eurDefl) + 4); // + storage adjustment (61 % full vs 74 % a year earlier)
-gasBase[2028] = Math.round(sum(gasAnchors[2028].map(([, v, k]) => real(2028, v, k, eurDefl))) / 2 + 4); // + Qatar damage adjustment
-gasBase[2029] = 29; gasBase[2030] = 27; gasBase[2031] = 25; // glide to IEA STEPS 2035 EU import price ≈ €17
+// ---------------------------------------------------------------------------------------------------------------
+// 2. Market baseline B (a probability-weighted market expectation: it already prices some chance of peace and of escalation)
+// Brent Cal-27 from the 30 Nov 2026 curve: Jan 94.9, Feb 90.5, Dec ≈ 77, straight line Feb→Dec.
+const cal27 = (94.9 + 11 * (90.5 + 77) / 2) / 12;
+const oilAnchors = [
+  { y: 2027, id: 'eia', src: 'EIA STEO Nov 2026', nom: 86, w: 1 },
+  { y: 2027, id: 'wb', src: 'World Bank CMO Oct 2026', nom: 79, w: 1 },
+  { y: 2027, id: 'curve', src: 'Brent curve Cal-27 (30 Nov 2026, Jan 94.9 / Feb 90.5 / Dec 77)', nom: r1(cal27), w: 1 },
+  { y: 2028, id: 'curve', src: 'Brent curve Cal-28 ≈ 76 (late-Nov WTI strip 71–72 for late 2028 + Brent–WTI ≈ 4)', nom: 76, w: 2 },
+  { y: 2028, id: 'ecb', src: 'ECB futures (19 Aug 2026), pre-October', nom: 73.6, w: 1 },
+  { y: 2029, id: 'curve', src: 'Brent curve 2029 ≈ 73 (Aug–Nov notes: 72–75 beyond 2028)', nom: 73, w: 1 },
+  { y: 2030, id: 'curve', src: 'Brent curve 2030 ≈ 72.5', nom: 72.5, w: 1 },
+  { y: 2031, id: 'curve', src: 'Brent curve 2031 ≈ 72.5', nom: 72.5, w: 1 },
+];
+const ieaSteps = (y) => 68 + 0.7 * (y - 2025); // IEA WEO 2026 STEPS, real 2025 ($68 → $75 in 2035) – a policy scenario
+oilAnchors.forEach((a) => { a.real = r1(a.nom / usdDefl[a.y]); });
+const half = (x) => Math.round(x * 2) / 2;
+const B = { oil: {}, gas: {} };
+for (const y of [2027, 2028]) { const L = oilAnchors.filter((a) => a.y === y); B.oil[y] = half(sum(L.map((a) => a.real * a.w)) / sum(L.map((a) => a.w))); }
+// 2029–31: long-dated futures are thin and carry a risk premium; IEA STEPS is a policy scenario. Equal blend.
+for (const y of [2029, 2030, 2031]) B.oil[y] = half((oilAnchors.find((a) => a.y === y).real + ieaSteps(y)) / 2);
 
-// ---- Oil: incremental volumes vs baseline (mb/d) ----
-const oilVol = {
-  iran:   [0, 1.0, 1.25, 1.3, 1.3],
-  russia: [0, 0.3, 0.5, 0.5, 0.5],
-  gulf:   [0.1, 0.3, 0.1, 0, 0],
-  restock:[0, -0.3, -0.2, 0, 0],
-  opec:   [0, -0.4, -0.8, -0.9, -0.9],
-  shale:  [0, 0, -0.2, -0.4, -0.5],
-  demand: [-0.05, -0.15, -0.25, -0.3, -0.3],
+// TTF: indicative ICE Endex monthly quotes (Oct–Nov 2026 snapshot): Jan-27 84.7 … Dec-27 59.5 → Cal-27 ≈ 68 nominal.
+// Cal-28 not observed: Cal-27 × 0.70 (the Cal-28/Cal-27 ratio of the August curve, 30.3 / 43.3) ≈ 47.6 nominal.
+const gasAnchors = [
+  { y: 2027, src: 'TTF curve Cal-27 ≈ 68 (ICE Endex months, Jan-27 84.7 … Dec-27 59.5, indicative)', nom: 68 },
+  { y: 2028, src: 'TTF Cal-28 ≈ Cal-27 × 0.70 (August curve shape)', nom: r1(68 * 30.3 / 43.3) },
+  { y: 2028, src: 'Older anchors (pre-October, for reference only): ECB Aug 30.3; National Budget USD 9.2/MMBtu = 27.3', nom: null },
+  { y: 2035, src: 'IEA WEO 2026 STEPS EU import price USD 5.7/MMBtu', nom: null, real: 16.9 },
+];
+gasAnchors.forEach((a) => { if (a.nom != null) a.real = r1(a.nom / eurDefl[a.y]); });
+B.gas[2027] = Math.round(gasAnchors[0].real);
+B.gas[2028] = Math.round(gasAnchors[1].real);
+// 2029–31: Qatar trains 4 and 6 back from mid-2029 (QatarEnergy), North Field East/South and the US wave → fast decline,
+// then towards the IEA STEPS 2035 level (€17).
+B.gas[2029] = 35; B.gas[2030] = 29; B.gas[2031] = 25;
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3. Scenario deltas against the STATUS QUO (no settlement, conflicts contained). Deltas are computed in a loop because
+//    OPEC+ and shale respond to the price.
+const OIL_C = 0.06;        // Brent falls 6 % of its level per 1 mb/d of net extra supply (≈ 1 % of world supply)
+const DECAY = 0.5;         // half of last year's stock overhang remains (2017–18: OECD surplus stocks cleared in ≈ 2 years)
+const SHALE_K = 0.025;     // mb/d less US supply per $1/bbl of last year's price gap (2014–16: −$45 → −1.1 mb/d)
+const SHALE_PERSIST = 0.8;
+const opecShare = (p) => Math.min(0.7, Math.max(0.3, 0.3 + (70 - p) * (0.4 / 12))); // 30 % at ≥ $70 → 70 % at ≤ $58
+const GAS_C = 0.006;       // TTF falls 0.6 % of its level per bcm/yr of extra LNG (10 bcm ≈ 1.7 % of LNG trade → ≈ 6 %)
+const OIL_LINK = 0.125 * 0.3 * 3.412 / EURUSD; // €/MWh per $/bbl
+
+// Exogenous volumes for full peace (mb/d and bcm/yr), each with its basis in the analysis.
+const FULL = {
+  oil: { iran: [0, 1.0, 1.25, 1.3, 1.3], russia: [0, 0.3, 0.5, 0.5, 0.5], gulf: [0.1, 0.3, 0.1, 0, 0], restock: [0, -0.3, -0.2, 0, 0], recon: [0, -0.05, -0.1, -0.15, -0.15] },
+  oilPrem: [-1, -0.5, 0, 0, 0], oilFrt: [0, -1, -1, -0.5, -0.5],
+  gas: { ruLng: [0, 2, 5, 8, 8], qatar: [0, 0, 2, 0, 0], ship: [1, 2, 1, 0, 0], ukraine: [0, 1, 3, 3, 3], storage: [0, -2, 0, 0, 0] },
+  gasPrem: [-2, -2, -1, -0.5, -0.5],
 };
-const OIL_USD_PER_MBD = 4.5; // ≈ 6 % of a $72 price per 1 mb/d (≈ 1 % of world supply)
-const DECAY = 0.5;           // half of last year's surplus stock overhang remains
-function oilBridge(v, prem, frt) {
-  const net = Y.map((_, i) => sum(Object.values(v).map((a) => a[i])));
-  const S = []; net.forEach((n, i) => S.push((i ? S[i - 1] * DECAY : 0) + n));
-  const vol = S.map((s) => r1(-OIL_USD_PER_MBD * s));
-  const tot = Y.map((_, i) => r1(prem[i] + frt[i] + vol[i]));
-  return { net: net.map(r1), S: S.map((x) => Math.round(x * 100) / 100), vol, prem, frt, tot };
+const scaleObj = (o, f) => Object.fromEntries(Object.entries(o).map(([k, a]) => [k, a.map((x) => x * (f[k] ?? 1))]));
+const SCEN = {
+  full: FULL,
+  me: { oil: scaleObj(FULL.oil, { russia: 0, recon: 0.5 }), oilPrem: FULL.oilPrem.map((x) => x * 0.7), oilFrt: FULL.oilFrt, gas: scaleObj(FULL.gas, { ruLng: 0, ukraine: 0, storage: 0.5 }), gasPrem: FULL.gasPrem.map((x) => x * 0.6) },
+  ua: { oil: scaleObj(FULL.oil, { iran: 0, gulf: 0, restock: 0.3, recon: 0.5 }), oilPrem: FULL.oilPrem.map((x) => x * 0.3), oilFrt: FULL.oilFrt.map(() => 0), gas: scaleObj(FULL.gas, { qatar: 0, ship: 0, storage: 0.5 }), gasPrem: FULL.gasPrem.map((x) => x * 0.4) },
+};
+// Escalation (Hormuz closed again / renewed war): Goldman's risk case ≈ $100 in 2027; the Oct 2026 TTF spike > €100.
+const ESC = { oil: [18, 12, 6, 3, 2], gas: [20, 10, 5, 3, 2] };
+const PROB = { full: 0.25, me: 0.2, ua: 0.15, sq: 0.3, esc: 0.1 };
+
+function oilDelta(sq, sc, opts = {}) {
+  const gross = Y.map((_, i) => sc.oil.iran[i] + sc.oil.russia[i] + sc.oil.gulf[i]);
+  const rows = { opec: [], shale: [], net: [], S: [], vol: [], tot: [] };
+  let S = 0, shale = 0, prevGap = 0, prevOpec = 0;
+  for (let i = 0; i < Y.length; i++) {
+    shale = SHALE_PERSIST * shale + SHALE_K * prevGap; // prevGap ≤ 0
+    // OPEC+ reacts to the price it sees (last year's peace price), with a half-year lag in the first year of new barrels
+    const pPrev = i ? sq[i - 1] + rows.tot[i - 1] : sq[i];
+    let share = opts.opecShare != null ? opts.opecShare : opecShare(pPrev);
+    if (i === 1) share *= 0.5;
+    const opec = -share * gross[i] + (opts.opecExtra ? opts.opecExtra[i] : 0);
+    const net = gross[i] + sc.oil.restock[i] + sc.oil.recon[i] + opec + shale;
+    S = DECAY * S + net;
+    const vol = -OIL_C * sq[i] * S * (opts.coefScale || 1);
+    const tot = sc.oilPrem[i] + sc.oilFrt[i] + vol;
+    rows.opec.push(r2(opec)); rows.shale.push(r2(shale)); rows.net.push(r2(net)); rows.S.push(r2(S)); rows.vol.push(r1(vol)); rows.tot.push(r1(sc.oilPrem[i] + sc.oilFrt[i] + r1(vol)));
+    prevGap = tot; prevOpec = opec;
+  }
+  rows.gross = gross;
+  return rows;
 }
-const oilPrem = [-1.5, -4, -3, -2, -1.5];
-const oilFrt = [0, -1, -1, -0.5, -0.5];
-const OB = oilBridge(oilVol, oilPrem, oilFrt);
-
-// ---- Gas: incremental LNG volumes vs baseline (bcm/yr) ----
-const gasVol = {
-  qatar:  [0, 4, 10, 10, 6],
-  russLng:[0, 2, 7, 10, 12],
-  ship:   [1, 3, 2, 0, 0],
-  storage:[0, -2, 0, 0, 0],
-  demand: [0, -2, -4, -5, -5],
-};
-const GAS_EUR_PER_BCM = [0.25, 0.25, 0.2, 0.175, 0.15];
-const OIL_LINK = 0.125 * 0.3 * 3.412 / EURUSD; // €/MWh per $/bbl: 12.5 % slope × 30 % pass-through
-function gasBridge(v, prem, dBrent) {
-  const net = Y.map((_, i) => sum(Object.values(v).map((a) => a[i])));
-  const vol = net.map((n, i) => r1(-n * GAS_EUR_PER_BCM[i]));
+function gasDelta(sqG, sc, dBrent, extra = {}) {
+  const vols = { ...sc.gas, ...extra };
+  const net = Y.map((_, i) => sum(Object.values(vols).map((a) => a[i])));
+  const vol = net.map((n, i) => r1(-GAS_C * sqG[i] * n));
   const link = dBrent.map((d) => r1(d * OIL_LINK));
-  const tot = Y.map((_, i) => r1(prem[i] + vol[i] + link[i]));
-  return { net, vol, prem, link, tot };
+  const tot = Y.map((_, i) => r1(sc.gasPrem[i] + vol[i] + link[i]));
+  return { net, vol, link, prem: sc.gasPrem, tot };
 }
-const gasPrem = [-1, -2.5, -1.5, -1, -1];
-const GB = gasBridge(gasVol, gasPrem, OB.tot);
+// Status quo SQ solves  B = SQ + Σ p_s · Δ_s(SQ)  (the market baseline is the probability-weighted outcome).
+function solve() {
+  const bO = Y.map((y) => B.oil[y]), bG = Y.map((y) => B.gas[y]);
+  let sqO = bO.slice(), sqG = bG.slice(), D;
+  for (let it = 0; it < 50; it++) {
+    D = {};
+    for (const k of ['full', 'me', 'ua']) { const o = oilDelta(sqO, SCEN[k]); D[k] = { oil: o, gas: gasDelta(sqG, SCEN[k], o.tot) }; }
+    const eO = Y.map((_, i) => PROB.full * D.full.oil.tot[i] + PROB.me * D.me.oil.tot[i] + PROB.ua * D.ua.oil.tot[i] + PROB.esc * ESC.oil[i]);
+    const eG = Y.map((_, i) => PROB.full * D.full.gas.tot[i] + PROB.me * D.me.gas.tot[i] + PROB.ua * D.ua.gas.tot[i] + PROB.esc * ESC.gas[i]);
+    sqO = bO.map((b, i) => b - eO[i]); sqG = bG.map((b, i) => b - eG[i]);
+  }
+  return { bO, bG, sqO: sqO.map(r1), sqG: sqG.map(r1), D };
+}
+const S0 = solve();
+const { bO, bG, sqO, sqG, D } = S0;
+const path = (base, d) => base.map((v, i) => r1(v + d[i]));
+const peaceO = path(sqO, D.full.oil.tot), peaceG = path(sqG, D.full.gas.tot);
+const scenPaths = {
+  full: { oil: peaceO, gas: peaceG }, me: { oil: path(sqO, D.me.oil.tot), gas: path(sqG, D.me.gas.tot) }, ua: { oil: path(sqO, D.ua.oil.tot), gas: path(sqG, D.ua.gas.tot) },
+  sq: { oil: sqO, gas: sqG }, esc: { oil: path(sqO, ESC.oil), gas: path(sqG, ESC.gas) },
+};
+const wO = Y.map((_, i) => r1(sum(Object.keys(PROB).map((k) => PROB[k] * scenPaths[k].oil[i]))));
+const wG = Y.map((_, i) => r1(sum(Object.keys(PROB).map((k) => PROB[k] * scenPaths[k].gas[i]))));
 
-const pathOf = (base, d) => Y.map((y, i) => r1(base[y] + d[i]));
-const oilPeace = pathOf(oilBase, OB.tot), gasPeace = pathOf(gasBase, GB.tot);
+// Premium check: how much of the SQ price is risk premium? Compare SQ with a no-conflict reference (Goldman "Hormuz open"
+// $75 nominal for 2027 = $71 real; IEA STEPS from 2028) after the volume effect of the barrels peace brings back.
+const noConflict = Y.map((y) => (y === 2027 ? r1(75 / usdDefl[2027]) : r1(ieaSteps(y))));
+const premCheck = Y.map((y, i) => ({ y, sq: sqO[i], ref: noConflict[i], gap: r1(sqO[i] - noConflict[i]), volPart: r1(-D.full.oil.vol[i]), premInModel: -FULL.oilPrem[i] }));
 
-// ---- Partial peace and timing ----
-const scale = (o, f) => Object.fromEntries(Object.entries(o).map(([k, a]) => [k, a.map((x) => x * (f[k] ?? 1))]));
-const meOil = oilBridge(scale(oilVol, { russia: 0, opec: 0.6, shale: 0.6, demand: 0.7 }), oilPrem.map((x) => x * 0.7), oilFrt);
-const uaOil = oilBridge(scale(oilVol, { iran: 0, gulf: 0, restock: 0.3, opec: 0.3, shale: 0.2, demand: 0.3 }), oilPrem.map((x) => x * 0.3), oilFrt.map(() => 0));
-const meGas = gasBridge(scale(gasVol, { russLng: 0, demand: 0.6 }), gasPrem.map((x) => x * 0.6), meOil.tot);
-const uaGas = gasBridge(scale(gasVol, { qatar: 0, ship: 0, storage: 0.5, demand: 0.5 }), gasPrem.map((x) => x * 0.4), uaOil.tot);
-// 12-month slip: peace only at end-2028 → half the 2027 anticipation, 2028 moves 20 % of the way, the rest shifts one year
-const slipOil = [r1(OB.tot[0] * 0.5), r1(OB.tot[0] + (OB.tot[1] - OB.tot[0]) * 0.2), OB.tot[1], OB.tot[2], OB.tot[3]];
-const slipGas = [r1(GB.tot[0] * 0.5), r1(GB.tot[0] + (GB.tot[1] - GB.tot[0]) * 0.2), GB.tot[1], GB.tot[2], GB.tot[3]];
+// Named cases conditional on peace
+const pw = oilDelta(sqO, FULL, { opecShare: 0, opecExtra: [0, 0.2, 0.4, 0.3, 0.1] }); // OPEC+ price war
+const firm = oilDelta(sqO, { ...FULL, oil: { ...FULL.oil, restock: [0, -0.5, -0.4, -0.2, 0] } }, { opecShare: 0.8 });
+const caseO = { priceWar: path(sqO, pw.tot), firm: path(sqO, firm.tot) };
+const caseG = { ruPipe: path(sqG, gasDelta(sqG, FULL, D.full.oil.tot, { ruPipe: [0, 0, 15, 20, 20] }).tot), firm: path(sqG, gasDelta(sqG, { ...FULL, gas: { ...FULL.gas, storage: [0, -4, -3, -2, -2] } }, firm.tot).tot) };
+// Timing: peace a year later (end-2028)
+const slipO = [r1(D.full.oil.tot[0] * 0.5), r1(D.full.oil.tot[1] * 0.3), D.full.oil.tot[1], D.full.oil.tot[2], D.full.oil.tot[3]];
+const slipG = [r1(D.full.gas.tot[0] * 0.5), r1(D.full.gas.tot[1] * 0.3), D.full.gas.tot[1], D.full.gas.tot[2], D.full.gas.tot[3]];
 
-// ---- Probability weights (judgement) ----
-const P = { full: 0.25, me: 0.2, ua: 0.2, none: 0.35 };
-const wOil = Y.map((y, i) => r1(oilBase[y] + P.full * OB.tot[i] + P.me * meOil.tot[i] + P.ua * uaOil.tot[i]));
-const wGas = Y.map((y, i) => r1(gasBase[y] + P.full * GB.tot[i] + P.me * meGas.tot[i] + P.ua * uaGas.tot[i]));
+// Sensitivities (2028–31 average Brent / TTF, full peace) – a tornado table
+const avg4 = (a) => mean(a.slice(1));
+function variant(mod) {
+  const sc = JSON.parse(JSON.stringify(FULL)); const o = mod(sc) || {};
+  const od = oilDelta(sqO, sc, o); const gd = gasDelta(sqG, sc, od.tot);
+  return { oil: r1(avg4(path(sqO, od.tot))), gas: r1(avg4(path(sqG, gd.tot))) };
+}
+const tornado = [
+  ['Iran ramp ±0.5 mb/d', variant((s) => { s.oil.iran = s.oil.iran.map((x) => Math.max(0, x - 0.5)); }), variant((s) => { s.oil.iran = s.oil.iran.map((x, i) => (i ? x + 0.5 : x)); })],
+  ['OPEC+ offset 30 % / 70 %', variant(() => ({ opecShare: 0.3 })), variant(() => ({ opecShare: 0.7 }))],
+  ['Price per mb/d ±33 % (4 % / 8 %)', variant(() => ({ coefScale: 4 / 6 })), variant(() => ({ coefScale: 8 / 6 }))],
+  ['Premium removal 0 / 2× ', variant((s) => { s.oilPrem = s.oilPrem.map(() => 0); s.gasPrem = s.gasPrem.map(() => 0); }), variant((s) => { s.oilPrem = s.oilPrem.map((x) => 2 * x); s.gasPrem = s.gasPrem.map((x) => 2 * x); })],
+  ['Russian LNG 0 / +50 %', variant((s) => { s.gas.ruLng = s.gas.ruLng.map(() => 0); }), variant((s) => { s.gas.ruLng = s.gas.ruLng.map((x) => x * 1.5); })],
+].map(([name, lo, hi]) => ({ name, lo, hi }));
+const central = { oil: r1(avg4(peaceO)), gas: r1(avg4(peaceG)) };
 
-// ---- Bands: P10/P90 of the annual average, log-normal around the peace path ----
-const sOil = [0.15, 0.22, 0.25, 0.27, 0.28], sGas = [0.25, 0.32, 0.34, 0.35, 0.36], Z = 1.2816;
-const band = (p, s, sign) => p.map((v, i) => Math.round(v * Math.exp(sign * Z * s[i])));
+// ---------------------------------------------------------------------------------------------------------------
+// 4. Bands from history: real annual averages (World Bank Pink Sheet via history.json, US CPI to 2025 money).
+const H = JSON.parse(fs.readFileSync(pth.join(ROOT, 'public/data/history.json'), 'utf8'));
+const cpi = new Map(H.cpi.map(([y, v]) => [y, v]));
+const realH = H.prices.map(([y, b, g]) => ({ y, b: b * cpi.get(2025) / cpi.get(y), g: g * cpi.get(2025) / cpi.get(y) }));
+const sd = (a) => { const m = mean(a); return Math.sqrt(sum(a.map((x) => (x - m) ** 2)) / (a.length - 1)); };
+function hSigma(key, from, h) {
+  const rows = realH.filter((r) => r.y >= from);
+  const ch = []; for (let i = h; i < rows.length; i++) ch.push(Math.log(rows[i][key] / rows[i - h][key]));
+  return sd(ch);
+}
+const sigB = Y.map((y) => r2(hSigma('b', 1987, y - 2026)));
+const sigG = Y.map((y) => r2(hSigma('g', 2005, y - 2026)));
+const lc = (key) => realH.filter((r) => r.y >= 2005).map((r, i, a) => (i ? Math.log(r[key] / a[i - 1][key]) : null)).slice(1);
+const cb = lc('b'), cg = lc('g');
+const rho = r2(sum(cb.map((x, i) => (x - mean(cb)) * (cg[i] - mean(cg)))) / ((cb.length - 1) * sd(cb) * sd(cg)));
+// Historical moves include geopolitical regime shifts, which the scenario tree now models explicitly. Within a scenario
+// we use 75 % of the historical σ (judgement), and the tree adds the rest.
+const WITHIN = 0.75;
+let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function simulate(n, pick) {
+  const o = Y.map(() => []), g = Y.map(() => []);
+  for (let k = 0; k < n; k++) {
+    const s = pick();
+    for (let i = 0; i < Y.length; i++) {
+      const z1 = gauss(), z2 = rho * z1 + Math.sqrt(1 - rho * rho) * gauss();
+      o[i].push(scenPaths[s].oil[i] * Math.exp(WITHIN * sigB[i] * z1 - 0.5 * (WITHIN * sigB[i]) ** 2));
+      g[i].push(scenPaths[s].gas[i] * Math.exp(WITHIN * sigG[i] * z2 - 0.5 * (WITHIN * sigG[i]) ** 2));
+    }
+  }
+  const q = (arr, p) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(p * (s.length - 1))]; };
+  const qs = (A) => ({ p10: A.map((a) => Math.round(q(a, 0.1))), p50: A.map((a) => Math.round(q(a, 0.5))), p90: A.map((a) => Math.round(q(a, 0.9))), mean: A.map((a) => r1(mean(a))) });
+  return { oil: qs(o), gas: qs(g), rawO: o };
+}
+const keys = Object.keys(PROB); const cdf = []; keys.reduce((c, k) => { cdf.push([c + PROB[k], k]); return c + PROB[k]; }, 0);
+const MCpeace = simulate(20000, () => 'full');
+const MCall = simulate(20000, () => { const u = rnd(); return (cdf.find(([c]) => u <= c) || cdf[cdf.length - 1])[1]; });
+const pctOf = (arrs, vals) => vals.map((v, i) => Math.round(100 * arrs[i].filter((x) => x <= v).length / arrs[i].length));
+const priceWarPct = pctOf(MCpeace.rawO, caseO.priceWar);
+const firmPct = pctOf(MCpeace.rawO, caseO.firm);
 
-// ---- Named sub-scenarios (conditional on peace) ----
-const pw = oilBridge({ ...oilVol, opec: [0, 0.2, 0.4, 0.3, 0.1] }, oilPrem, oilFrt); // OPEC+ price war: no cuts, UAE/Saudi add barrels
-const oilPriceWar = pathOf(oilBase, pw.tot);
-const gasRuPipe = pathOf(gasBase, gasBridge({ ...gasVol, ruPipe: [0, 0, 15, 20, 20] }, gasPrem, OB.tot).tot); // TurkStream/Ukraine transit partly back from 2029
-const oilFirm = pathOf(oilBase, oilBridge({ ...oilVol, opec: [0, -0.6, -1.1, -1.2, -1.2], restock: [0, -0.5, -0.4, -0.2, 0] }, oilPrem.map((x) => x * 0.6), oilFrt).tot);
-const gasFirm = pathOf(gasBase, gasBridge({ ...gasVol, demand: [0, -4, -8, -9, -9] }, gasPrem.map((x) => x * 0.6), OB.tot).tot);
-
-// ---- Long-run deck (real 2025): baseline glides to IEA STEPS 2035, the peace gap halves each year after 2031 ----
+// ---------------------------------------------------------------------------------------------------------------
+// 5. Long-run deck and shelf values (site valuation engine, post-tax NPV at 8 % real, NOK at USD/NOK 10)
 const LY = [2032, 2033, 2034, 2035];
-const oilLR = LY.map((y) => r1(72 + (75 - 72) * (y - 2031) / 4));
-const gasLR = LY.map((y) => r1(25 + (17 - 25) * (y - 2031) / 4));
-const gapO = LY.map((y, i) => (y === 2035 ? 0 : r1(OB.tot[4] * Math.pow(0.5, i + 1)))), gapG = LY.map((y, i) => (y === 2035 ? 0 : r1(GB.tot[4] * Math.pow(0.5, i + 1))));
+const lrBase = (v31, end) => LY.map((y) => r1(v31 + (end - v31) * (y - 2031) / 4));
+const gapHalve = (g31) => LY.map((y, i) => (y === 2035 ? 0 : r1(g31 * Math.pow(0.5, i + 1))));
+const LR = {
+  oil: { base: lrBase(bO[4], 75), sq: lrBase(sqO[4], 75) }, gas: { base: lrBase(bG[4], 17), sq: lrBase(sqG[4], 17) },
+};
+LR.oil.peace = LR.oil.sq.map((v, i) => r1(v + gapHalve(peaceO[4] - sqO[4])[i]));
+LR.gas.peace = LR.gas.sq.map((v, i) => r1(v + gapHalve(peaceG[4] - sqG[4])[i]));
+const deck = (o, g, lo, lg) => ({ brent: Object.fromEntries([[2026, 94], ...Y.map((y, i) => [y, o[i]]), ...LY.map((y, i) => [y, lo[i]])]), gasEur: Object.fromEntries([[2026, 50], ...Y.map((y, i) => [y, g[i]]), ...LY.map((y, i) => [y, lg[i]])]) });
+const decks = { baseline: deck(bO, bG, LR.oil.base, LR.gas.base), sq: deck(sqO, sqG, LR.oil.sq, LR.gas.sq), peace: deck(peaceO, peaceG, LR.oil.peace, LR.gas.peace) };
+const V = require(pth.join(ROOT, 'public/js/valuation.js'));
+const FD = JSON.parse(fs.readFileSync(pth.join(ROOT, 'public/data/fields.json'), 'utf8'));
+const shelf = (a) => { let s = 0; for (const v of V.valueAll(FD.fields, { ...V.DEFAULTS, gasDecline: false, ...a }, FD.lastFullYear).values()) s += v.npv; return s; };
+const NOK = (usdMM, fx = 10) => Math.round(usdMM * fx / 1000); // NOK bn
+const shift = (dk, db, dg) => ({ brent: Object.fromEntries(Object.entries(dk.brent).map(([y, v]) => [y, v + db])), gasEur: Object.fromEntries(Object.entries(dk.gasEur).map(([y, v]) => [y, v + dg])) });
+const val = {
+  defaults: NOK(shelf({ gasDecline: true })),
+  baseline: NOK(shelf({ pricePath: decks.baseline })),
+  sq: NOK(shelf({ pricePath: decks.sq })),
+  peace: NOK(shelf({ pricePath: decks.peace })),
+  peaceFx: NOK(shelf({ pricePath: decks.peace, usdnok: 10.2 }), 10.2),
+  perBrent: NOK(shelf({ pricePath: shift(decks.baseline, 1, 0) })) - NOK(shelf({ pricePath: decks.baseline })),
+  perGas: NOK(shelf({ pricePath: shift(decks.baseline, 0, 1) })) - NOK(shelf({ pricePath: decks.baseline })),
+};
+// Gas-heavy vs oil-heavy: value change peace vs baseline for fields by gas share of remaining reserves
+const mixOf = (f) => V.mix(f).gas;
+const groups = { gas: [], oil: [] };
+const vb = V.valueAll(FD.fields, { ...V.DEFAULTS, gasDecline: false, pricePath: decks.baseline }, FD.lastFullYear);
+const vp = V.valueAll(FD.fields, { ...V.DEFAULTS, gasDecline: false, pricePath: decks.peace }, FD.lastFullYear);
+for (const f of FD.fields) { const b = vb.get(f.slug), p = vp.get(f.slug); if (!b || b.npv <= 0) continue; (mixOf(f) >= 0.5 ? groups.gas : groups.oil).push([b.npv, p.npv]); }
+const grpChg = (g) => r1((sum(g.map((x) => x[1])) / sum(g.map((x) => x[0])) - 1) * 100);
+val.gasHeavy = grpChg(groups.gas); val.oilHeavy = grpChg(groups.oil);
 
-const out = { Y, usdDefl, eurDefl, EURUSD, MWH_PER_BOE, OIL_USD_PER_MBD, DECAY, GAS_EUR_PER_BCM, OIL_LINK: r1(OIL_LINK * 1000) / 1000,
-  oilAnchors, gasAnchors, oilBase, gasBase, oilVol, gasVol, OB, GB, oilPeace, gasPeace,
-  oilP10: band(oilPeace, sOil, -1), oilP90: band(oilPeace, sOil, 1), gasP10: band(gasPeace, sGas, -1), gasP90: band(gasPeace, sGas, 1), sOil, sGas,
-  meOil: meOil.tot, uaOil: uaOil.tot, meGas: meGas.tot, uaGas: uaGas.tot, slipOil, slipGas, P, wOil, wGas,
-  oilPriceWar, gasRuPipe, oilFirm, gasFirm, LY, oilLR, gasLR, gapO, gapG };
-fs.writeFileSync(__dirname + '/model_out.json', JSON.stringify(out, null, 1));
-const avg = (a, i0, i1) => sum(a.slice(i0, i1 + 1)) / (i1 - i0 + 1);
-console.log('oil base', Y.map((y) => oilBase[y]), 'peace', oilPeace, 'P10', out.oilP10, 'P90', out.oilP90);
-console.log('oil bridge', OB);
-console.log('gas base', Y.map((y) => gasBase[y]), 'peace', gasPeace, 'P10', out.gasP10, 'P90', out.gasP90);
-console.log('gas bridge', GB);
-console.log('ME oil', meOil.tot, 'UA oil', uaOil.tot, 'ME gas', meGas.tot, 'UA gas', uaGas.tot, 'slip', slipOil, slipGas);
-console.log('weighted', wOil, wGas, 'pricewar', oilPriceWar, 'firm', oilFirm, 'rupipe', gasRuPipe, 'gasfirm', gasFirm);
-console.log('LR', oilLR, gapO, gasLR, gapG);
-const bo = Y.map((y) => oilBase[y]), bg = Y.map((y) => gasBase[y]);
-console.log('28-31 avg oil base/peace', avg(bo, 1, 4), avg(oilPeace, 1, 4), ((avg(oilPeace, 1, 4) / avg(bo, 1, 4) - 1) * 100).toFixed(1) + '%',
-  'gas', avg(bg, 1, 4), avg(gasPeace, 1, 4), ((avg(gasPeace, 1, 4) / avg(bg, 1, 4) - 1) * 100).toFixed(1) + '%');
-console.log('anchors real', Object.fromEntries([2027, 2028].map((y) => [y, oilAnchors[y].map(([n, v, k]) => [n, r1(real(y, v, k, usdDefl))])])),
-  Object.fromEntries([2027, 2028].map((y) => [y, gasAnchors[y].map(([n, v, k]) => [n, r1(v), r1(real(y, v, k, eurDefl))])])));
+const out = { Y, usdDefl, eurDefl, EURUSD, MWH_PER_BOE, OIL_C, DECAY, SHALE_K, GAS_C, OIL_LINK: r2(OIL_LINK * 1000) / 1000, cal27: r1(cal27),
+  oilAnchors, gasAnchors, B, bO, bG, sqO, sqG, peaceO, peaceG, wO, wG, PROB, ESC, FULL, D, scenPaths, premCheck, noConflict,
+  caseO, caseG, slipO, slipG, tornado, central, sigB, sigG, rho, WITHIN, MCpeace: { oil: MCpeace.oil, gas: MCpeace.gas }, MCall: { oil: MCall.oil, gas: MCall.gas },
+  priceWarPct, firmPct, LY, LR, decks, val };
+fs.writeFileSync(pth.join(__dirname, 'model_out.json'), JSON.stringify(out, null, 1));
+console.log('B oil', bO, 'SQ', sqO, 'peace', peaceO, 'w', wO);
+console.log('B gas', bG, 'SQ', sqG, 'peace', peaceG, 'w', wG);
+console.log('oil full', JSON.stringify(D.full.oil));
+console.log('gas full', JSON.stringify(D.full.gas));
+console.log('ME', scenPaths.me.oil, scenPaths.me.gas, 'UA', scenPaths.ua.oil, scenPaths.ua.gas, 'ESC', scenPaths.esc.oil, scenPaths.esc.gas);
+console.log('premCheck', JSON.stringify(premCheck));
+console.log('cases', JSON.stringify({ caseO, caseG, slipO, slipG, priceWarPct, firmPct }));
+console.log('tornado', JSON.stringify(tornado), 'central', central);
+console.log('sig', sigB, sigG, 'rho', rho, 'MCpeace', JSON.stringify(MCpeace.oil), JSON.stringify(MCpeace.gas));
+console.log('MCall', JSON.stringify(MCall.oil), JSON.stringify(MCall.gas));
+console.log('LR', JSON.stringify(LR));
+console.log('val', JSON.stringify(val));
+console.log('anchors', JSON.stringify(oilAnchors.map((a) => [a.y, a.nom, a.real])), JSON.stringify(gasAnchors.map((a) => [a.y, a.nom, a.real])));

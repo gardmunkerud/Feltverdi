@@ -763,7 +763,7 @@
     }
   },
   "peace": {
-    "version": 2,
+    "version": 3,
     "asOf": "2026-12-10",
     "basis": "real2025",
     "title": {
@@ -771,8 +771,8 @@
       "en": "Peace Scenario"
     },
     "lead": {
-      "nb": "Hva skjer med olje- og gassprisen hvis krigen i Ukraina og konfliktene i Midtøsten (krigen mellom USA og Iran i 2026 og angrepene på skipsfarten i Gulfen og Rødehavet) ender i våpenhvile og fred innen utgangen av 2027? Scenarioet måles som en endring fra en referansebane der konfliktene ikke er løst, men holdes i sjakk. Hver drivkraft er tallfestet år for år, og summen gir fredsbanen.",
-      "en": "What happens to oil and gas prices if the war in Ukraine and the conflicts in the Middle East (the 2026 US–Iran war and the attacks on shipping in the Gulf and the Red Sea) end in a ceasefire and peace by the end of 2027? The scenario is measured as a change from a baseline in which the conflicts are unresolved but contained. Every driver is quantified year by year, and the sum gives the peace path."
+      "nb": "Hva skjer med olje- og gassprisen hvis krigen i Ukraina og konfliktene i Midtøsten (krigen mellom USA og Iran i 2026 og angrepene på skipsfarten) ender i våpenhvile og fred innen utgangen av 2027? Markedets priser i dag er et vektet snitt av mulige utfall – fred, status quo og ny opptrapping. Vi skiller utfallene fra hverandre, tallfester hver drivkraft år for år og verdsetter sokkelen på hele prisbanen.",
+      "en": "What happens to oil and gas prices if the war in Ukraine and the conflicts in the Middle East (the 2026 US–Iran war and the attacks on shipping) end in a ceasefire and peace by the end of 2027? Today's market prices are a weighted average of possible outcomes – peace, status quo and renewed escalation. We separate the outcomes, quantify every driver year by year and value the shelf on the full price path."
     },
     "years": [
       2025,
@@ -782,24 +782,6 @@
       2029,
       2030,
       2031
-    ],
-    "conventions": [
-      {
-        "nb": "Alle tall er kalenderårssnitt i faste 2025-priser (Brent i USD, gass i EUR/MWh). Desember 2027-kontrakten (77 dollar nominelt) er en punktpris og kan ikke sammenlignes direkte med årssnittet.",
-        "en": "All figures are calendar-year averages in real 2025 money (Brent in USD, gas in EUR/MWh). The December 2027 contract ($77 nominal) is a point price and not directly comparable with the annual average."
-      },
-      {
-        "nb": "Deflatorer (2025 = 1): USD-KPI 2027 1.057, 2028 1.081, 2031 1.151; euro-HKPI 2027 1.048, 2028 1.069, 2031 1.134 (rundt 2 % i året etter energisjokket i 2026). EUR/USD 1.15, 1.75 MWh per fat o.e., USD/NOK 10,0 – samme forutsetninger som verdimodellen.",
-        "en": "Deflators (2025 = 1): US CPI 2027 1.057, 2028 1.081, 2031 1.151; euro-area HICP 2027 1.048, 2028 1.069, 2031 1.134 (about 2 % a year after the 2026 energy shock). EUR/USD 1.15, 1.75 MWh per boe, USD/NOK 10.0 – the same assumptions as the valuation model."
-      },
-      {
-        "nb": "Referansebanen inneholder allerede det markedet priser inn: Hormuz tilbake mot full flyt i løpet av 2027, IEAs overskudd, dagens terminkurve og det som er igjen av krigspremien. Fredsbanen teller bare det som kommer i tillegg – mer olje fra Iran og Russland, lavere premie og frakt, og motreaksjonene.",
-        "en": "The baseline already contains what the market prices: Hormuz back towards full flow during 2027, the IEA surplus, today's futures curve and what is left of the war premium. The peace path counts only what comes on top – more oil from Iran and Russia, a lower premium and freight, and the responses."
-      },
-      {
-        "nb": "Volum blir til pris slik: 1 mill. fat/dag ekstra (≈ 1 % av verdens tilbud) senker Brent med 4,5 dollar (≈ 6 %), i tråd med kortsiktige tilbuds- og etterspørselselastisiteter på rundt 0,1 hver (Caldara mfl. 2019). Halvparten av fjorårets lageroverheng henger igjen. For gass senker 10 mrd. Sm³ ekstra LNG (≈ 1,7 % av LNG-handelen) TTF med 1,5–2,5 euro/MWh, avtagende etter hvert som LNG-bølgen gjør markedet slakkere.",
-        "en": "Volume becomes price like this: an extra 1 mb/d (≈ 1 % of world supply) lowers Brent by $4.5 (≈ 6 %), in line with short-run supply and demand elasticities of about 0.1 each (Caldara et al. 2019). Half of last year's stock overhang remains. For gas, an extra 10 bcm of LNG (≈ 1.7 % of LNG trade) lowers TTF by €1.5–2.5/MWh, declining as the LNG wave loosens the market."
-      }
     ],
     "oil": {
       "actual": [
@@ -815,51 +797,117 @@
       "baseline": [
         [
           2027,
-          78
+          78.5
         ],
         [
           2028,
-          68.5
+          69.5
         ],
         [
           2029,
-          70.5
+          68.5
         ],
         [
           2030,
-          71.5
+          68
         ],
         [
           2031,
-          72
+          67.5
+        ]
+      ],
+      "sq": [
+        [
+          2027,
+          77.3
+        ],
+        [
+          2028,
+          70.8
+        ],
+        [
+          2029,
+          70.3
+        ],
+        [
+          2030,
+          70
+        ],
+        [
+          2031,
+          69.5
         ]
       ],
       "peace": [
         [
           2027,
-          76.3
+          76
         ],
         [
           2028,
-          60
+          65
         ],
         [
           2029,
-          63
+          65
         ],
         [
           2030,
-          66.3
+          65.1
         ],
         [
           2031,
-          68.2
+          64.8
         ]
       ],
       "low": [
         [
           2027,
-          63
+          58
+        ],
+        [
+          2028,
+          43
+        ],
+        [
+          2029,
+          42
+        ],
+        [
+          2030,
+          40
+        ],
+        [
+          2031,
+          38
+        ]
+      ],
+      "high": [
+        [
+          2027,
+          96
+        ],
+        [
+          2028,
+          91
+        ],
+        [
+          2029,
+          93
+        ],
+        [
+          2030,
+          95
+        ],
+        [
+          2031,
+          98
+        ]
+      ],
+      "wLow": [
+        [
+          2027,
+          59
         ],
         [
           2028,
@@ -867,115 +915,128 @@
         ],
         [
           2029,
-          46
+          44
         ],
         [
           2030,
-          47
+          42
         ],
         [
           2031,
-          48
+          39
         ]
       ],
-      "high": [
+      "wHigh": [
         [
           2027,
-          92
+          101
         ],
         [
           2028,
-          80
-        ],
-        [
-          2029,
-          87
-        ],
-        [
-          2030,
-          94
-        ],
-        [
-          2031,
           98
-        ]
-      ],
-      "weighted": [
-        [
-          2027,
-          77.3
-        ],
-        [
-          2028,
-          64.7
         ],
         [
           2029,
-          67.1
+          98
         ],
         [
           2030,
-          69
+          99
         ],
         [
           2031,
-          70.1
+          102
         ]
       ],
       "anchors": [
         {
           "y": 2027,
           "src": {
-            "nb": "EIA STEO nov. 2026",
+            "nb": "EIA STEO Nov 2026",
             "en": "EIA STEO Nov 2026"
           },
           "nom": 86,
-          "real": 81.4
+          "real": 81.4,
+          "w": 1
         },
         {
           "y": 2027,
           "src": {
-            "nb": "Verdensbanken CMO okt. 2026",
+            "nb": "World Bank CMO Oct 2026",
             "en": "World Bank CMO Oct 2026"
           },
           "nom": 79,
-          "real": 74.7
+          "real": 74.7,
+          "w": 1
         },
         {
           "y": 2027,
           "src": {
-            "nb": "Terminkurven Cal-27, 30. nov. 2026 (≈)",
-            "en": "Futures strip Cal-27, 30 Nov 2026 (≈)"
+            "nb": "Brent curve Cal-27 (30 Nov 2026, Jan 94.9 / Feb 90.5 / Dec 77)",
+            "en": "Brent curve Cal-27 (30 Nov 2026, Jan 94.9 / Feb 90.5 / Dec 77)"
           },
-          "nom": 83,
-          "real": 78.5
+          "nom": 84.7,
+          "real": 80.1,
+          "w": 1
         },
         {
           "y": 2028,
           "src": {
-            "nb": "ECB, terminpriser 19. aug. 2026",
-            "en": "ECB, futures 19 Aug 2026"
+            "nb": "Brent curve Cal-28 ≈ 76 (late-Nov WTI strip 71–72 for late 2028 + Brent–WTI ≈ 4)",
+            "en": "Brent curve Cal-28 ≈ 76 (late-Nov WTI strip 71–72 for late 2028 + Brent–WTI ≈ 4)"
+          },
+          "nom": 76,
+          "real": 70.3,
+          "w": 2
+        },
+        {
+          "y": 2028,
+          "src": {
+            "nb": "ECB futures (19 Aug 2026), pre-October",
+            "en": "ECB futures (19 Aug 2026), pre-October"
           },
           "nom": 73.6,
-          "real": 68.1
+          "real": 68.1,
+          "w": 1
         },
         {
-          "y": 2028,
+          "y": 2029,
           "src": {
-            "nb": "Terminkurven Cal-28 (≈, ekstrapolert)",
-            "en": "Futures strip Cal-28 (≈, extrapolated)"
+            "nb": "Brent curve 2029 ≈ 73 (Aug–Nov notes: 72–75 beyond 2028)",
+            "en": "Brent curve 2029 ≈ 73 (Aug–Nov notes: 72–75 beyond 2028)"
           },
           "nom": 73,
-          "real": 67.5
+          "real": 66.1,
+          "w": 1
         },
         {
-          "y": 2028,
+          "y": 2030,
           "src": {
-            "nb": "IEA WEO 2026 STEPS (68 → 75 dollar i 2035)",
-            "en": "IEA WEO 2026 STEPS ($68 → $75 in 2035)"
+            "nb": "Brent curve 2030 ≈ 72.5",
+            "en": "Brent curve 2030 ≈ 72.5"
+          },
+          "nom": 72.5,
+          "real": 64.3,
+          "w": 1
+        },
+        {
+          "y": 2031,
+          "src": {
+            "nb": "Brent curve 2031 ≈ 72.5",
+            "en": "Brent curve 2031 ≈ 72.5"
+          },
+          "nom": 72.5,
+          "real": 63,
+          "w": 1
+        },
+        {
+          "y": 2029,
+          "src": {
+            "nb": "IEA WEO 2026 STEPS (politikkscenario), 50 % vekt 2029–31",
+            "en": "IEA WEO 2026 STEPS (policy scenario), 50 % weight 2029–31"
           },
           "nom": null,
-          "real": 70.1
+          "real": 70.8
         }
       ],
       "volumes": {
@@ -990,8 +1051,8 @@
               "en": "Iran exports again"
             },
             "how": {
-              "nb": "Blokaden oppheves tidlig i 2028; eksporten fra 0,25 mot 1,55 mill. fat/dag. Etter atomavtalen i 2016 doblet Iran eksporten til rundt 2 mill. fat/dag på fire måneder.",
-              "en": "Blockade lifted early 2028; exports from 0.25 towards 1.55 mb/d. After the 2016 nuclear deal Iran doubled exports to about 2 mb/d in four months."
+              "nb": "Blokaden oppheves tidlig i 2028; eksporten fra 0,25 mot 1,55 mill. fat/dag. Etter atomavtalen i 2016 økte eksporten med rundt 0,9–1 mill. fat/dag på fire–fem måneder, delvis fra lager. Produksjonen er 2,48 mill. fat/dag og mye går til lager, så fatene finnes.",
+              "en": "Blockade lifted early 2028; exports from 0.25 towards 1.55 mb/d. After the 2016 nuclear deal exports rose about 0.9–1 mb/d in four to five months, partly from storage. Output is 2.48 mb/d with much going to storage, so the barrels exist."
             },
             "vals": [
               0,
@@ -1007,8 +1068,8 @@
               "en": "Russian sanctions eased"
             },
             "how": {
-              "nb": "Ledig kapasitet 0,6–0,7 mill. fat/dag (Rystad); færre angrep på raffinerier. Energivåpenhvilen fra oktober 2026 ligger allerede i referansebanen.",
-              "en": "Spare capacity 0.6–0.7 mb/d (Rystad); fewer refinery strikes. The October 2026 energy ceasefire is already in the baseline."
+              "nb": "Ledig kapasitet 0,6–0,7 mill. fat/dag (Rystad). Energivåpenhvilen fra oktober 2026 ligger allerede i status quo.",
+              "en": "Spare capacity 0.6–0.7 mb/d (Rystad). The October 2026 energy ceasefire is already in the status quo."
             },
             "vals": [
               0,
@@ -1024,8 +1085,8 @@
               "en": "Gulf: the rest of normalisation"
             },
             "how": {
-              "nb": "Forsikring og eskorte gjør at de siste fatene kommer raskere enn i referansebanen.",
-              "en": "Insurance and escorts bring the last barrels back sooner than in the baseline."
+              "nb": "Forsikring og eskorte bringer de siste fatene raskere tilbake.",
+              "en": "Insurance and escorts bring the last barrels back sooner."
             },
             "vals": [
               0.1,
@@ -1041,8 +1102,8 @@
               "en": "Stock rebuilding (offset)"
             },
             "how": {
-              "nb": "Beredskaps- og kommersielle lagre bygges opp igjen etter trekkene i 2026 når prisen faller.",
-              "en": "Strategic and commercial stocks are rebuilt after the 2026 draws as prices fall."
+              "nb": "Beredskaps- og kommersielle lagre bygges opp etter trekkene i 2026 (IEA: lagre på land på tiårslave).",
+              "en": "Strategic and commercial stocks are rebuilt after the 2026 draws (IEA: onshore stocks at decade lows)."
             },
             "vals": [
               0,
@@ -1054,87 +1115,87 @@
           },
           {
             "name": {
-              "nb": "OPEC+ kutter (motvekt)",
-              "en": "OPEC+ cuts (offset)"
+              "nb": "Gjenoppbygging (motvekt)",
+              "en": "Reconstruction (offset)"
             },
             "how": {
-              "nb": "Saudi-Arabias budsjettbalanse krever langt over 80 dollar; OPEC+ (uten UAE) kutter rundt halvparten av de nye fatene, med ett halvårs forsinkelse.",
-              "en": "Saudi fiscal break-even is well above $80; OPEC+ (without the UAE) cuts about half of the new barrels, with a half-year lag."
+              "nb": "Ekstra etterspørsel fra gjenoppbygging i Ukraina og Gulfen. Prisresponsen i etterspørselen ligger i priskoeffisienten, ikke her.",
+              "en": "Extra demand from reconstruction in Ukraine and the Gulf. The price response of demand is in the price coefficient, not here."
             },
             "vals": [
               0,
-              -0.4,
-              -0.8,
-              -0.9,
-              -0.9
-            ]
-          },
-          {
-            "name": {
-              "nb": "Skifer og andre utenfor OPEC (motvekt)",
-              "en": "Shale and other non-OPEC (offset)"
-            },
-            "how": {
-              "nb": "Nye skiferbrønner trenger 66 dollar WTI (Dallas Fed, 1. kv. 2026) ≈ 68 dollar Brent i 2025-priser. Under det faller boringen med 12–18 måneders forsinkelse, som i 2015–16.",
-              "en": "New shale wells need $66 WTI (Dallas Fed, Q1 2026) ≈ $68 Brent in 2025 money. Below that, drilling falls with a 12–18-month lag, as in 2015–16."
-            },
-            "vals": [
-              0,
-              0,
-              -0.2,
-              -0.4,
-              -0.5
-            ]
-          },
-          {
-            "name": {
-              "nb": "Etterspørsel (motvekt)",
-              "en": "Demand (offset)"
-            },
-            "how": {
-              "nb": "Lavere pris og gjenoppbygging i Ukraina og Gulfen; elektrifiseringen fra 2026 reverseres ikke.",
-              "en": "Lower prices and reconstruction in Ukraine and the Gulf; the 2026 electrification push is not reversed."
-            },
-            "vals": [
               -0.05,
+              -0.1,
               -0.15,
-              -0.25,
-              -0.3,
-              -0.3
+              -0.15
+            ]
+          },
+          {
+            "name": {
+              "nb": "OPEC+ kutter (motvekt, beregnet)",
+              "en": "OPEC+ cuts (offset, computed)"
+            },
+            "how": {
+              "nb": "Andelen av de nye fatene OPEC+ kutter stiger når prisen faller: 30 % ved 70 dollar eller mer, 70 % ved 58 dollar eller mindre (som i 2017 og 2020), med et halvt års forsinkelse.",
+              "en": "The share of the new barrels OPEC+ cuts rises as the price falls: 30 % at $70 or more, 70 % at $58 or less (as in 2017 and 2020), with a half-year lag."
+            },
+            "vals": [
+              -0.03,
+              -0.24,
+              -0.86,
+              -0.84,
+              -0.84
+            ]
+          },
+          {
+            "name": {
+              "nb": "Skifer (motvekt, beregnet)",
+              "en": "Shale (offset, computed)"
+            },
+            "how": {
+              "nb": "Nye brønner trenger 66 dollar WTI (Dallas Fed, 1. kv. 2026). Tilbudet faller 0,025 mill. fat/dag per dollar fjorårets pris lå under status quo, kalibrert på 2014–16 (−45 dollar ga rundt −1,1 mill. fat/dag).",
+              "en": "New wells need $66 WTI (Dallas Fed, Q1 2026). Supply falls 0.025 mb/d per $1 that last year's price was below the status quo, calibrated on 2014–16 (−$45 gave about −1.1 mb/d)."
+            },
+            "vals": [
+              0,
+              -0.03,
+              -0.17,
+              -0.27,
+              -0.34
             ]
           }
         ],
         "net": [
-          0.1,
-          0.8,
-          0.4,
-          0.2,
-          0.1
+          0.07,
+          0.98,
+          0.51,
+          0.54,
+          0.47
         ],
         "overhang": [
-          0.05,
-          0.78,
-          0.79,
-          0.59,
-          0.4
+          0.07,
+          1.01,
+          1.02,
+          1.05,
+          1
         ]
       },
       "bridge": [
         {
           "name": {
-            "nb": "Krigspremien forsvinner",
-            "en": "War premium removed"
+            "nb": "Krigspremie",
+            "en": "War premium"
           },
           "how": {
-            "nb": "Den delen av premien som fortsatt ligger i referansebanen (Goldman anslo over 20 dollar på toppen).",
-            "en": "The part of the premium still in the baseline (Goldman put it above $20 at the peak)."
+            "nb": "Begrenset til det status quo faktisk inneholder (se premiesjekken): 1 dollar i 2027, 0,5 i 2028, deretter null.",
+            "en": "Capped at what the status quo actually contains (see the premium check): $1 in 2027, $0.5 in 2028, then zero."
           },
           "vals": [
-            -1.5,
-            -4,
-            -3,
-            -2,
-            -1.5
+            -1,
+            -0.5,
+            0,
+            0,
+            0
           ]
         },
         {
@@ -1156,28 +1217,28 @@
         },
         {
           "name": {
-            "nb": "Volum (netto, med lageroverheng)",
-            "en": "Volume (net, with stock overhang)"
+            "nb": "Volum (med lageroverheng)",
+            "en": "Volume (with stock overhang)"
           },
           "how": {
-            "nb": "Netto volum fra tabellen over, pluss halvparten av fjorårets overheng, × 4,5 dollar per mill. fat/dag.",
-            "en": "Net volume from the table above, plus half of last year's overhang, × $4.5 per mb/d."
+            "nb": "Overheng × 6 % av status quo-prisen per mill. fat/dag (kortsiktige elastisiteter ≈ 0,1 for tilbud og etterspørsel, Caldara mfl. 2019). Halvparten av overhenget henger igjen neste år (2017–18 brukte OECD-lagrene rundt to år på å normaliseres).",
+            "en": "Overhang × 6 % of the status-quo price per mb/d (short-run supply and demand elasticities ≈ 0.1, Caldara et al. 2019). Half of the overhang remains the next year (in 2017–18 OECD stocks took about two years to normalise)."
           },
           "vals": [
-            -0.2,
-            -3.5,
-            -3.5,
-            -2.7,
-            -1.8
+            -0.3,
+            -4.3,
+            -4.3,
+            -4.4,
+            -4.2
           ]
         }
       ],
       "delta": [
-        -1.7,
-        -8.5,
-        -7.5,
-        -5.2,
-        -3.8
+        -1.3,
+        -5.8,
+        -5.3,
+        -4.9,
+        -4.7
       ]
     },
     "gas": {
@@ -1194,15 +1255,59 @@
       "baseline": [
         [
           2027,
-          45
+          65
         ],
         [
           2028,
-          31
+          45
         ],
         [
           2029,
+          35
+        ],
+        [
+          2030,
           29
+        ],
+        [
+          2031,
+          25
+        ]
+      ],
+      "sq": [
+        [
+          2027,
+          64.1
+        ],
+        [
+          2028,
+          45.5
+        ],
+        [
+          2029,
+          36.2
+        ],
+        [
+          2030,
+          30
+        ],
+        [
+          2031,
+          25.9
+        ]
+      ],
+      "peace": [
+        [
+          2027,
+          61.6
+        ],
+        [
+          2028,
+          42.1
+        ],
+        [
+          2029,
+          32.2
         ],
         [
           2030,
@@ -1210,130 +1315,130 @@
         ],
         [
           2031,
-          25
-        ]
-      ],
-      "peace": [
-        [
-          2027,
-          43.6
-        ],
-        [
-          2028,
-          26.4
-        ],
-        [
-          2029,
-          23.7
-        ],
-        [
-          2030,
-          22.8
-        ],
-        [
-          2031,
-          21.7
+          23.2
         ]
       ],
       "low": [
         [
           2027,
-          32
+          33
         ],
         [
           2028,
-          18
+          16
         ],
         [
           2029,
-          15
+          13
         ],
         [
           2030,
-          15
+          12
         ],
         [
           2031,
-          14
+          9
         ]
       ],
       "high": [
         [
           2027,
-          60
+          98
         ],
         [
           2028,
-          40
+          78
         ],
         [
           2029,
-          37
+          59
         ],
         [
           2030,
-          36
+          46
         ],
         [
           2031,
-          34
+          42
         ]
       ],
-      "weighted": [
+      "wLow": [
         [
           2027,
-          44.4
+          34
         ],
         [
           2028,
-          29
+          17
         ],
         [
           2029,
-          26.6
+          14
         ],
         [
           2030,
-          25.1
+          13
         ],
         [
           2031,
-          23.5
+          10
+        ]
+      ],
+      "wHigh": [
+        [
+          2027,
+          104
+        ],
+        [
+          2028,
+          83
+        ],
+        [
+          2029,
+          64
+        ],
+        [
+          2030,
+          50
+        ],
+        [
+          2031,
+          45
         ]
       ],
       "anchors": [
         {
           "y": 2027,
           "src": {
-            "nb": "ECB, terminpriser 19. aug. 2026 (+4 for lave lagre)",
-            "en": "ECB, futures 19 Aug 2026 (+4 for low storage)"
+            "nb": "TTF curve Cal-27 ≈ 68 (ICE Endex months, Jan-27 84.7 … Dec-27 59.5, indicative)",
+            "en": "TTF curve Cal-27 ≈ 68 (ICE Endex months, Jan-27 84.7 … Dec-27 59.5, indicative)"
           },
-          "nom": 43.3,
-          "real": 41.3
+          "nom": 68,
+          "real": 64.9
         },
         {
           "y": 2028,
           "src": {
-            "nb": "ECB, terminpriser 19. aug. 2026",
-            "en": "ECB, futures 19 Aug 2026"
+            "nb": "TTF Cal-28 ≈ Cal-27 × 0.70 (August curve shape)",
+            "en": "TTF Cal-28 ≈ Cal-27 × 0.70 (August curve shape)"
           },
-          "nom": 30.3,
-          "real": 28.3
+          "nom": 47.6,
+          "real": 44.5
         },
         {
           "y": 2028,
           "src": {
-            "nb": "Nasjonalbudsjettet 2027: 9,2 USD/MMBtu",
-            "en": "Norwegian National Budget 2027: USD 9.2/MMBtu"
+            "nb": "Older anchors (pre-October, for reference only): ECB Aug 30.3; National Budget USD 9.2/MMBtu = 27.3",
+            "en": "Older anchors (pre-October, for reference only): ECB Aug 30.3; National Budget USD 9.2/MMBtu = 27.3"
           },
-          "nom": 27.3,
-          "real": 25.5
+          "nom": null,
+          "real": null
         },
         {
           "y": 2035,
           "src": {
-            "nb": "IEA WEO 2026 STEPS: EUs importpris 5,7 USD/MMBtu",
-            "en": "IEA WEO 2026 STEPS: EU import price USD 5.7/MMBtu"
+            "nb": "IEA WEO 2026 STEPS EU import price USD 5.7/MMBtu",
+            "en": "IEA WEO 2026 STEPS EU import price USD 5.7/MMBtu"
           },
           "nom": null,
           "real": 16.9
@@ -1341,42 +1446,42 @@
       ],
       "volumes": {
         "unit": {
-          "nb": "mrd. Sm³ LNG per år",
-          "en": "bcm LNG per year"
+          "nb": "mrd. Sm³ per år",
+          "en": "bcm per year"
         },
         "rows": [
           {
             "name": {
-              "nb": "Qatar reparerer raskere",
-              "en": "Qatar repairs faster"
+              "nb": "Arctic LNG 2 uten sanksjoner",
+              "en": "Arctic LNG 2 without sanctions"
             },
             "how": {
-              "nb": "Fred lar QatarEnergy gjenoppbygge de ødelagte 17 % og holde oppstarten av North Field East (32 mill. tonn/år). I referansebanen tar det opptil fem år.",
-              "en": "Peace lets QatarEnergy rebuild the destroyed 17 % and keep North Field East (32 Mt/y) on schedule. In the baseline it takes up to five years."
-            },
-            "vals": [
-              0,
-              4,
-              10,
-              10,
-              6
-            ]
-          },
-          {
-            "name": {
-              "nb": "Russisk LNG til Asia",
-              "en": "Russian LNG to Asia"
-            },
-            "how": {
-              "nb": "Sanksjonslettelser for Arctic LNG 2 (≈ 27 mrd. Sm³ kapasitet) frigjør amerikanske og qatarske laster til Europa. EU-forbudet holder russisk gass ute av EU.",
-              "en": "Sanctions relief for Arctic LNG 2 (≈ 27 bcm capacity) frees US and Qatari cargoes for Europe. The EU ban keeps Russian gas out of the EU."
+              "nb": "Selger allerede rundt 7 mill. tonn til Kina med rabatt (CERA: 7,24 mill. tonn i 2027). Uten sanksjoner kan to tog gå fullt (≈ 13 mill. tonn): +6 mill. tonn ≈ +8 mrd. Sm³ fra 2030, som frigjør andre laster til Europa. Russisk gass er fortsatt forbudt i EU.",
+              "en": "Already sells about 7 Mt to China at a discount (CERA: 7.24 Mt in 2027). Without sanctions two trains can run fully (≈ 13 Mt): +6 Mt ≈ +8 bcm from 2030, freeing other cargoes for Europe. Russian gas remains banned in the EU."
             },
             "vals": [
               0,
               2,
-              7,
-              10,
-              12
+              5,
+              8,
+              8
+            ]
+          },
+          {
+            "name": {
+              "nb": "Qatar: litt raskere reparasjon",
+              "en": "Qatar: slightly faster repairs"
+            },
+            "how": {
+              "nb": "Tog 4 og 6 (12,8 mill. tonn/år ≈ 17 mrd. Sm³) er tilbake fra midten av 2029 uansett (QatarEnergy, 5. des. 2026). Fred kan gi noen måneders forsprang.",
+              "en": "Trains 4 and 6 (12.8 Mt/y ≈ 17 bcm) return from mid-2029 regardless (QatarEnergy, 5 Dec 2026). Peace may give a few months' head start."
+            },
+            "vals": [
+              0,
+              0,
+              2,
+              0,
+              0
             ]
           },
           {
@@ -1390,10 +1495,27 @@
             },
             "vals": [
               1,
-              3,
               2,
+              1,
               0,
               0
+            ]
+          },
+          {
+            "name": {
+              "nb": "Ukraina trenger mindre import",
+              "en": "Ukraine needs fewer imports"
+            },
+            "how": {
+              "nb": "Russiske angrep kuttet Ukrainas egen produksjon, og landet har importert rundt 4–5 mrd. Sm³ i året fra EU. Med fred henter produksjonen seg inn.",
+              "en": "Russian strikes cut Ukraine's own output, and it has imported about 4–5 bcm a year from the EU. With peace, output recovers."
+            },
+            "vals": [
+              0,
+              1,
+              3,
+              3,
+              3
             ]
           },
           {
@@ -1412,31 +1534,14 @@
               0,
               0
             ]
-          },
-          {
-            "name": {
-              "nb": "Etterspørsel (motvekt)",
-              "en": "Demand (offset)"
-            },
-            "how": {
-              "nb": "Asiatisk kraft og europeisk industri bruker mer gass til lavere pris.",
-              "en": "Asian power and European industry use more gas at lower prices."
-            },
-            "vals": [
-              0,
-              -2,
-              -4,
-              -5,
-              -5
-            ]
           }
         ],
         "net": [
           1,
-          5,
-          15,
-          15,
-          13
+          3,
+          11,
+          11,
+          11
         ]
       },
       "bridge": [
@@ -1446,32 +1551,32 @@
             "en": "Risk premium"
           },
           "how": {
-            "nb": "Mindre premie for Hormuz-LNG, angrep på infrastruktur og vinterrisiko.",
-            "en": "Smaller premium for Hormuz LNG, infrastructure attacks and winter risk."
+            "nb": "Premie for vinterrisiko, angrep på infrastruktur og Hormuz-LNG i status quo; TTF var over 100 euro i oktober.",
+            "en": "Premium for winter risk, infrastructure attacks and Hormuz LNG in the status quo; TTF was above €100 in October."
           },
           "vals": [
+            -2,
+            -2,
             -1,
-            -2.5,
-            -1.5,
-            -1,
-            -1
+            -0.5,
+            -0.5
           ]
         },
         {
           "name": {
-            "nb": "Volum (netto LNG)",
-            "en": "Volume (net LNG)"
+            "nb": "Volum (netto)",
+            "en": "Volume (net)"
           },
           "how": {
-            "nb": "Netto LNG fra tabellen over × 0,25 / 0,25 / 0,2 / 0,175 / 0,15 euro/MWh per mrd. Sm³.",
-            "en": "Net LNG from the table above × 0.25 / 0.25 / 0.2 / 0.175 / 0.15 €/MWh per bcm."
+            "nb": "Netto volum × 0,6 % av status quo-prisen per mrd. Sm³ (10 mrd. Sm³ ≈ 1,7 % av LNG-handelen gir ≈ 6 %).",
+            "en": "Net volume × 0.6 % of the status-quo price per bcm (10 bcm ≈ 1.7 % of LNG trade gives ≈ 6 %)."
           },
           "vals": [
-            -0.2,
-            -1.2,
-            -3,
-            -2.6,
-            -1.9
+            -0.4,
+            -0.8,
+            -2.4,
+            -2,
+            -1.7
           ]
         },
         {
@@ -1484,136 +1589,215 @@
             "en": "Oil-indexed LNG contracts (12.5 % of Brent) in Asia; about 30 % passes through to TTF."
           },
           "vals": [
-            -0.2,
-            -0.9,
-            -0.8,
+            -0.1,
             -0.6,
-            -0.4
+            -0.6,
+            -0.5,
+            -0.5
           ]
         }
       ],
       "delta": [
-        -1.4,
-        -4.6,
-        -5.3,
-        -4.2,
-        -3.3
+        -2.5,
+        -3.4,
+        -4,
+        -3,
+        -2.7
       ]
     },
-    "bands": {
-      "nb": "Lav og høy er P10 og P90 for årssnittet, gitt fred. Bredden følger historiske prognosefeil (EIA, AEO Retrospective Review) og implisitt volatilitet i opsjoner: ±28 % for Brent og ±41 % for gass i 2028, voksende til ±36 % og ±46 % i 2031. Olje og gass er korrelert (ρ ≈ 0,5): en lav oljepris trekker gassen ned gjennom oljekoblingen og konkurransen om LNG.",
-      "en": "Low and high are the P10 and P90 of the annual average, given peace. The width follows historical forecast errors (EIA, AEO Retrospective Review) and option-implied volatility: ±28 % for Brent and ±41 % for gas in 2028, widening to ±36 % and ±46 % in 2031. Oil and gas are correlated (ρ ≈ 0.5): a low oil price pulls gas down through the oil link and the competition for LNG."
-    },
-    "probs": {
-      "full": 0.25,
-      "me": 0.2,
-      "ua": 0.2,
-      "none": 0.35
-    },
-    "cases": [
+    "tree": [
       {
+        "k": "full",
         "name": {
-          "nb": "Full fred innen 2027 (sentral)",
-          "en": "Full peace by 2027 (central)"
+          "nb": "Full fred innen 2027",
+          "en": "Full peace by 2027"
         },
         "p": 0.25,
         "oil": [
-          -1.7,
-          -8.5,
-          -7.5,
-          -5.2,
-          -3.8
+          76,
+          65,
+          65,
+          65.1,
+          64.8
         ],
         "gas": [
-          -1.4,
-          -4.6,
-          -5.3,
-          -4.2,
-          -3.3
+          61.6,
+          42.1,
+          32.2,
+          27,
+          23.2
         ]
       },
       {
+        "k": "me",
         "name": {
           "nb": "Bare Midtøsten",
           "en": "Middle East only"
         },
         "p": 0.2,
         "oil": [
-          -1.3,
-          -6.9,
-          -6.3,
-          -4.9,
-          -4.1
+          76.3,
+          66.1,
+          66,
+          66,
+          65.7
         ],
         "gas": [
-          -0.9,
-          -3.2,
-          -3.5,
-          -2.3,
-          -1.5
+          62.4,
+          43.5,
+          34.4,
+          29.3,
+          25.2
         ]
       },
       {
+        "k": "ua",
         "name": {
           "nb": "Bare Ukraina",
           "en": "Ukraine only"
         },
-        "p": 0.2,
+        "p": 0.15,
         "oil": [
-          -0.3,
-          -1.4,
-          -1.4,
-          -1.1,
-          -0.8
+          77,
+          70.1,
+          69.1,
+          68.5,
+          68
         ],
         "gas": [
-          -0.4,
-          -1.2,
-          -1.8,
-          -1.8,
-          -1.9
+          63.3,
+          44.1,
+          34,
+          27.6,
+          23.8
         ]
       },
       {
+        "k": "sq",
         "name": {
-          "nb": "Ingen fred (referansebanen)",
-          "en": "No peace (the baseline)"
+          "nb": "Status quo (ingen avtale, holdes i sjakk)",
+          "en": "Status quo (no deal, contained)"
         },
-        "p": 0.35,
+        "p": 0.3,
         "oil": [
-          0,
-          0,
-          0,
-          0,
-          0
+          77.3,
+          70.8,
+          70.3,
+          70,
+          69.5
         ],
         "gas": [
-          0,
-          0,
-          0,
-          0,
-          0
+          64.1,
+          45.5,
+          36.2,
+          30,
+          25.9
         ]
       },
+      {
+        "k": "esc",
+        "name": {
+          "nb": "Ny opptrapping (Hormuz stengt igjen)",
+          "en": "Renewed escalation (Hormuz closed again)"
+        },
+        "p": 0.1,
+        "oil": [
+          95.3,
+          82.8,
+          76.3,
+          73,
+          71.5
+        ],
+        "gas": [
+          84.1,
+          55.5,
+          41.2,
+          33,
+          27.9
+        ]
+      }
+    ],
+    "treeCheck": {
+      "oil": [
+        78.5,
+        69.5,
+        68.5,
+        68.1,
+        67.5
+      ],
+      "gas": [
+        65,
+        45,
+        35,
+        29.1,
+        25
+      ]
+    },
+    "treeNote": {
+      "nb": "Markedsbanen (terminpriser og prognoser) er et vektet snitt av utfallene. Status quo-banen er derfor løst slik at det sannsynlighetsvektede snittet av alle fem utfallene blir lik markedsbanen (kontrollraden). Sannsynlighetene er Feltverdis skjønn. Opptrapping følger Goldmans risikobane (rundt 100 dollar i 2027) og gasspiggen i oktober 2026.",
+      "en": "The market path (futures and forecasts) is a weighted average of the outcomes. The status-quo path is therefore solved so that the probability-weighted average of all five outcomes equals the market path (the check row). The probabilities are Feltverdi's judgement. Escalation follows Goldman's risk case (about $100 in 2027) and the October 2026 gas spike."
+    },
+    "premCheck": [
+      {
+        "y": 2027,
+        "sq": 77.3,
+        "ref": 71,
+        "gap": 6.3,
+        "volPart": 0.3,
+        "premInModel": 1
+      },
+      {
+        "y": 2028,
+        "sq": 70.8,
+        "ref": 70.1,
+        "gap": 0.7,
+        "volPart": 4.3,
+        "premInModel": 0.5
+      },
+      {
+        "y": 2029,
+        "sq": 70.3,
+        "ref": 70.8,
+        "gap": -0.5,
+        "volPart": 4.3,
+        "premInModel": 0
+      },
+      {
+        "y": 2030,
+        "sq": 70,
+        "ref": 71.5,
+        "gap": -1.5,
+        "volPart": 4.4,
+        "premInModel": 0
+      },
+      {
+        "y": 2031,
+        "sq": 69.5,
+        "ref": 72.2,
+        "gap": -2.7,
+        "volPart": 4.2,
+        "premInModel": 0
+      }
+    ],
+    "cases": [
       {
         "name": {
           "nb": "Fred et år senere (slutten av 2028)",
           "en": "Peace a year later (end-2028)"
         },
-        "p": null,
         "oil": [
-          -0.8,
-          -3.1,
-          -8.5,
-          -7.5,
-          -5.2
+          76.7,
+          69.1,
+          64.5,
+          64.7,
+          64.6
         ],
         "gas": [
-          -0.7,
-          -2,
-          -4.6,
-          -5.3,
-          -4.2
+          62.9,
+          44.5,
+          32.8,
+          26,
+          22.9
         ]
       },
       {
@@ -1621,56 +1805,143 @@
           "nb": "Fred + priskrig i OPEC+",
           "en": "Peace + OPEC+ price war"
         },
-        "p": null,
         "oil": [
-          -1.7,
-          -11.2,
-          -14.3,
-          -13.9,
-          -12.7
+          75.8,
+          63.1,
+          58.9,
+          58.1,
+          58.8
         ],
-        "gas": null
-      },
-      {
-        "name": {
-          "nb": "Fred + russisk rørgass delvis tilbake",
-          "en": "Peace + Russian pipeline gas partly back"
-        },
-        "p": null,
-        "oil": null,
-        "gas": [
-          -1.4,
-          -4.6,
-          -8.3,
-          -7.7,
-          -6.3
+        "gas": null,
+        "pct": [
+          53,
+          51,
+          43,
+          43,
+          46
         ]
       },
       {
         "name": {
-          "nb": "Fred + stram OPEC+ og sterk etterspørsel",
-          "en": "Peace + firm OPEC+ and strong demand"
+          "nb": "Fred + russisk rørgass delvis tilbake (15–20 mrd. Sm³ fra 2029)",
+          "en": "Peace + Russian pipeline gas partly back (15–20 bcm from 2029)"
         },
-        "p": null,
+        "oil": null,
+        "gas": [
+          61.6,
+          42.1,
+          29,
+          23.4,
+          20.1
+        ]
+      },
+      {
+        "name": {
+          "nb": "Fred + stram OPEC+ og sterk lageroppbygging",
+          "en": "Peace + firm OPEC+ and strong restocking"
+        },
         "oil": [
-          -1.1,
-          -5.1,
-          -3.2,
-          -0.5,
-          0.1
+          76.2,
+          67.6,
+          69.4,
+          70,
+          68.7
         ],
         "gas": [
-          -1,
-          -3.1,
-          -3.9,
-          -3.1,
-          -2.3
+          61.6,
+          42.8,
+          33.4,
+          27.9,
+          23.9
+        ],
+        "pct": [
+          54,
+          60,
+          64,
+          64,
+          63
         ]
       }
     ],
-    "probNote": {
-      "nb": "Sannsynlighetene er Feltverdis skjønn: full fred i begge regioner innen 12 måneder er krevende, delvis fred er mer sannsynlig. Den vektede banen er referansebanen pluss de sannsynlighetsvektede endringene.",
-      "en": "The probabilities are Feltverdi's judgement: full peace in both regions within 12 months is demanding; partial peace is more likely. The weighted path is the baseline plus the probability-weighted changes."
+    "tornado": [
+      {
+        "name": {
+          "nb": "Iran-økning ±0,5 mill. fat/dag",
+          "en": "Iran ramp ±0.5 mb/d"
+        },
+        "lo": {
+          "oil": 66.4,
+          "gas": 31.3
+        },
+        "hi": {
+          "oil": 63.7,
+          "gas": 31
+        }
+      },
+      {
+        "name": {
+          "nb": "OPEC+ kutter 30 % / 70 %",
+          "en": "OPEC+ offset 30 % / 70 %"
+        },
+        "lo": {
+          "oil": 63.8,
+          "gas": 31
+        },
+        "hi": {
+          "oil": 67.2,
+          "gas": 31.4
+        }
+      },
+      {
+        "name": {
+          "nb": "Pris per mill. fat/dag ±33 % (4 % / 8 %)",
+          "en": "Price per mb/d ±33 % (4 % / 8 %)"
+        },
+        "lo": {
+          "oil": 66,
+          "gas": 31.2
+        },
+        "hi": {
+          "oil": 64.2,
+          "gas": 31
+        }
+      },
+      {
+        "name": {
+          "nb": "Premiefjerning 0 / 2×",
+          "en": "Premium removal 0 / 2×"
+        },
+        "lo": {
+          "oil": 65,
+          "gas": 32.1
+        },
+        "hi": {
+          "oil": 65,
+          "gas": 30.1
+        }
+      },
+      {
+        "name": {
+          "nb": "Russisk LNG 0 / +50 %",
+          "en": "Russian LNG 0 / +50 %"
+        },
+        "lo": {
+          "oil": 65,
+          "gas": 32.2
+        },
+        "hi": {
+          "oil": 65,
+          "gas": 30.6
+        }
+      }
+    ],
+    "central": {
+      "oil": 65,
+      "gas": 31.1
+    },
+    "bands": {
+      "nb": "Spennet er P10–P90 fra 20 000 simuleringer. Usikkerheten er hentet fra historien: standardavviket til h-års endringer i reale årssnitt (Brent 1987–2025: 0,26 / 0,38 / 0,41 / 0,44 / 0,49 for 1–5 år; europeisk gass 2005–2025: 0,56 / 0,81 / 0,79 / 0,68 / 0,79). Fordi historien også inneholder kriger og kriser, som nå ligger i utfallstreet, bruker vi 75 % av dette innenfor hvert utfall. Olje og gass er korrelert med ρ = 0,75 (årlige endringer 2005–2025). Den grønne flaten gjelder gitt fred; tabellen viser også spennet over alle utfall.",
+      "en": "The band is P10–P90 from 20,000 simulations. The uncertainty comes from history: the standard deviation of h-year changes in real annual averages (Brent 1987–2025: 0.26 / 0.38 / 0.41 / 0.44 / 0.49 for 1–5 years; European gas 2005–2025: 0.56 / 0.81 / 0.79 / 0.68 / 0.79). Because history also contains wars and crises, which are now in the outcome tree, we use 75 % of this within each outcome. Oil and gas are correlated with ρ = 0.75 (annual changes 2005–2025). The green area is given peace; the table also shows the range across all outcomes."
     },
     "longrun": {
       "years": [
@@ -1680,15 +1951,15 @@
         2035
       ],
       "oilBase": [
-        72.8,
-        73.5,
-        74.3,
+        69.4,
+        71.3,
+        73.1,
         75
       ],
       "oilPeace": [
-        70.9,
-        72.6,
-        73.8,
+        68.5,
+        71.1,
+        73,
         75
       ],
       "gasBase": [
@@ -1698,32 +1969,248 @@
         17
       ],
       "gasPeace": [
-        21.4,
-        20.2,
-        18.6,
+        22.4,
+        20.8,
+        18.9,
         17
       ],
       "note": {
-        "nb": "Etter 2031 glir referansebanen mot IEAs STEPS-bane for 2035 (75 dollar og rundt 17 euro/MWh), og forskjellen halveres hvert år. Fra 2035 og ut feltenes levetid (2050) er prisene flate i faste priser og like i begge baner – freden endrer ikke langsiktig marginalkost. Unntak: hvis russisk rørgass kommer varig tilbake til EU, ligger gassen 2–3 euro/MWh lavere på lang sikt.",
-        "en": "After 2031 the baseline glides to the IEA STEPS path for 2035 ($75 and about €17/MWh), and the gap halves each year. From 2035 to the end of field life (2050) prices are flat in real terms and equal in both paths – peace does not change long-run marginal cost. Exception: if Russian pipeline gas returns to the EU for good, gas sits €2–3/MWh lower in the long run."
+        "nb": "Etter 2031 glir begge baner mot IEAs STEPS-nivå for 2035 (75 dollar og rundt 17 euro/MWh), og forskjellen halveres hvert år. Fra 2035 til 2050 er prisene flate og like. Unntak: hvis russisk rørgass kommer varig tilbake til EU, ligger gassen 2–3 euro/MWh lavere på lang sikt.",
+        "en": "After 2031 both paths glide to the IEA STEPS level for 2035 ($75 and about €17/MWh), and the gap halves each year. From 2035 to 2050 prices are flat and equal. Exception: if Russian pipeline gas returns to the EU for good, gas sits €2–3/MWh lower in the long run."
       }
     },
+    "decks": {
+      "baseline": {
+        "brent": {
+          "2026": 94,
+          "2027": 78.5,
+          "2028": 69.5,
+          "2029": 68.5,
+          "2030": 68,
+          "2031": 67.5,
+          "2032": 69.4,
+          "2033": 71.3,
+          "2034": 73.1,
+          "2035": 75
+        },
+        "gasEur": {
+          "2026": 50,
+          "2027": 65,
+          "2028": 45,
+          "2029": 35,
+          "2030": 29,
+          "2031": 25,
+          "2032": 23,
+          "2033": 21,
+          "2034": 19,
+          "2035": 17
+        }
+      },
+      "sq": {
+        "brent": {
+          "2026": 94,
+          "2027": 77.3,
+          "2028": 70.8,
+          "2029": 70.3,
+          "2030": 70,
+          "2031": 69.5,
+          "2032": 70.9,
+          "2033": 72.3,
+          "2034": 73.6,
+          "2035": 75
+        },
+        "gasEur": {
+          "2026": 50,
+          "2027": 64.1,
+          "2028": 45.5,
+          "2029": 36.2,
+          "2030": 30,
+          "2031": 25.9,
+          "2032": 23.7,
+          "2033": 21.5,
+          "2034": 19.2,
+          "2035": 17
+        }
+      },
+      "peace": {
+        "brent": {
+          "2026": 94,
+          "2027": 76,
+          "2028": 65,
+          "2029": 65,
+          "2030": 65.1,
+          "2031": 64.8,
+          "2032": 68.5,
+          "2033": 71.1,
+          "2034": 73,
+          "2035": 75
+        },
+        "gasEur": {
+          "2026": 50,
+          "2027": 61.6,
+          "2028": 42.1,
+          "2029": 32.2,
+          "2030": 27,
+          "2031": 23.2,
+          "2032": 22.4,
+          "2033": 20.8,
+          "2034": 18.9,
+          "2035": 17
+        }
+      }
+    },
+    "valuation": {
+      "defaults": 1270,
+      "baseline": 1444,
+      "sq": 1459,
+      "peace": 1387,
+      "peaceFx": 1419,
+      "perBrent": 10,
+      "perGas": 27,
+      "gasHeavy": -4.3,
+      "oilHeavy": -3.4,
+      "note": {
+        "nb": "Sokkelens verdi etter skatt (78 % marginalskatt), nåverdi med 8 % realrente, alle felt, med Feltverdis modell og hele prisbanen år for år (2026 faktisk, 2027–35 fra banene, flatt etter 2035). USD/NOK 10,0.",
+        "en": "Shelf value after tax (78 % marginal rate), present value at 8 % real, all fields, using Feltverdi's model and the full price path year by year (2026 actual, 2027–35 from the paths, flat after 2035). USD/NOK 10.0."
+      }
+    },
+    "judgement": [
+      {
+        "k": {
+          "nb": "Sannsynligheter (fred / Midtøsten / Ukraina / status quo / opptrapping)",
+          "en": "Probabilities (peace / Middle East / Ukraine / status quo / escalation)"
+        },
+        "v": "25 / 20 / 15 / 30 / 10 %",
+        "range": {
+          "nb": "full fred 15–35 %",
+          "en": "full peace 15–35 %"
+        }
+      },
+      {
+        "k": {
+          "nb": "Oljepris per mill. fat/dag",
+          "en": "Oil price per mb/d"
+        },
+        "v": "6 %",
+        "range": "4–8 %"
+      },
+      {
+        "k": {
+          "nb": "Gasspris per mrd. Sm³",
+          "en": "Gas price per bcm"
+        },
+        "v": {
+          "nb": "0,6 %",
+          "en": "0.6 %"
+        },
+        "range": {
+          "nb": "0,4–0,8 %",
+          "en": "0.4–0.8 %"
+        }
+      },
+      {
+        "k": {
+          "nb": "Lageroverheng igjen etter ett år",
+          "en": "Stock overhang left after one year"
+        },
+        "v": "50 %",
+        "range": "30–70 %"
+      },
+      {
+        "k": {
+          "nb": "OPEC+-andel kuttet",
+          "en": "OPEC+ share cut"
+        },
+        "v": {
+          "nb": "30–70 % (etter pris)",
+          "en": "30–70 % (by price)"
+        },
+        "range": {
+          "nb": "30 % / 70 % fast",
+          "en": "30 % / 70 % fixed"
+        }
+      },
+      {
+        "k": {
+          "nb": "Krigspremie olje 2027 / 2028",
+          "en": "Oil war premium 2027 / 2028"
+        },
+        "v": {
+          "nb": "1 / 0,5 $",
+          "en": "$1 / $0.5"
+        },
+        "range": "0–2 $"
+      },
+      {
+        "k": {
+          "nb": "Risikopremie gass 2027–28",
+          "en": "Gas risk premium 2027–28"
+        },
+        "v": "2 €",
+        "range": "0–4 €"
+      },
+      {
+        "k": {
+          "nb": "Opptrapping: Brent / TTF 2027",
+          "en": "Escalation: Brent / TTF 2027"
+        },
+        "v": "+18 $ / +20 €",
+        "range": "+10–30 $"
+      },
+      {
+        "k": {
+          "nb": "Andel av historisk usikkerhet innen et utfall",
+          "en": "Share of historical uncertainty within an outcome"
+        },
+        "v": "75 %",
+        "range": "60–100 %"
+      },
+      {
+        "k": {
+          "nb": "TTF Cal-28 (ikke observert)",
+          "en": "TTF Cal-28 (not observed)"
+        },
+        "v": {
+          "nb": "≈ 47,6 € nominelt",
+          "en": "≈ €47.6 nominal"
+        },
+        "range": "40–55 €"
+      }
+    ],
+    "conventions": [
+      {
+        "nb": "Alle tall er kalenderårssnitt i faste 2025-priser (Brent i USD, gass i EUR/MWh). Desember 2027-kontrakten (77 dollar nominelt) er en punktpris, ikke et årssnitt.",
+        "en": "All figures are calendar-year averages in real 2025 money (Brent in USD, gas in EUR/MWh). The December 2027 contract ($77 nominal) is a point price, not an annual average."
+      },
+      {
+        "nb": "Deflatorer (2025 = 1): USD-KPI 2027 1,057, 2028 1,081, 2031 1,151; euro-HKPI 2027 1,048, 2028 1,069, 2031 1,134. EUR/USD 1,15, 1,75 MWh per fat o.e., USD/NOK 10,0 – samme som verdimodellen.",
+        "en": "Deflators (2025 = 1): US CPI 2027 1.057, 2028 1.081, 2031 1.151; euro HICP 2027 1.048, 2028 1.069, 2031 1.134. EUR/USD 1.15, 1.75 MWh per boe, USD/NOK 10.0 – the same as the valuation model."
+      },
+      {
+        "nb": "Markedsbanen bruker de nyeste terminprisene vi fant (Brent 30. nov. 2026; TTF-månedskontrakter fra oktober–november 2026, veiledende) og EIA og Verdensbanken for 2027. ECB-tallene fra august og Nasjonalbudsjettet er eldre enn gasspiggen i oktober og vises bare som referanse. IEA STEPS er et politikkscenario, ikke en markedsprognose, og brukes bare for 2029–31 (halv vekt) og 2035.",
+        "en": "The market path uses the latest futures we found (Brent 30 Nov 2026; TTF monthly contracts from October–November 2026, indicative) and EIA and the World Bank for 2027. The August ECB figures and the National Budget predate the October gas spike and are shown for reference only. IEA STEPS is a policy scenario, not a market forecast, and is used only for 2029–31 (half weight) and 2035."
+      },
+      {
+        "nb": "Gass 2027 ligger under dagens spotpris (70–80 euro) fordi terminkurven faller gjennom 2027: januar 84,7 og desember 59,5 euro.",
+        "en": "Gas 2027 sits below today's spot (€70–80) because the futures curve falls through 2027: January €84.7 and December €59.5."
+      }
+    ],
     "start": [
       {
-        "nb": "Brent snittet rundt 97 dollar i 2026 (94 i 2025-priser; topp 126 dollar 30. april). Terminkurven faller bratt: rundt 95 dollar for januar 2027 og 77 dollar for desember 2027.",
-        "en": "Brent averaged about $97 in 2026 ($94 in 2025 money; peak $126 on 30 April). The futures curve falls steeply: about $95 for January 2027 and $77 for December 2027."
+        "nb": "Brent snittet rundt 97 dollar i 2026 (94 i 2025-priser; topp 126 dollar 30. april). Terminkurven 30. november: 94,9 (jan. 2027), 90,5 (feb.) og rundt 77 dollar (des. 2027).",
+        "en": "Brent averaged about $97 in 2026 ($94 in 2025 money; peak $126 on 30 April). Futures on 30 November: $94.9 (Jan 2027), $90.5 (Feb) and about $77 (Dec 2027)."
       },
       {
-        "nb": "Oljestrømmen gjennom Hormuz var tilbake på rundt 80 % av førkrigsnivå i oktober. Iran eksporterer bare rundt 0,25 mill. fat/dag under USAs blokade (Kpler), mot rundt 1,6 før krigen.",
-        "en": "Oil flows through Hormuz were back at about 80 % of pre-war levels in October. Iran exports only about 0.25 mb/d under the US blockade (Kpler), against about 1.6 before the war."
+        "nb": "Hormuz var tilbake på rundt 80 % av førkrigsnivå i oktober. Iran eksporterer rundt 0,25 mill. fat/dag under USAs blokade (Kpler), mot rundt 1,6 før krigen.",
+        "en": "Hormuz was back at about 80 % of pre-war levels in October. Iran exports about 0.25 mb/d under the US blockade (Kpler), against about 1.6 before the war."
       },
       {
-        "nb": "IEA venter et overskudd på rundt 3,8 mill. fat/dag i 2027 hvis Gulf-eksporten normaliseres. Lagrene på land er på tiårslave, så en del av overskuddet går til å fylle dem.",
-        "en": "The IEA expects a surplus of about 3.8 mb/d in 2027 if Gulf exports normalise. Onshore stocks are at decade lows, so part of the surplus goes into refilling them."
+        "nb": "IEA venter et overskudd på rundt 3,8 mill. fat/dag i 2027 hvis Gulf-eksporten normaliseres; lagrene på land er på tiårslave.",
+        "en": "The IEA expects a surplus of about 3.8 mb/d in 2027 if Gulf exports normalise; onshore stocks are at decade lows."
       },
       {
-        "nb": "Gasslagrene i EU var 61 % fulle 6. desember (74 % året før), og rundt 17 % av Qatars LNG-kapasitet er ødelagt. EUs forordning 2026/261 forbyr russisk rørgass på langsiktige kontrakter fra 30. september 2027 (senest 1. november 2027).",
-        "en": "EU gas storage was 61 % full on 6 December (74 % a year earlier), and about 17 % of Qatar's LNG capacity is destroyed. EU Regulation 2026/261 bans Russian pipeline gas on long-term contracts from 30 September 2027 (1 November 2027 at the latest)."
+        "nb": "EUs gasslagre var 61 % fulle 6. desember (74 % året før). Qatars tog 4 og 6 (12,8 mill. tonn/år, 17 % av kapasiteten) er tilbake tidligst midt i 2029. EUs forordning 2026/261 forbyr russisk rørgass på langsiktige kontrakter fra 30. september 2027 (senest 1. november).",
+        "en": "EU gas storage was 61 % full on 6 December (74 % a year earlier). Qatar's trains 4 and 6 (12.8 Mt/y, 17 % of capacity) return mid-2029 at the earliest. EU Regulation 2026/261 bans Russian pipeline gas on long-term contracts from 30 September 2027 (1 November at the latest)."
       }
     ],
     "history": [
@@ -1737,22 +2224,22 @@
           "en": "WTI fell from about $32 to $21 on 17 January when the air campaign succeeded."
         },
         "lesson": {
-          "nb": "Premien kan forsvinne på en dag – men her kommer freden gradvis, og mye er priset inn. Derfor bare −1,5 dollar i 2027.",
-          "en": "The premium can vanish in a day – but here peace comes gradually and much is priced in. Hence only −$1.5 in 2027."
+          "nb": "Premien kan forsvinne på en dag. Her er mesteparten alt borte fra terminkurven, så vi fjerner bare 1 dollar i 2027.",
+          "en": "A premium can vanish in a day. Here most of it has already left the futures curve, so we remove only $1 in 2027."
         }
       },
       {
         "event": {
-          "nb": "2003 Irak",
-          "en": "2003 Iraq"
+          "nb": "2003–04 Irak",
+          "en": "2003–04 Iraq"
         },
         "what": {
-          "nb": "Brent falt fra rundt 34 dollar i slutten av februar til rundt 25 dollar da krigen startet i mars (−25 %).",
-          "en": "Brent fell from about $34 in late February to about $25 when the war began in March (−25 %)."
+          "nb": "Brent falt fra rundt 34 til 25 dollar da krigen startet i mars 2003, men steg til 38 dollar i snitt i 2004 da etterspørselen fra Kina tok av og irakisk eksport kom tregt tilbake.",
+          "en": "Brent fell from about $34 to $25 when the war began in March 2003, but rose to a $38 average in 2004 as Chinese demand took off and Iraqi exports returned slowly."
         },
         "lesson": {
-          "nb": "Premien forsvinner når utfallet blir klart, ikke når fatene kommer: premien er størst i 2028.",
-          "en": "The premium goes when the outcome is clear, not when barrels arrive: the premium effect peaks in 2028."
+          "nb": "Fred er ikke det eneste som styrer prisen: etterspørsel og trege volumer kan snu fallet. Derfor er usikkerheten bred.",
+          "en": "Peace is not the only price driver: demand and slow volumes can reverse the fall. That is why the uncertainty is wide."
         }
       },
       {
@@ -1761,40 +2248,40 @@
           "en": "2016 Iran deal"
         },
         "what": {
-          "nb": "Eksporten doblet seg til rundt 2 mill. fat/dag innen mai 2016, fire måneder etter at sanksjonene ble lettet.",
-          "en": "Exports doubled to about 2 mb/d by May 2016, four months after sanctions were lifted."
+          "nb": "Eksporten økte med rundt 0,9–1 mill. fat/dag til rundt 2 mill. fat/dag innen mai 2016, delvis fra flytende lager.",
+          "en": "Exports rose by about 0.9–1 mb/d to about 2 mb/d by May 2016, partly from floating storage."
         },
         "lesson": {
-          "nb": "Iran kan øke raskt: +1,0 mill. fat/dag i snitt for 2028 er forsiktig.",
-          "en": "Iran can ramp fast: +1.0 mb/d on average in 2028 is cautious."
+          "nb": "Iran kan øke raskt. +1,0 mill. fat/dag i snitt for 2028 er forsiktig – men infrastrukturen ble skadet i krigen i 2026.",
+          "en": "Iran can ramp fast. +1.0 mb/d on average in 2028 is cautious – but infrastructure was damaged in the 2026 war."
         }
       },
       {
         "event": {
-          "nb": "1986 og 2014–16",
-          "en": "1986 and 2014–16"
+          "nb": "1986, 1998 og 2014–16",
+          "en": "1986, 1998 and 2014–16"
         },
         "what": {
-          "nb": "Da Saudi-Arabia sluttet å forsvare prisen, falt Brent fra 28 til 14 dollar (1985–86) og fra 99 til 44 dollar (2014–16). Amerikansk produksjon falt rundt 1 mill. fat/dag fra 2015 til 2016.",
-          "en": "When Saudi Arabia stopped defending the price, Brent fell from $28 to $14 (1985–86) and from $99 to $44 (2014–16). US output fell about 1 mb/d from 2015 to 2016."
+          "nb": "Da OPEC sluttet å forsvare prisen, falt Brent 48 % (1986), 34 % (1998) og 56 % (2014–16). Amerikansk produksjon falt rundt 1 mill. fat/dag 2015–16.",
+          "en": "When OPEC stopped defending the price, Brent fell 48 % (1986), 34 % (1998) and 56 % (2014–16). US output fell about 1 mb/d in 2015–16."
         },
         "lesson": {
-          "nb": "Priskrig er lav bane, ikke sentral: OPEC+ trenger høyere priser nå. Skiferen svarer med 12–18 måneders forsinkelse.",
-          "en": "A price war is the low case, not central: OPEC+ needs higher prices now. Shale responds with a 12–18-month lag."
+          "nb": "Priskrig er et eget tilfelle (58–63 dollar), ikke sentralbanen. Skiferresponsen er kalibrert på 2014–16.",
+          "en": "A price war is a separate case ($58–63), not the central path. The shale response is calibrated on 2014–16."
         }
       },
       {
         "event": {
-          "nb": "1998",
-          "en": "1998"
+          "nb": "2009 og 2019–20 LNG-overskudd",
+          "en": "2009 and 2019–20 LNG gluts"
         },
         "what": {
-          "nb": "Irakisk olje (olje for mat) og høyere OPEC-kvoter møtte svak asiatisk etterspørsel; Brent snittet 13 dollar (−34 %).",
-          "en": "Iraqi oil-for-food barrels and higher OPEC quotas met weak Asian demand; Brent averaged $13 (−34 %)."
+          "nb": "Ny LNG fra Qatar (2009) og USA og Australia (2019) møtte svak etterspørsel; europeisk gass falt rundt 40 % begge ganger.",
+          "en": "New LNG from Qatar (2009) and the US and Australia (2019) met weak demand; European gas fell about 40 % both times."
         },
         "lesson": {
-          "nb": "Sanksjonerte fat tilbake i et slakt marked gir store fall – som i 2027–28.",
-          "en": "Sanctioned barrels returning into a loose market cause big falls – as in 2027–28."
+          "nb": "LNG-bølgen 2028–30 gir et stort fall uansett fred – det ligger i markedsbanen. Fred gir 3–4 euro ekstra.",
+          "en": "The 2028–30 LNG wave brings a big fall with or without peace – it is in the market path. Peace adds €3–4."
         }
       },
       {
@@ -1803,59 +2290,49 @@
           "en": "2022–23 gas"
         },
         "what": {
-          "nb": "TTF falt fra 339 euro/MWh (26. august 2022) til rundt 41 euro i snitt i 2023, da LNG-importen økte og etterspørselen falt rundt 15 %.",
-          "en": "TTF fell from €339/MWh (26 August 2022) to an average of about €41 in 2023 as LNG imports rose and demand fell about 15 %."
+          "nb": "TTF falt fra 339 euro/MWh (26. august 2022) til rundt 41 euro i snitt i 2023.",
+          "en": "TTF fell from €339/MWh (26 August 2022) to an average of about €41 in 2023."
         },
         "lesson": {
-          "nb": "Gassprisen faller fort når volum kommer – men lagrene må fylles først, så fallet i 2027 er lite.",
-          "en": "Gas falls fast when volume arrives – but storage must be refilled first, so the 2027 fall is small."
-        }
-      },
-      {
-        "event": {
-          "nb": "Desember 2025",
-          "en": "December 2025"
-        },
-        "what": {
-          "nb": "Brent falt under 60 dollar på håp om en avtale mellom Russland og Ukraina (S&P Global).",
-          "en": "Brent fell below $60 on hopes of a Russia–Ukraine deal (S&P Global)."
-        },
-        "lesson": {
-          "nb": "Russland alene beveget prisen mye i et slakt marked; i dag ligger energivåpenhvilen allerede i prisen, så «bare Ukraina» gir bare −1 til −1,5 dollar.",
-          "en": "Russia alone moved prices a lot in a loose market; today the energy ceasefire is already priced, so \"Ukraine only\" gives just −$1 to −1.5."
+          "nb": "Gassprisen faller fort når krisen letter – men lagrene må fylles først, så 2027 gir lite.",
+          "en": "Gas falls fast once a crisis eases – but storage must be refilled first, so 2027 gives little."
         }
       }
     ],
     "ncs": [
       {
-        "nb": "Gass faller mer enn olje i prosent: 2028–31 i snitt −16 % for TTF mot −9 % for Brent. Gasstunge felt taper altså mest. Norsk gass selges til hubpris (TTF/NBP) minus tariff (rundt 2 dollar per fat o.e.), så TTF-fallet slår rett igjennom.",
-        "en": "Gas falls more than oil in percentage terms: on average 2028–31, −16 % for TTF against −9 % for Brent. Gas-heavy fields therefore lose most. Norwegian gas is sold at hub prices (TTF/NBP) less tariffs (about $2 per boe), so the TTF fall passes straight through."
+        "nb": "Sokkelen er verdt 1 444 mrd. kroner på markedsbanen og 1 387 mrd. med fred (-3,9 %), regnet på hele prisbanen. Fallet er lite fordi fredsgapet bare varer til rundt 2034 og skatten tar 78 %.",
+        "en": "The shelf is worth NOK 1,444 bn on the market path and NOK 1,387 bn with peace (-3.9 %), computed on the full price path. The fall is small because the peace gap only lasts until about 2034 and tax takes 78 %."
       },
       {
-        "nb": "Skattesystemet demper: med 78 % marginalskatt og fradrag for kostnader bærer staten mesteparten av inntektsfallet.",
-        "en": "The tax system cushions: with a 78 % marginal tax rate and cost deductions, the state bears most of the revenue loss."
+        "nb": "Gasstunge felt faller 4,3 % i verdi, oljetunge 3,4 %. Norsk gass selges til hubpris minus tariff (rundt 2 dollar per fat o.e.), så TTF-fallet slår rett igjennom.",
+        "en": "Gas-heavy fields lose 4.3 % of value, oil-heavy 3.4 %. Norwegian gas is sold at hub prices less tariffs (about $2 per boe), so the TTF fall passes straight through."
       },
       {
-        "nb": "Verdien av sokkelen er mest følsom for 2027–2034. Fra 2035 er prisene like i begge baner, så den langsiktige verdien endres lite.",
-        "en": "Shelf value is most sensitive to 2027–2034. From 2035 prices are equal in both paths, so long-run value changes little."
+        "nb": "Følsomhet: 1 dollar høyere Brent i alle år gir rundt 10 mrd. kroner; 1 euro/MWh høyere gass gir rundt 27 mrd.",
+        "en": "Sensitivity: $1 higher Brent in all years adds about NOK 10 bn; €1/MWh higher gas adds about NOK 27 bn."
+      },
+      {
+        "nb": "Kronen svekkes ofte når oljeprisen faller. Med USD/NOK 10,2 i stedet for 10,0 blir fredsverdien 1 419 mrd. kroner, så rundt halvparten av fallet tas igjen.",
+        "en": "The krone often weakens when oil falls. With USD/NOK at 10.2 instead of 10.0 the peace value is NOK 1,419 bn, recovering about half the fall."
       }
     ],
     "risks": [
       {
-        "nb": "Freden ryker eller blir delvis → referansebanen eller høyere (Goldmans risikobane: rundt 100 dollar i 2027). Dette ligger i den vektede banen.",
-        "en": "Peace fails or is partial → the baseline or higher (Goldman's risk case: about $100 in 2027). This is in the weighted path."
+        "nb": "Freden ryker: opptrappingsgrenen gir Brent rundt 95 dollar og TTF rundt 84 euro i 2027.",
+        "en": "Peace fails: the escalation branch gives Brent about $95 and TTF about €84 in 2027."
       },
       {
-        "nb": "OPEC+ uten UAE kan sprekke og ende i priskrig (se tabellen over).",
-        "en": "OPEC+ without the UAE may split and end in a price war (see the table above)."
+        "nb": "OPEC+ uten UAE kan ende i priskrig: Brent 58–63 dollar i 2028–31.",
+        "en": "OPEC+ without the UAE may end in a price war: Brent $58–63 in 2028–31."
       },
       {
-        "nb": "Overskuddet i 2027 kan vise seg å være «på papiret» fordi lagrene er lave; da kommer prisfallet senere.",
-        "en": "The 2027 surplus may prove to be \"on paper\" because stocks are low; the price fall then comes later."
+        "nb": "Overskuddet i 2027 kan være «på papiret» fordi lagrene er lave; da kommer fallet senere (se «fred et år senere»).",
+        "en": "The 2027 surplus may be \"on paper\" because stocks are low; the fall then comes later (see \"peace a year later\")."
       },
       {
-        "nb": "En politisk beslutning om å slippe russisk rørgass inn i EU igjen vil trekke gassprisen ned 3–6 euro/MWh fra 2029.",
-        "en": "A political decision to let Russian pipeline gas back into the EU would pull gas down €3–6/MWh from 2029."
+        "nb": "Hvis EU slipper russisk rørgass inn igjen, faller TTF ytterligere 3–4 euro/MWh i 2029–31 sammenlignet med fredsbanen.",
+        "en": "If the EU readmits Russian pipeline gas, TTF falls a further €3–4/MWh in 2029–31 compared with the peace path."
       }
     ],
     "sources": [
@@ -1889,6 +2366,13 @@
         "url": "https://www.worldbank.org/en/news/press-release/2026/10/28/commodity-markets-outlook-october-2026"
       },
       {
+        "org": "Verdensbanken",
+        "orgEn": "World Bank",
+        "pub": "Pink Sheet (historiske priser)",
+        "pubEn": "Pink Sheet (historical prices)",
+        "url": "https://www.worldbank.org/en/research/commodity-markets"
+      },
+      {
         "org": "ECB",
         "pub": "Staff projections, sept. 2026",
         "pubEn": "Staff projections, Sep 2026",
@@ -1914,15 +2398,22 @@
         "url": "https://www.dallasfed.org/research/surveys/des/2026/2601"
       },
       {
+        "org": "The National",
+        "pub": "QatarEnergy: reparasjoner (5. des. 2026)",
+        "pubEn": "QatarEnergy repairs (5 Dec 2026)",
+        "url": "https://thenationalnews.com/business/energy/2026/12/05/qatarenergys-damaged-facilities-to-be-back-online-ahead-of-schedule-energy-minister-says"
+      },
+      {
+        "org": "S&P Global",
+        "pub": "Arctic LNG 2 til Kina (aug. 2026)",
+        "pubEn": "Arctic LNG 2 to China (Aug 2026)",
+        "url": "https://www.spglobal.com/energy/en/news-research/latest-news/lng/082826-russian-lng-gains-traction-in-china-as-arctic-lng-2-deliveries-increase"
+      },
+      {
         "org": "EIA",
         "pub": "Iran etter sanksjonslettelsene (2016)",
         "pubEn": "Iran after sanctions relief (2016)",
         "url": "https://www.eia.gov/todayinenergy/detail.php?id=24592"
-      },
-      {
-        "org": "EIA",
-        "pub": "AEO Retrospective Review",
-        "url": "https://www.eia.gov/outlooks/aeo/retrospective/"
       },
       {
         "org": "Caldara, Cavallo, Iacoviello",
@@ -1942,6 +2433,12 @@
         "url": "https://www.goldmansachs.com/insights/articles/how-will-the-iran-conflict-impact-oil-prices"
       },
       {
+        "org": "Commodity Board",
+        "pub": "Brent- og WTI-kurven (aug.–nov. 2026)",
+        "pubEn": "Brent and WTI curve notes (Aug–Nov 2026)",
+        "url": "https://commodity-board.com/brent-curve-stays-elevated-as-war-premium-meets-distant-contango"
+      },
+      {
         "org": "S&P Global",
         "pub": "Fredsavtale og oljemarkedet",
         "pubEn": "A peace deal and oil markets",
@@ -1955,14 +2452,8 @@
       },
       {
         "org": "Energy Institute",
-        "pub": "Statistical Review of World Energy 2025",
+        "pub": "Statistical Review of World Energy",
         "url": "https://www.energyinst.org/statistical-review"
-      },
-      {
-        "org": "Dallas Fed",
-        "pub": "Oljemarkedet 1991",
-        "pubEn": "Oil markets 1991",
-        "url": "https://www.dallasfed.org/~/media/documents/research/swe/1991/swe9102a.pdf"
       }
     ]
   }

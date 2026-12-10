@@ -63,7 +63,7 @@ const SHALE_PERSIST = 0.8;
 const opecShare = (p) => Math.min(0.9, Math.max(0, Math.min(0.7, Math.max(0.3, 0.3 + (70 - p) * (0.4 / 12))) + K.opecShift)); // 30 % at ≥ $70 → 70 % at ≤ $58
 const GAS_C = 0.006;       // TTF falls 0.6 % of its level per bcm/yr of extra LNG (10 bcm ≈ 1.7 % of LNG trade → ≈ 6 %)
 const OIL_LINK = 0.125 * 0.3 * 3.412 / EURUSD; // €/MWh per $/bbl
-const K = { shale: SHALE_K, link: OIL_LINK, coef: 1, opecShift: 0 }; // mutable for sensitivities and the parameter simulation
+const K = { shale: SHALE_K, link: OIL_LINK, coef: 1, opecShift: 0, coefPath: null, gasC: null }; // mutable for sensitivities and the parameter simulation
 
 // Exogenous volumes for full peace (mb/d and bcm/yr), each with its basis in the analysis.
 const FULL = {
@@ -99,7 +99,7 @@ function oilDelta(sq, sc, opts = {}) {
     const opec = -share * gross[i] + (opts.opecExtra ? opts.opecExtra[i] : 0);
     const net = gross[i] + sc.oil.restock[i] + sc.oil.recon[i] + opec + shale;
     S = DECAY * S + net;
-    const vol = -OIL_C * K.coef * sq[i] * S * (opts.coefScale || 1);
+    const vol = -(K.coefPath ? K.coefPath[i] : OIL_C * K.coef) * sq[i] * S * (opts.coefScale || 1);
     const tot = sc.oilPrem[i] + sc.oilFrt[i] + vol;
     rows.opec.push(r2(opec)); rows.shale.push(r2(shale)); rows.net.push(r2(net)); rows.S.push(r2(S)); rows.vol.push(r1(vol)); rows.tot.push(r1(sc.oilPrem[i] + sc.oilFrt[i] + r1(vol)));
     prevGap = tot; prevOpec = opec;
@@ -110,7 +110,7 @@ function oilDelta(sq, sc, opts = {}) {
 function gasDelta(sqG, sc, dBrent, extra = {}) {
   const vols = { ...sc.gas, ...extra };
   const net = Y.map((_, i) => sum(Object.values(vols).map((a) => a[i])));
-  const vol = net.map((n, i) => r1(-GAS_C * sqG[i] * n));
+  const vol = net.map((n, i) => r1(-(K.gasC ?? GAS_C) * sqG[i] * n));
   const link = dBrent.map((d) => r1(d * K.link));
   const tot = Y.map((_, i) => r1(sc.gasPrem[i] + vol[i] + link[i]));
   return { net, vol, link, prem: sc.gasPrem, tot };
@@ -165,7 +165,7 @@ function variant(mod) {
   return { oil: r1(avg4(path(sqO, od.tot))), gas: r1(avg4(path(sqG, gd.tot))) };
 }
 const tornado = [
-  ['Iran ramp ±0.5 mb/d', variant((s) => { s.oil.iran = s.oil.iran.map((x) => Math.max(0, x - 0.5)); }), variant((s) => { s.oil.iran = s.oil.iran.map((x, i) => (i ? Math.min(IRAN_CAP, x + 0.5) : x)); })],
+  ['Iran ramp −0.5 / +0.35 mb/d (cap)', variant((s) => { s.oil.iran = s.oil.iran.map((x) => Math.max(0, x - 0.5)); }), variant((s) => { s.oil.iran = s.oil.iran.map((x, i) => (i ? Math.min(IRAN_CAP, x + 0.5) : x)); })],
   ['OPEC+ offset 30 % / 70 %', variant(() => ({ opecShare: 0.3 })), variant(() => ({ opecShare: 0.7 }))],
   ['Price per mb/d ±33 % (4 % / 8 %)', variant(() => ({ coefScale: 4 / 6 })), variant(() => ({ coefScale: 8 / 6 }))],
   ['Premium removal 0 / 2× ', variant((s) => { s.oilPrem = s.oilPrem.map(() => 0); s.gasPrem = s.gasPrem.map(() => 0); }), variant((s) => { s.oilPrem = s.oilPrem.map((x) => 2 * x); s.gasPrem = s.gasPrem.map((x) => 2 * x); })],
@@ -281,10 +281,6 @@ const eo = oilDelta(sqO, EARLY); const early = { oil: path(sqO, eo.tot), gas: pa
 const withK = (k, fn) => { const old = { ...K }; Object.assign(K, k); const r = fn(); Object.assign(K, old); return r; };
 tornado.push({ name: 'Shale response 2014–16 / 2020 calibration', lo: variant(() => ({})), hi: withK({ shale: 0.045 }, () => variant(() => ({}))) });
 tornado.push({ name: 'Oil-to-gas pass-through 15 % / 45 %', lo: withK({ link: OIL_LINK / 2 }, () => variant(() => ({}))), hi: withK({ link: OIL_LINK * 1.5 }, () => variant(() => ({}))) });
-// (f) market-implied cross-check of the oil coefficient: the curve falls from the 2026 average ($94 real) to Cal-27 ($80.1 real)
-// while the IEA expects a 3.8 mb/d surplus, of which ≈ 1 mb/d goes into refilling stocks at decade lows.
-const implied = { drop: r1(94 - oilAnchors.find((a) => a.y === 2027 && a.id === 'curve').real), mbd: 2.8 };
-implied.perMbd = r1(implied.drop / implied.mbd); implied.pct = r1(100 * implied.perMbd / 80);
 
 // ---------------------------------------------------------------------------------------------------------------
 // 7. Valuation extras (v4): year-by-year NOK deltas, low-gas market path, permanent post-2035 peace effect
@@ -361,8 +357,55 @@ const probs = { pME, pUA, joint: PROBS.full, indep: r2(pME * pUA), phi: r2((PROB
 const costScale = Object.fromEntries([2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034].map((y) => [y, [0.995, 0.98, 0.98, 0.98, 0.98, 0.985, 0.99, 0.995][y - 2027]]));
 val.peaceCost = NOK(shelf({ pricePath: decks.peace, costScale }));
 val.baselineAlt = { gasLowSame: val.baselineGasLow };
+// value of the weak corner when the status quo is NOT re-solved (surprise view)
+{ const F = drawFull(LOWP); const r = withAll({ coef: LOWP.coef, opecShift: LOWP.opecShift, shale: LOWP.shale, link: OIL_LINK * LOWP.link }, () => { const od = oilDelta(sqO, F); return { o: path(sqO, od.tot), g: path(sqG, gasDelta(sqG, F, od.tot).tot) }; });
+  combo.low.valueSurprise = NOK(shelf({ pricePath: deck(r.o, r.g, LR.oil.base.map((v, i) => r1(v + gapHalve(r.o[4] - bO[4])[i])), LR.gas.base.map((v, i) => r1(v + gapHalve(r.g[4] - bG[4])[i]))) })); }
 
-const out = { full, combo, mBuild, probs, IRAN_CAP, RHO_CRISIS, Y, grid, premSens, gasLow, early, implied, GAS26, usdDefl, eurDefl, EURUSD, MWH_PER_BOE, OIL_C, DECAY, SHALE_K, GAS_C, OIL_LINK: r2(OIL_LINK * 1000) / 1000, cal27: r1(cal27),
+// ---------------------------------------------------------------------------------------------------------------
+// 9. v6: gas path shapes, OPEC+ price floor, coefficient variants, value decomposition
+// (a) gas market-path shapes (level AND shape), each run through the tree and the valuation
+const gasShapes = [
+  ['central', 'Central: Cal-28 ≈ Cal-27 × 0.70, then LNG-wave glide', bG],
+  ['front', 'Front-loaded fall (LNG wave arrives early)', [bG[0], 38, 28, 24, 22]],
+  ['slow', 'Slow fall (LNG wave delayed, Qatar late)', [bG[0], 47, 42, 36, 30]],
+  ['cal27', 'Cal-27 from a straight line Jan→Dec (€72.1 nominal)', [Math.round(72.1 / eurDefl[2027]), ...bG.slice(1)]],
+  ['low', 'Low level (older ECB / National Budget anchors)', bGlow],
+].map(([k, name, g]) => { const S = solve(undefined, g); const a = avgPeace(S);
+  const mDeck = deck(bO, g, LR.oil.base, lrBase(g[4], 17)); const pDeck = peaceDeckOf(S, bO, g);
+  return { k, name, m: g, ...a, vM: NOK(shelf({ pricePath: mDeck })), vP: NOK(shelf({ pricePath: pDeck })) }; });
+gasShapes.forEach((x) => { x.vChg = r1((x.vP / x.vM - 1) * 100); });
+// (b) OPEC+ defends a floor of $68 (real) under peace – the breakeven argument made binding
+const FLOOR = 68;
+const floorO = peaceO.map((v) => Math.max(v, FLOOR));
+const floorG = path(sqG, gasDelta(sqG, FULL, floorO.map((v, i) => r1(v - sqO[i]))).tot);
+const floorDeck = deck(floorO, floorG, LR.oil.base.map((v, i) => r1(v + gapHalve(floorO[4] - bO[4])[i])), LR.gas.base.map((v, i) => r1(v + gapHalve(floorG[4] - bG[4])[i])));
+const floorCase = { o: floorO, g: floorG, dOil: r1(avg4(floorO) - avg4(bO)), dGas: r1(avg4(floorG) - avg4(bG)), value: NOK(shelf({ pricePath: floorDeck })) };
+// (c) oil and gas coefficient variants, fully re-solved and valued
+const coefVariants = [
+  ['oil6', 'Oil 6 % (central: short-run elasticities, years 1–2 of the new barrels)', {}],
+  ['oil45', 'Oil 4.5 % in all years', { coef: 0.75 }],
+  ['oil3', 'Oil 3 % in all years (medium-run demand elasticity 0.26)', { coef: 0.5 }],
+  ['oilH', 'Oil by horizon: 6 % in 2027–28, 5 % in 2029, 4 % in 2030–31', { coefPath: [0.06, 0.06, 0.05, 0.04, 0.04] }],
+  ['gas04', 'Gas 0.4 % per bcm', { gasC: 0.004 }],
+].map(([k, name, kk]) => withAll(kk, () => { const S = solve(); const a = avgPeace(S); return { k, name, ...a, value: NOK(shelf({ pricePath: peaceDeckOf(S) })) }; }));
+// (d) why the shelf is worth 1,462 here and 1,270 at the site defaults: swap the deck in segments
+const YS = Array.from({ length: 2070 - 2026 + 1 }, (_, i) => 2026 + i);
+const defA = { ...V.DEFAULTS };
+const defDeck = { brent: Object.fromEntries(YS.map((y) => [y, defA.brent])), gasEur: Object.fromEntries(YS.map((y) => [y, V.gasEurAt(defA, y)])) };
+const mk = (fromMarket) => ({ brent: Object.fromEntries(YS.map((y) => [y, fromMarket(y) ? (decks.baseline.brent[y] ?? decks.baseline.brent[2035]) : defDeck.brent[y]])), gasEur: Object.fromEntries(YS.map((y) => [y, fromMarket(y) ? (decks.baseline.gasEur[y] ?? decks.baseline.gasEur[2035]) : defDeck.gasEur[y]])) });
+const decomp = [
+  ['Site default deck (flat $65; €35 → $40/boe in 2050)', NOK(shelf({ pricePath: defDeck }))],
+  ['+ market prices 2026–27', NOK(shelf({ pricePath: mk((y) => y <= 2027) }))],
+  ['+ market prices 2028–31', NOK(shelf({ pricePath: mk((y) => y <= 2031) }))],
+  ['+ glide 2032–35', NOK(shelf({ pricePath: mk((y) => y <= 2035) }))],
+  ['+ end-state after 2035 ($75, €17) = market path', NOK(shelf({ pricePath: mk(() => true) }))],
+].map(([name, v], i, a) => ({ name, v }));
+decomp.forEach((d, i) => { d.step = i ? decomp[i].v - decomp[i - 1].v : null; });
+// (e) long-run convergence: price gap needed to clear the 2031 net extra supply with long-run elasticities
+const net31 = D.full.oil.net[4];
+const lrGap = { net31, pctSupply: r2(net31 / 104 * 100), elas: 0.26 + 0.25, gapPct: r1(net31 / 104 * 100 / 0.51), gapUsd: r1(net31 / 104 / 0.51 * 75) };
+
+const out = { gasShapes, floorCase, FLOOR, coefVariants, decomp, lrGap, full, combo, mBuild, probs, IRAN_CAP, RHO_CRISIS, Y, grid, premSens, gasLow, early, GAS26, usdDefl, eurDefl, EURUSD, MWH_PER_BOE, OIL_C, DECAY, SHALE_K, GAS_C, OIL_LINK: r2(OIL_LINK * 1000) / 1000, cal27: r1(cal27),
   oilAnchors, gasAnchors, B, bO, bG, sqO, sqG, peaceO, peaceG, wO, wG, PROB, ESC, FULL, D, scenPaths, premCheck, noConflict,
   caseO, caseG, slipO, slipG, tornado, central, sigB, sigG, rho, WITHIN, MCpeace: { oil: MCpeace.oil, gas: MCpeace.gas }, MCall: { oil: MCall.oil, gas: MCall.gas },
   priceWarPct, firmPct, LY, LR, decks, val };
@@ -379,5 +422,5 @@ console.log('sig', sigB, sigG, 'rho', rho, 'MCpeace', JSON.stringify(MCpeace.oil
 console.log('MCall', JSON.stringify(MCall.oil), JSON.stringify(MCall.gas));
 console.log('LR', JSON.stringify(LR));
 console.log('val', JSON.stringify(val));
-console.log('grid', JSON.stringify(grid)); console.log('premSens', JSON.stringify(premSens)); console.log('gasLow', JSON.stringify(gasLow)); console.log('early', JSON.stringify(early)); console.log('implied', JSON.stringify(implied), 'GAS26', GAS26); console.log('tornado+', JSON.stringify(tornado.slice(-2)));
+console.log('grid', JSON.stringify(grid)); console.log('premSens', JSON.stringify(premSens)); console.log('gasLow', JSON.stringify(gasLow)); console.log('early', JSON.stringify(early)); console.log('GAS26', GAS26); console.log('tornado+', JSON.stringify(tornado.slice(-2)));
 console.log('anchors', JSON.stringify(oilAnchors.map((a) => [a.y, a.nom, a.real])), JSON.stringify(gasAnchors.map((a) => [a.y, a.nom, a.real])));

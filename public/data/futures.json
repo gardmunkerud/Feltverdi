@@ -763,7 +763,7 @@
     }
   },
   "peace": {
-    "version": 5,
+    "version": 6,
     "asOf": "2026-12-10",
     "basis": "real2025",
     "title": {
@@ -1612,6 +1612,10 @@
         "p": 65,
         "rangeVsM": [
           -4.1,
+          -1
+        ],
+        "consistent": [
+          -4.1,
           -2.1
         ],
         "surprise": [
@@ -1628,6 +1632,10 @@
         "sq": 34.4,
         "p": 31.1,
         "rangeVsM": [
+          -3,
+          -1
+        ],
+        "consistent": [
           -3,
           -1.6
         ],
@@ -1650,8 +1658,223 @@
         "comboLow": 1446
       },
       "note": {
-        "nb": "Spenn: P10–P90 fra 2 000 trekninger der alle skjønnsparametre (volumer, OPEC+, skifer, priskoeffisient, premie, gjennomslag og sannsynligheter) trekkes samtidig og status quo løses på nytt. «Overraskelse»: markedet har sentrale parametre, virkeligheten trekker andre. Hvis alt går mot svak effekt samtidig (stram OPEC+, treg Iran, lav koeffisient), havner Brent med fred 0,8 dollar mot markedet – fortegnet kan snu, men bare i 0,5 % av trekningene.",
-        "en": "Range: P10–P90 from 2,000 draws in which every judgement parameter (volumes, OPEC+, shale, price coefficient, premium, pass-through and probabilities) is drawn at once and the status quo is re-solved. \"Surprise\": the market holds the central parameters while reality draws different ones. If everything goes towards a weak effect at once (firm OPEC+, slow Iran, low coefficient), peace Brent ends +$0.8 against the market – the sign can flip, but only in 0.5 % of draws."
+        "nb": "Spenn: P10–P90 fra 2 000 trekninger der alle skjønnsparametre (volumer, OPEC+, skifer, priskoeffisient, premie, gjennomslag og sannsynligheter) trekkes samtidig, mens markedet beholder det sentrale synet («overraskelse»). Fortegnet kan snu: hvis alt går mot svak effekt (stram OPEC+, treg Iran, lav koeffisient), havner Brent med fred 0,8 dollar over markedet; det skjer i 0,5 % av trekningene. Løses status quo på nytt i hver trekning, ligger fred alltid under markedet – men det følger av konstruksjonen og er bare en nedre grense for usikkerheten.",
+        "en": "Range: P10–P90 from 2,000 draws in which every judgement parameter (volumes, OPEC+, shale, price coefficient, premium, pass-through and probabilities) is drawn at once while the market keeps the central view (\"surprise\"). The sign can flip: if everything goes towards a weak effect (firm OPEC+, slow Iran, low coefficient), peace Brent ends $0.8 above the market; this happens in 0.5 % of draws. If the status quo is re-solved in every draw, peace is always below the market – but that follows from the construction and is only a lower bound on the uncertainty."
+      }
+    },
+    "alt": {
+      "gasShapes": [
+        {
+          "k": "central",
+          "name": "Central: Cal-28 ≈ Cal-27 × 0.70, then LNG-wave glide",
+          "m": [
+            65,
+            45,
+            35,
+            29,
+            25
+          ],
+          "oil": 65,
+          "gas": 31.1,
+          "dOil": -3.4,
+          "dGas": -2.4,
+          "sqGapOil": 1.8,
+          "sqGapGas": 0.9,
+          "vM": 1462,
+          "vP": 1403,
+          "vChg": -4
+        },
+        {
+          "k": "front",
+          "name": "Front-loaded fall (LNG wave arrives early)",
+          "m": [
+            65,
+            38,
+            28,
+            24,
+            22
+          ],
+          "oil": 65,
+          "gas": 25.8,
+          "dOil": -3.4,
+          "dGas": -2.2,
+          "sqGapOil": 1.8,
+          "sqGapGas": 0.8,
+          "vM": 1398,
+          "vP": 1341,
+          "vChg": -4.1
+        },
+        {
+          "k": "slow",
+          "name": "Slow fall (LNG wave delayed, Qatar late)",
+          "m": [
+            65,
+            47,
+            42,
+            36,
+            30
+          ],
+          "oil": 65,
+          "gas": 36.2,
+          "dOil": -3.4,
+          "dGas": -2.6,
+          "sqGapOil": 1.8,
+          "sqGapGas": 1,
+          "vM": 1524,
+          "vP": 1463,
+          "vChg": -4
+        },
+        {
+          "k": "cal27",
+          "name": "Cal-27 from a straight line Jan→Dec (€72.1 nominal)",
+          "m": [
+            69,
+            45,
+            35,
+            29,
+            25
+          ],
+          "oil": 65,
+          "gas": 31.1,
+          "dOil": -3.4,
+          "dGas": -2.4,
+          "sqGapOil": 1.8,
+          "sqGapGas": 0.9,
+          "vM": 1476,
+          "vP": 1417,
+          "vChg": -4
+        },
+        {
+          "k": "low",
+          "name": "Low level (older ECB / National Budget anchors)",
+          "m": [
+            65,
+            27,
+            25,
+            23,
+            21
+          ],
+          "oil": 65,
+          "gas": 21.9,
+          "dOil": -3.4,
+          "dGas": -2.1,
+          "sqGapOil": 1.8,
+          "sqGapGas": 0.7,
+          "vM": 1350,
+          "vP": 1293,
+          "vChg": -4.2
+        }
+      ],
+      "floor": {
+        "o": [
+          76,
+          68,
+          68,
+          68,
+          68
+        ],
+        "g": [
+          61.6,
+          42.4,
+          32.5,
+          27.3,
+          23.5
+        ],
+        "dOil": -0.4,
+        "dGas": -2.1,
+        "value": 1421,
+        "level": 68
+      },
+      "coef": [
+        {
+          "k": "oil6",
+          "name": "Oil 6 % (central: short-run elasticities, years 1–2 of the new barrels)",
+          "oil": 65,
+          "gas": 31.1,
+          "dOil": -3.4,
+          "dGas": -2.4,
+          "sqGapOil": 1.8,
+          "sqGapGas": 0.9,
+          "value": 1403
+        },
+        {
+          "k": "oil45",
+          "name": "Oil 4.5 % in all years",
+          "oil": 65.4,
+          "gas": 31.1,
+          "dOil": -3,
+          "dGas": -2.4,
+          "sqGapOil": 1.3,
+          "sqGapGas": 0.8,
+          "value": 1405
+        },
+        {
+          "k": "oil3",
+          "name": "Oil 3 % in all years (medium-run demand elasticity 0.26)",
+          "oil": 66,
+          "gas": 31.2,
+          "dOil": -2.4,
+          "dGas": -2.3,
+          "sqGapOil": 0.9,
+          "sqGapGas": 0.8,
+          "value": 1409
+        },
+        {
+          "k": "oilH",
+          "name": "Oil by horizon: 6 % in 2027–28, 5 % in 2029, 4 % in 2030–31",
+          "oil": 65.4,
+          "gas": 31.2,
+          "dOil": -3,
+          "dGas": -2.3,
+          "sqGapOil": 1.3,
+          "sqGapGas": 0.9,
+          "value": 1405
+        },
+        {
+          "k": "gas04",
+          "name": "Gas 0.4 % per bcm",
+          "oil": 65,
+          "gas": 31.5,
+          "dOil": -3.4,
+          "dGas": -2,
+          "sqGapOil": 1.8,
+          "sqGapGas": 0.6,
+          "value": 1407
+        }
+      ],
+      "decomp": [
+        {
+          "name": "Site default deck (flat $65; €35 → $40/boe in 2050)",
+          "v": 1270,
+          "step": null
+        },
+        {
+          "name": "+ market prices 2026–27",
+          "v": 1519,
+          "step": 249
+        },
+        {
+          "name": "+ market prices 2028–31",
+          "v": 1546,
+          "step": 27
+        },
+        {
+          "name": "+ glide 2032–35",
+          "v": 1499,
+          "step": -47
+        },
+        {
+          "name": "+ end-state after 2035 ($75, €17) = market path",
+          "v": 1462,
+          "step": -37
+        }
+      ],
+      "lrGap": {
+        "net31": 0.47,
+        "pctSupply": 0.45,
+        "elas": 0.51,
+        "gapPct": 0.9,
+        "gapUsd": 0.7
       }
     },
     "mBuild": [
@@ -1740,7 +1963,8 @@
           28.6,
           24.6
         ],
-        "value": 1446
+        "value": 1446,
+        "valueSurprise": 1461
       },
       "high": {
         "oil": 60.4,
@@ -1915,12 +2139,6 @@
         "dGas": -2.1,
         "sqGapOil": 1.8,
         "sqGapGas": 0.7
-      },
-      "implied": {
-        "drop": 13.9,
-        "mbd": 2.8,
-        "perMbd": 5,
-        "pct": 6.3
       },
       "note": {
         "nb": "Med andre sannsynligheter: fred senker Brent med 2,8–4,3 dollar og TTF med 1,9–3,2 euro mot markedet (snitt 2028–31) i hele rutenettet. Markedsbanen er en blanding av prognoser og terminpriser med risikopremie, ikke en ren forventning; flyttes den ±3 dollar og ±5 euro, endres fredseffekten med høyst 0,5 dollar og 0,2 euro.",
@@ -2392,8 +2610,7 @@
     "tornado": [
       {
         "name": {
-          "nb": "Iran-økning ±0,5 mill. fat/dag",
-          "en": "Iran ramp ±0.5 mb/d"
+          "en": "Iran ramp −0.5 / +0.35 mb/d (cap)"
         },
         "lo": {
           "oil": 66.4,
@@ -3050,8 +3267,8 @@
         "en": "Combined range: with every parameter towards a strong effect the peace value is NOK 1,332 bn (-8.9 %); towards a weak effect NOK 1,446 bn (-1.1 %)."
       },
       {
-        "nb": "Hvorfor 1 462 og ikke sidens standard 1 270 mrd.: standarden bruker flat Brent 65 dollar og gass 35 euro som faller mot 40 dollar per fat o.e. i 2050; her brukes markedsbanen år for år, med høyere priser i 2026–28.",
-        "en": "Why NOK 1,462 bn and not the site default of NOK 1,270 bn: the default uses a flat $65 Brent and €35 gas falling to $40/boe by 2050; here the market path is used year by year, with higher prices in 2026–28."
+        "nb": "Hvorfor 1 462 og ikke sidens standard 1 270 mrd.: markedsprisene i 2026–27 legger til 249 mrd., 2028–31 27 mrd.; glidningen 2032–35 trekker fra 47 mrd. og sluttnivået etter 2035 (75 dollar, 17 euro) 37 mrd.",
+        "en": "Why NOK 1,462 bn and not the site default of NOK 1,270 bn: market prices in 2026–27 add NOK 249 bn and 2028–31 NOK 27 bn; the 2032–35 glide takes away NOK 47 bn and the end-state after 2035 ($75, €17) NOK 37 bn."
       }
     ],
     "risks": [

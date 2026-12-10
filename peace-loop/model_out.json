@@ -1,4 +1,217 @@
 {
+ "gasShapes": [
+  {
+   "k": "central",
+   "name": "Central: Cal-28 ≈ Cal-27 × 0.70, then LNG-wave glide",
+   "m": [
+    65,
+    45,
+    35,
+    29,
+    25
+   ],
+   "oil": 65,
+   "gas": 31.1,
+   "dOil": -3.4,
+   "dGas": -2.4,
+   "sqGapOil": 1.8,
+   "sqGapGas": 0.9,
+   "vM": 1462,
+   "vP": 1403,
+   "vChg": -4
+  },
+  {
+   "k": "front",
+   "name": "Front-loaded fall (LNG wave arrives early)",
+   "m": [
+    65,
+    38,
+    28,
+    24,
+    22
+   ],
+   "oil": 65,
+   "gas": 25.8,
+   "dOil": -3.4,
+   "dGas": -2.2,
+   "sqGapOil": 1.8,
+   "sqGapGas": 0.8,
+   "vM": 1398,
+   "vP": 1341,
+   "vChg": -4.1
+  },
+  {
+   "k": "slow",
+   "name": "Slow fall (LNG wave delayed, Qatar late)",
+   "m": [
+    65,
+    47,
+    42,
+    36,
+    30
+   ],
+   "oil": 65,
+   "gas": 36.2,
+   "dOil": -3.4,
+   "dGas": -2.6,
+   "sqGapOil": 1.8,
+   "sqGapGas": 1,
+   "vM": 1524,
+   "vP": 1463,
+   "vChg": -4
+  },
+  {
+   "k": "cal27",
+   "name": "Cal-27 from a straight line Jan→Dec (€72.1 nominal)",
+   "m": [
+    69,
+    45,
+    35,
+    29,
+    25
+   ],
+   "oil": 65,
+   "gas": 31.1,
+   "dOil": -3.4,
+   "dGas": -2.4,
+   "sqGapOil": 1.8,
+   "sqGapGas": 0.9,
+   "vM": 1476,
+   "vP": 1417,
+   "vChg": -4
+  },
+  {
+   "k": "low",
+   "name": "Low level (older ECB / National Budget anchors)",
+   "m": [
+    65,
+    27,
+    25,
+    23,
+    21
+   ],
+   "oil": 65,
+   "gas": 21.9,
+   "dOil": -3.4,
+   "dGas": -2.1,
+   "sqGapOil": 1.8,
+   "sqGapGas": 0.7,
+   "vM": 1350,
+   "vP": 1293,
+   "vChg": -4.2
+  }
+ ],
+ "floorCase": {
+  "o": [
+   76,
+   68,
+   68,
+   68,
+   68
+  ],
+  "g": [
+   61.6,
+   42.4,
+   32.5,
+   27.3,
+   23.5
+  ],
+  "dOil": -0.4,
+  "dGas": -2.1,
+  "value": 1421
+ },
+ "FLOOR": 68,
+ "coefVariants": [
+  {
+   "k": "oil6",
+   "name": "Oil 6 % (central: short-run elasticities, years 1–2 of the new barrels)",
+   "oil": 65,
+   "gas": 31.1,
+   "dOil": -3.4,
+   "dGas": -2.4,
+   "sqGapOil": 1.8,
+   "sqGapGas": 0.9,
+   "value": 1403
+  },
+  {
+   "k": "oil45",
+   "name": "Oil 4.5 % in all years",
+   "oil": 65.4,
+   "gas": 31.1,
+   "dOil": -3,
+   "dGas": -2.4,
+   "sqGapOil": 1.3,
+   "sqGapGas": 0.8,
+   "value": 1405
+  },
+  {
+   "k": "oil3",
+   "name": "Oil 3 % in all years (medium-run demand elasticity 0.26)",
+   "oil": 66,
+   "gas": 31.2,
+   "dOil": -2.4,
+   "dGas": -2.3,
+   "sqGapOil": 0.9,
+   "sqGapGas": 0.8,
+   "value": 1409
+  },
+  {
+   "k": "oilH",
+   "name": "Oil by horizon: 6 % in 2027–28, 5 % in 2029, 4 % in 2030–31",
+   "oil": 65.4,
+   "gas": 31.2,
+   "dOil": -3,
+   "dGas": -2.3,
+   "sqGapOil": 1.3,
+   "sqGapGas": 0.9,
+   "value": 1405
+  },
+  {
+   "k": "gas04",
+   "name": "Gas 0.4 % per bcm",
+   "oil": 65,
+   "gas": 31.5,
+   "dOil": -3.4,
+   "dGas": -2,
+   "sqGapOil": 1.8,
+   "sqGapGas": 0.6,
+   "value": 1407
+  }
+ ],
+ "decomp": [
+  {
+   "name": "Site default deck (flat $65; €35 → $40/boe in 2050)",
+   "v": 1270,
+   "step": null
+  },
+  {
+   "name": "+ market prices 2026–27",
+   "v": 1519,
+   "step": 249
+  },
+  {
+   "name": "+ market prices 2028–31",
+   "v": 1546,
+   "step": 27
+  },
+  {
+   "name": "+ glide 2032–35",
+   "v": 1499,
+   "step": -47
+  },
+  {
+   "name": "+ end-state after 2035 ($75, €17) = market path",
+   "v": 1462,
+   "step": -37
+  }
+ ],
+ "lrGap": {
+  "net31": 0.47,
+  "pctSupply": 0.45,
+  "elas": 0.51,
+  "gapPct": 0.9,
+  "gapUsd": 0.7
+ },
  "full": {
   "n": 2000,
   "dOil": {
@@ -60,7 +273,8 @@
     28.6,
     24.6
    ],
-   "value": 1446
+   "value": 1446,
+   "valueSurprise": 1461
   },
   "high": {
    "oil": 60.4,
@@ -315,12 +529,6 @@
    27,
    23.2
   ]
- },
- "implied": {
-  "drop": 13.9,
-  "mbd": 2.8,
-  "perMbd": 5,
-  "pct": 6.3
  },
  "GAS26": 55,
  "usdDefl": {
@@ -1081,7 +1289,7 @@
  ],
  "tornado": [
   {
-   "name": "Iran ramp ±0.5 mb/d",
+   "name": "Iran ramp −0.5 / +0.35 mb/d (cap)",
    "lo": {
     "oil": 66.4,
     "gas": 31.3

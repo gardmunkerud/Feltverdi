@@ -1455,7 +1455,7 @@
       </div>
       <p class="muted small">${esc(peaceL(P.bands))}</p>
       <h3 class="peace-h3 section-gap">${en ? 'Where we start (December 2026)' : 'Utgangspunktet (desember 2026)'}</h3>${pts('start')}
-      <p class="muted small section-gap">${en ? 'Sources' : 'Kilder'}: ${P.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(en && x.orgEn ? x.orgEn : x.org)} – ${esc(en && x.pubEn ? x.pubEn : x.pub)}</a>${x.got ? ` (${en ? 'retrieved' : 'hentet'} ${esc(x.got)})` : ''}`).join(' · ')}. ${en ? 'Market path and scenarios are Feltverdi\'s own estimates built on these sources; not investment advice.' : 'Markedsbane og scenarioer er Feltverdis egne anslag bygget på disse kildene; ikke investeringsråd.'} ${en ? 'Updated' : 'Oppdatert'} ${esc(P.asOf)} · v${P.version}.</p>
+      <p class="muted small section-gap">${en ? 'Sources' : 'Kilder'}: ${P.sources.filter((x) => x.page !== false).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(en && x.orgEn ? x.orgEn : x.org)} – ${esc(en && x.pubEn ? x.pubEn : x.pub)}</a>${x.got ? ` (${en ? 'retrieved' : 'hentet'} ${esc(x.got)})` : ''}`).join(' · ')}. ${en ? 'Market path and scenarios are Feltverdi\'s own estimates built on these sources; not investment advice.' : 'Markedsbane og scenarioer er Feltverdis egne anslag bygget på disse kildene; ikke investeringsråd.'} ${en ? 'Updated' : 'Oppdatert'} ${esc(P.asOf)} · v${P.version}.</p>
     </div>`;
   }
   function drawPeaceCharts(P) {

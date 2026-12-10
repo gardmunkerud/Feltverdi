@@ -3359,7 +3359,8 @@
         "pub": "Energy Survey, 1. kv. 2026",
         "pubEn": "Energy Survey, Q1 2026",
         "url": "https://www.dallasfed.org/research/surveys/des/2026/2601",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "The National",
@@ -3373,27 +3374,31 @@
         "pub": "Arctic LNG 2 til Kina (aug. 2026)",
         "pubEn": "Arctic LNG 2 to China (Aug 2026)",
         "url": "https://www.spglobal.com/energy/en/news-research/latest-news/lng/082826-russian-lng-gains-traction-in-china-as-arctic-lng-2-deliveries-increase",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "EIA",
         "pub": "Iran etter sanksjonslettelsene (2016)",
         "pubEn": "Iran after sanctions relief (2016)",
         "url": "https://www.eia.gov/todayinenergy/detail.php?id=24592",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "Caldara, Cavallo, Iacoviello",
         "pub": "Oil price elasticities (JME 2019)",
         "url": "https://doi.org/10.1016/j.jmoneco.2018.08.004",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "Rystad Energy",
         "pub": "Russisk oljeproduksjon",
         "pubEn": "Russian crude production",
         "url": "https://www.rystadenergy.com/news/russia-crude-production-constraint",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "Goldman Sachs",
@@ -3414,26 +3419,30 @@
         "pub": "Fredsavtale og oljemarkedet",
         "pubEn": "A peace deal and oil markets",
         "url": "https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/121625-factbox-what-a-russia-ukraine-peace-deal-could-mean-for-oil-markets",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "OGJ",
         "pub": "OPEC+ utsetter 2027-kvotene",
         "pubEn": "OPEC+ defers 2027 quotas",
         "url": "https://www.ogj.com/general-interest/economics-markets/news/55421942/opec-defers-2027-output-decision-amid-production-capacity-disputes",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "Kilian & Murphy",
         "pub": "The role of inventories and speculative trading (JAE 2014)",
         "url": "https://doi.org/10.1002/jae.2322",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "IGU",
         "pub": "World LNG Report 2020",
         "url": "https://www.igu.org/resources/2020-world-lng-report/",
-        "got": "2026-12-10"
+        "got": "2026-12-10",
+        "page": false
       },
       {
         "org": "Energy Institute",

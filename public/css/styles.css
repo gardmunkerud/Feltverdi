@@ -845,3 +845,20 @@ i.mk.term-mark { width: 10px; height: 10px; }
 @media (max-width: 900px) { .duc-hub-tbl .duc-role { display: none; } }
 @media (max-width: 560px) { .duc-hub-tbl .col-1p, .duc-hub-tbl .col-dec, .duc-hub-tbl .col-liq { display: none; } .duc-chart { height: 280px; } }
 .duc-hub-tbl .tag { white-space: nowrap; }
+
+/* Peace Scenario card (Futures) */
+.peace-card .peace-lead { margin: 4px 0 14px; line-height: 1.55; max-width: 900px; }
+.peace-kpis { margin-top: 4px; }
+.peace-h3 { font-size: 15px; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.01em; }
+.peace-chart { height: 260px; margin-bottom: 10px; }
+.peace-tbl tr.peace-row td { background: color-mix(in srgb, #1f9d55 9%, transparent); }
+.peace-tbl tr.peace-diff td { font-size: 13px; }
+.peace-drv td.small { font-size: 13px; }
+@media (max-width: 767px) {
+  .peace-chart { height: 230px; }
+  /* driver tables as stacked rows on phones: name + effect on one line, the explanation below */
+  .peace-drv thead { display: none; }
+  .peace-drv tr { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .peace-drv td { border: 0 !important; padding: 0 !important; }
+  .peace-drv td.small { grid-column: 1 / -1; grid-row: 2; }
+}

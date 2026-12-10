@@ -1165,6 +1165,7 @@
       ...['iea-steps'].map((id) => ({ name: label(byId(oil, id)), brent: at(byId(oil, id), 2035), gasE: gasEurOf(gasBoe(byId(gas, id), 2035)), y: 2035 })),
       { name: label(ecbO), brent: at(ecbO, 2028), gasE: at(ecbG, 2028), y: 2028 },
       { name: label(byId(oil, 'nb')), brent: at(byId(oil, 'nb'), 2028), gasE: gasEurOf(gasBoe(nbG, 2028)), y: 2028 },
+      ...(F.peace ? [peaceCase(F.peace)] : []),
     ].map((c) => ({ ...c, gasE: gasEurOf(Math.round(gasUsd(c.gasE))), npv: shelf(c.brent, gasEurOf(Math.round(gasUsd(c.gasE)))) }));
     const nowNpv = [...state.vals.values()].reduce((s, v) => s + v.npv, 0);
     const inUse = (c) => !state.a.gasDecline && Math.abs(state.a.brent - c.brent) < 0.01 && Math.abs(gasUsd(state.a.gasEur) - gasUsd(c.gasE)) < 0.5;
@@ -1235,6 +1236,7 @@
       <div class="card section-gap">${priceHead('futGasHist', t('futGasSub', nf(eurusd, 2)))}<div class="chart-box fut-price fut-price-gas"><canvas id="c-fut-gas"></canvas></div>
         <ul class="fut-points">${histPoint('g', 'futHistGas')}${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2050)))}${gasScen()}</ul></div>
       <p class="muted small">${t('futPoints')} ${t('futHistNote', FUT.real, H && H.ytd ? H.ytd.months : 0, !!state.prices)}</p>
+      ${F.peace ? peaceCard(F.peace) : ''}
       <div class="card section-gap">
         <div class="card-head"><h2>${t('futValue')}</h2><span class="muted">${t('futValueSub')}</span></div>
         <div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColScen')}</th><th class="r">${t('futColOilP')}</th><th class="r">${t('futColGasP')}</th><th class="r">${t('futColShelf')}</th><th class="r">${t('futColVsNow')}</th><th></th></tr></thead><tbody>
@@ -1362,6 +1364,7 @@
       store.set('a', state.a); recompute(); applyChrome(); route({ keepScroll: true });
     }));
 
+    if (F.peace) drawPeaceCharts(F.peace);
     drawDemandChart(F.demand);
     if (E) drawEnergyChart(E);
     if (F.energyOutlook) drawEnergyOutlook(F.energyOutlook, E);
@@ -1389,6 +1392,74 @@
   const energyColors = () => ({ coal: '#5b5f66', oil: COLORS.oil, gas: COLORS.gas, nuclear: '#8b6fc9', hydro: '#2a9d8f', wind: '#7cc8a0', solar: '#f2c14e', bio: '#9bbf4c', otherRen: '#4f8f5b' });
   const energyTotal = (y) => ENERGY_KEYS.reduce((s, k) => s + (y[k] || 0), 0);
   const energyFossil = (y) => (y.coal || 0) + (y.oil || 0) + (y.gas || 0);
+  // ---- Peace Scenario (futures.json → peace): baseline vs a ceasefire in Ukraine and the Middle East by end-2027 ----
+  const peaceL = (x) => (x ? x[state.lang] || x.nb : '');
+  const peaceAt = (pts, y) => { const p = (pts || []).find((q) => q[0] === y); return p ? p[1] : null; };
+  const peaceAvg = (pts, y0, y1) => { const v = (pts || []).filter((p) => p[0] >= y0 && p[0] <= y1).map((p) => p[1]); return v.reduce((a, b) => a + b, 0) / v.length; };
+  function peaceCase(P) {
+    // A flat real price equal to the peace path's 2028–2031 average (after the ceasefire), for the shelf-value table.
+    return { name: peaceL(P.title) + (state.lang === 'en' ? ' – average after the ceasefire' : ' – snitt etter våpenhvilen'), brent: Math.round(peaceAvg(P.oil.peace, 2028, 2031)), gasE: peaceAvg(P.gas.peace, 2028, 2031), y: '2028–31', peace: true };
+  }
+  function peaceCard(P) {
+    const en = state.lang === 'en';
+    const yrs = P.years.filter((y) => y >= 2027);
+    const row = (lbl, pts, f, cls = '') => `<tr class="${cls}"><td>${lbl}</td>${yrs.map((y) => { const v = peaceAt(pts, y); return `<td class="r">${v == null ? '' : f(v)}</td>`; }).join('')}</tr>`;
+    const diff = (a, b, f) => `<tr class="peace-diff"><td>${en ? 'Difference' : 'Forskjell'}</td>${yrs.map((y) => { const d = peaceAt(b, y) - peaceAt(a, y); return `<td class="r ${d < 0 ? 'neg' : ''}">${d > 0 ? '+' : d < 0 ? '−' : ''}${f(Math.abs(d))}</td>`; }).join('')}</tr>`;
+    const head = `<thead><tr><th></th>${yrs.map((y) => `<th class="r">${y}</th>`).join('')}</tr></thead>`;
+    const oilF = (v) => nf(v, 0); const gasF = (v) => `${nf(gasUsd(v), 0)}<div class="muted small">€${nf(v, 0)}</div>`; const gasD = (v) => nf(gasUsd(v), 0);
+    const tbl = (k, f, fd) => `<div class="tbl-wrap"><table class="fut-tbl peace-tbl">${head}<tbody>
+      ${row(en ? 'Baseline' : 'Referansebane', P[k].baseline, f)}${row(`<strong>${en ? 'Peace' : 'Fred'}</strong>`, P[k].peace, (v) => `<strong>${f(v)}</strong>`, 'peace-row')}${diff(P[k].baseline, P[k].peace, fd)}
+      ${row(`<span class="muted">${en ? 'Peace – low' : 'Fred – lav'}</span>`, P[k].low, f)}${row(`<span class="muted">${en ? 'Peace – high' : 'Fred – høy'}</span>`, P[k].high, f)}</tbody></table></div>`;
+    const drv = (list) => `<div class="tbl-wrap"><table class="fut-tbl peace-drv"><thead><tr><th>${en ? 'Driver' : 'Drivkraft'}</th><th>${en ? 'How' : 'Hvordan'}</th><th class="r">${en ? 'Effect' : 'Effekt'}</th></tr></thead><tbody>
+      ${list.map((d) => `<tr><td><strong>${esc(peaceL(d.name))}</strong></td><td class="small">${esc(peaceL(d.how))}</td><td class="r">${esc(en ? d.effectEn : d.effect)}</td></tr>`).join('')}</tbody></table></div>`;
+    const o28 = peaceAt(P.oil.peace, 2028) - peaceAt(P.oil.baseline, 2028); const g28 = gasUsd(peaceAt(P.gas.peace, 2028)) - gasUsd(peaceAt(P.gas.baseline, 2028));
+    return `<div class="card section-gap peace-card" id="peace">
+      <div class="card-head"><div><h2>${esc(peaceL(P.title))}</h2><span class="muted">${en ? 'Ceasefire and peace in Ukraine and the Middle East by end-2027 · real 2025 dollars' : 'Våpenhvile og fred i Ukraina og Midtøsten innen utgangen av 2027 · faste 2025-dollar'}</span></div></div>
+      <p class="peace-lead">${esc(peaceL(P.lead))}</p>
+      <div class="kpis peace-kpis">
+        <div class="kpi"><div class="l">${en ? 'Brent 2028, peace' : 'Brent 2028, fred'}</div><div class="v">$${nf(peaceAt(P.oil.peace, 2028), 0)}</div><div class="s">${en ? 'baseline' : 'referanse'} $${nf(peaceAt(P.oil.baseline, 2028), 0)} · <span class="neg">−$${nf(-o28, 0)}</span></div></div>
+        <div class="kpi"><div class="l">${en ? 'Gas 2028, peace (per boe)' : 'Gass 2028, fred (per fat o.e.)'}</div><div class="v">$${nf(gasUsd(peaceAt(P.gas.peace, 2028)), 0)}</div><div class="s">€${nf(peaceAt(P.gas.peace, 2028), 0)}/MWh · <span class="neg">−$${nf(-g28, 0)}</span></div></div>
+        <div class="kpi hl"><div class="l">${en ? 'Five-year average 2027–31' : 'Femårssnitt 2027–31'}</div><div class="v">$${nf(peaceAvg(P.oil.peace, 2027, 2031), 0)} / $${nf(gasUsd(peaceAvg(P.gas.peace, 2027, 2031)), 0)}</div><div class="s">${en ? 'oil / gas, vs' : 'olje / gass, mot'} $${nf(peaceAvg(P.oil.baseline, 2027, 2031), 0)} / $${nf(gasUsd(peaceAvg(P.gas.baseline, 2027, 2031)), 0)}</div></div>
+      </div>
+      <div class="grid g-2 section-gap">
+        <div><h3 class="peace-h3">${en ? 'Brent, USD per barrel' : 'Brent, dollar per fat'}</h3><div class="chart-box peace-chart"><canvas id="c-peace-oil"></canvas></div>${tbl('oil', oilF, oilF)}</div>
+        <div><h3 class="peace-h3">${en ? 'European gas (TTF), USD per boe' : 'Europeisk gass (TTF), dollar per fat o.e.'}</h3><div class="chart-box peace-chart"><canvas id="c-peace-gas"></canvas></div>${tbl('gas', gasF, gasD)}</div>
+      </div>
+      <h3 class="peace-h3 section-gap">${en ? 'Where we start (December 2026)' : 'Utgangspunktet (desember 2026)'}</h3>
+      <ul class="fut-points">${P.start.map((x) => `<li>${esc(peaceL(x))}</li>`).join('')}</ul>
+      <div class="grid g-2 section-gap">
+        <div><h3 class="peace-h3">${en ? 'Oil: what peace changes (USD/bbl, from 2028)' : 'Olje: hva freden endrer (dollar per fat, fra 2028)'}</h3>${drv(P.drivers.oil)}</div>
+        <div><h3 class="peace-h3">${en ? 'Gas: what peace changes (EUR/MWh)' : 'Gass: hva freden endrer (euro per MWh)'}</h3>${drv(P.drivers.gas)}</div>
+      </div>
+      <div class="grid g-2 section-gap">
+        <div><h3 class="peace-h3">${en ? 'History as a guide' : 'Historien som rettesnor'}</h3><ul class="fut-points">${P.history.map((x) => `<li>${esc(peaceL(x))}</li>`).join('')}</ul></div>
+        <div><h3 class="peace-h3">${en ? 'Risks to the scenario' : 'Risiko i scenarioet'}</h3><ul class="fut-points">${P.risks.map((x) => `<li>${esc(peaceL(x))}</li>`).join('')}</ul></div>
+      </div>
+      <p class="muted small section-gap">${en ? 'Sources' : 'Kilder'}: ${P.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(en && x.orgEn ? x.orgEn : x.org)} – ${esc(x.pub)}</a>`).join(' · ')}. ${en ? 'Baseline and scenario are Feltverdi\'s own estimates built on these sources; not investment advice.' : 'Referansebane og scenario er Feltverdis egne anslag bygget på disse kildene; ikke investeringsråd.'} ${en ? 'Updated' : 'Oppdatert'} ${esc(P.asOf)}.</p>
+    </div>`;
+  }
+  function drawPeaceCharts(P) {
+    if (!window.Chart) return;
+    const en = state.lang === 'en';
+    const mk = (k, conv, color) => {
+      const pts = (arr) => (arr || []).map(([y, v]) => ({ x: y, y: conv(v) }));
+      return { type: 'line', data: { datasets: [
+        { label: en ? 'Actual / estimate' : 'Faktisk / anslag', data: pts(P[k].actual), borderColor: color, backgroundColor: color, borderWidth: 3, pointRadius: 4 },
+        { label: en ? 'Peace – low' : 'Fred – lav', data: pts(P[k].low), borderColor: 'rgba(0,0,0,0)', pointRadius: 0, hideLegend: true },
+        { label: en ? 'Peace range (low–high)' : 'Fred, spenn (lav–høy)', data: pts(P[k].high), borderColor: 'rgba(0,0,0,0)', backgroundColor: color === COLORS.oil ? 'rgba(52, 199, 89, 0.16)' : 'rgba(52, 199, 89, 0.16)', fill: '-1', pointRadius: 0 },
+        { label: en ? 'Baseline' : 'Referansebane', data: pts(P[k].baseline), borderColor: COLORS.text, backgroundColor: COLORS.text, borderWidth: 2, borderDash: [6, 4], pointRadius: 3 },
+        { label: en ? 'Peace' : 'Fred', data: pts(P[k].peace), borderColor: '#1f9d55', backgroundColor: '#1f9d55', borderWidth: 2.6, pointRadius: 3.5 },
+      ] }, options: {
+        maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'nearest', axis: 'x', intersect: false },
+        scales: { x: { type: 'linear', min: 2025, max: 2031, ticks: { stepSize: 1, callback: (v) => String(v) }, grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: (x) => nf(x) } } },
+        plugins: { filler: { propagate: false }, legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 }, filter: (item, data) => !data.datasets[item.datasetIndex].hideLegend } },
+          tooltip: { filter: (c) => !c.dataset.hideLegend, callbacks: { title: (items) => (items.length ? String(items[0].parsed.x) : ''), label: (c) => `${c.dataset.label}: ${nf(c.parsed.y, 0)} ${k === 'oil' ? 'USD/bbl' : 'USD/boe'}` } } },
+      } };
+    };
+    charts.push(new Chart($('#c-peace-oil'), mk('oil', (v) => v, COLORS.oil)));
+    charts.push(new Chart($('#c-peace-gas'), mk('gas', (v) => gasUsd(v), COLORS.gas)));
+  }
+
   function energyCard(E) {
     const last = E.years[E.years.length - 1];
     const pick = E.years.filter((y) => y.year % 10 === 5 || y.year === last.year || y.year >= last.year - 4).filter((y, i, a) => a.findIndex((z) => z.year === y.year) === i);

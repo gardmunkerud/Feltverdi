@@ -1416,16 +1416,27 @@
     const mk = (k, label, key) => ({ name: `${peaceL(P.title)} – ${label}`, brent: Math.round(peaceAvg(P.oil[key], 2028, 2031)), gasE: peaceAvg(P.gas[key], 2028, 2031), y: en ? '2028–31 avg, full path' : 'snitt 2028–31, hele banen', peace: true, path: P.decks[k] });
     return [mk('baseline', en ? 'market path' : 'markedsbanen', 'baseline'), mk('sq', en ? 'status quo' : 'status quo', 'sq'), mk('peace', en ? 'peace' : 'fred', 'peace')];
   }
+  // The peace section shows gas in USD per boe, like the rest of the site: 1.75 MWh per boe at the model's EURUSD.
+  function peaceUsd(P) {
+    if (P.gasUnit === 'boe') return P;
+    const k = V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd;
+    const path = (a) => (Array.isArray(a) ? a.map(([y, v]) => [y, v == null ? v : v * k]) : a);
+    const gas = {}; for (const [key, a] of Object.entries(P.gas)) gas[key] = ['actual', 'baseline', 'sq', 'peace', 'low', 'high', 'wLow', 'wHigh'].includes(key) ? path(a) : a;
+    const sg = P.summary && P.summary.gas; const sc = (x) => (Array.isArray(x) ? x.map((v) => v * k) : typeof x === 'number' ? x * k : x);
+    const summary = sg ? { ...P.summary, gas: Object.fromEntries(Object.entries(sg).map(([key, x]) => [key, sc(x)])) } : P.summary;
+    return { ...P, gas, summary, gasUnit: 'boe' };
+  }
   function peaceCard(P) {
+    P = peaceUsd(P);
     const en = state.lang === 'en';
     const yrs = P.years.filter((y) => y >= 2027);
     const head = (first = '') => `<thead><tr><th>${first}</th>${yrs.map((y) => `<th class="r">${y}</th>`).join('')}</tr></thead>`;
     const row = (lbl, pts, f, cls = '') => `<tr class="${cls}"><td>${lbl}</td>${yrs.map((y) => { const v = peaceAt(pts, y); return `<td class="r">${v == null ? '' : f(v)}</td>`; }).join('')}</tr>`;
     const diff = (lbl, a, b) => `<tr class="peace-diff"><td>${lbl}</td>${yrs.map((y) => { const d = peaceAt(b, y) - peaceAt(a, y); return `<td class="r ${d < -0.04 ? 'neg' : ''}">${psg(d)}</td>`; }).join('')}</tr>`;
     const band = (lbl, lo, hi) => [['P10', lo], ['P90', hi]].map(([q, a]) => `<tr class="peace-w"><td>${q}, ${lbl}</td>${yrs.map((y) => `<td class="r">${nf(peaceAt(a, y), 0)}</td>`).join('')}</tr>`).join('');
-    const tbl = (k, unit) => `<div class="tbl-wrap"><table class="fut-tbl peace-tbl">${head(unit)}<tbody>
-      ${row(en ? 'Market path' : 'Markedsbanen', P[k].baseline, pf)}${row(en ? 'Status quo' : 'Status quo', P[k].sq, pf)}
-      ${row(`<strong>${en ? 'Peace' : 'Fred'}</strong>`, P[k].peace, (v) => `<strong>${pf(v)}</strong>`, 'peace-row')}
+    const tbl = (k, unit, lf = pf) => `<div class="tbl-wrap"><table class="fut-tbl peace-tbl">${head(unit)}<tbody>
+      ${row(en ? 'Market path' : 'Markedsbanen', P[k].baseline, lf)}${row(en ? 'Status quo' : 'Status quo', P[k].sq, lf)}
+      ${row(`<strong>${en ? 'Peace' : 'Fred'}</strong>`, P[k].peace, (v) => `<strong>${lf(v)}</strong>`, 'peace-row')}
       ${diff(en ? 'Peace vs market' : 'Fred mot markedet', P[k].baseline, P[k].peace)}${diff(en ? 'Peace vs status quo' : 'Fred mot status quo', P[k].sq, P[k].peace)}
       ${band(en ? 'peace' : 'fred', P[k].low, P[k].high)}${band(en ? 'all outcomes' : 'alle utfall', P[k].wLow, P[k].wHigh)}</tbody></table></div>`;
     const Vv = P.valuation;
@@ -1433,7 +1444,7 @@
     const rng = (a) => `${psg(a[0])} / ${psg(a[1])}`;
     const sumTbl = S ? `<div class="tbl-wrap"><table class="fut-tbl peace-cases peace-sum4"><thead><tr><th>${en ? 'Average 2028–31' : 'Snitt 2028–31'}</th><th class="r c28">${en ? 'Market' : 'Marked'}</th><th class="r">${en ? 'Peace' : 'Fred'}</th><th class="r">${en ? 'Change' : 'Endring'}</th><th class="r">P10–P90</th><th class="r c28">${en ? 'All weak / strong' : 'Alt svakt / sterkt'}</th></tr></thead><tbody>
       <tr><td>Brent ($/bbl)</td><td class="r c28">${pf(S.oil.m)}</td><td class="r"><strong>${pf(S.oil.p)}</strong></td><td class="r neg">${psg(S.oil.p - S.oil.m)}</td><td class="r">${rng(S.oil.rangeVsM)}</td><td class="r c28">${psg(S.oil.combo[1])} / ${psg(S.oil.combo[0])}</td></tr>
-      <tr><td>TTF (€/MWh)</td><td class="r c28">${pf(S.gas.m)}</td><td class="r"><strong>${pf(S.gas.p)}</strong></td><td class="r neg">${psg(S.gas.p - S.gas.m)}</td><td class="r">${rng(S.gas.rangeVsM)}</td><td class="r c28">${psg(S.gas.combo[1])} / ${psg(S.gas.combo[0])}</td></tr>
+      <tr><td>TTF ($/boe)</td><td class="r c28">${pf(S.gas.m)}</td><td class="r"><strong>${pf(S.gas.p)}</strong></td><td class="r neg">${psg(S.gas.p - S.gas.m)}</td><td class="r">${rng(S.gas.rangeVsM)}</td><td class="r c28">${psg(S.gas.combo[1])} / ${psg(S.gas.combo[0])}</td></tr>
       <tr><td>${en ? 'Shelf value (NOK bn)' : 'Sokkelverdi (mrd. kr)'}</td><td class="r c28">${nf(S.value.m, 0)}</td><td class="r"><strong>${nf(S.value.p, 0)}</strong></td><td class="r neg">${pct((S.value.p / S.value.m - 1) * 100, 1)}</td><td class="r">${pct((S.value.lowGasP / S.value.lowGasM - 1) * 100, 1)} / ${pct((S.value.perm / S.value.m - 1) * 100, 1)}</td><td class="r c28">${pct((S.value.comboLow / S.value.m - 1) * 100, 1)} / ${pct((S.value.comboHigh / S.value.m - 1) * 100, 1)}</td></tr>
       </tbody></table></div><p class="muted small">${S.note ? esc(peaceL(S.note)) : ''} ${en ? 'Value range: low gas path to the permanent-effect variant.' : 'Verdispenn: lav gassbane til varig effekt.'}</p>` : '';
     const pts = (k) => `<ul class="fut-points">${P[k].map((x) => `<li>${esc(peaceL(x))}</li>`).join('')}</ul>`;
@@ -1445,20 +1456,21 @@
       ${sumTbl}
       <div class="kpis k4 peace-kpis">
         <div class="kpi"><div class="l">${en ? 'Brent 2028, peace' : 'Brent 2028, fred'}</div><div class="v">$${pf(peaceAt(P.oil.peace, 2028))}</div><div class="s">${en ? 'market' : 'markedet'} $${pf(peaceAt(P.oil.baseline, 2028))} · <span class="neg">${psg(o28)}</span></div></div>
-        <div class="kpi"><div class="l">${en ? 'Gas 2028, peace' : 'Gass 2028, fred'}</div><div class="v">€${pf(peaceAt(P.gas.peace, 2028))}<span class="u">/MWh</span></div><div class="s">${en ? 'market' : 'markedet'} €${pf(peaceAt(P.gas.baseline, 2028))} · <span class="neg">${psg(g28)}</span></div></div>
+        <div class="kpi"><div class="l">${en ? 'Gas 2028, peace' : 'Gass 2028, fred'}</div><div class="v">$${pf(peaceAt(P.gas.peace, 2028))}<span class="u">/boe</span></div><div class="s">${en ? 'market' : 'markedet'} $${pf(peaceAt(P.gas.baseline, 2028))} · <span class="neg">${psg(g28)}</span></div></div>
         <div class="kpi hl"><div class="l">${en ? 'Peace vs market, 2028–31' : 'Fred mot markedet, 2028–31'}</div><div class="v">${pct(pctAvg('oil'), 0)} / ${pct(pctAvg('gas'), 0)}</div><div class="s">${en ? 'oil / gas' : 'olje / gass'}</div></div>
         ${Vv ? `<div class="kpi"><div class="l">${en ? 'Shelf value, peace' : 'Sokkelens verdi, fred'}</div><div class="v">${pct((Vv.peace / Vv.baseline - 1) * 100, 1)}</div><div class="s">${en ? 'NOK' : ''} ${nf(Vv.peace, 0)} ${en ? 'bn vs' : 'mrd. kr mot'} ${nf(Vv.baseline, 0)}</div></div>` : ''}
       </div>
       <div class="grid g-2 section-gap">
         <div><h3 class="peace-h3">${en ? 'Brent, USD per barrel' : 'Brent, dollar per fat'}</h3><div class="chart-box peace-chart"><canvas id="c-peace-oil"></canvas></div>${tbl('oil', '$/bbl')}</div>
-        <div><h3 class="peace-h3">${en ? 'European gas (TTF), EUR per MWh' : 'Europeisk gass (TTF), euro per MWh'}</h3><div class="chart-box peace-chart"><canvas id="c-peace-gas"></canvas></div>${tbl('gas', '€/MWh')}</div>
+        <div><h3 class="peace-h3">${en ? 'European gas (TTF), USD per boe' : 'Europeisk gass (TTF), dollar per fat o.e.'}</h3><div class="chart-box peace-chart"><canvas id="c-peace-gas"></canvas></div>${tbl('gas', '$/boe', (v) => nf(v, 0))}</div>
       </div>
-      <p class="muted small">${esc(peaceL(P.bands))}</p>
+      <p class="muted small">${esc(peaceL(P.bands))} ${en ? `Gas is shown in USD per boe: 1.75 MWh per boe at EUR/USD ${nf(V.DEFAULTS.eurusd, 2)}, as in the valuation model (€1/MWh ≈ ${nf(V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd, 2)} USD/boe).` : `Gass vises i dollar per fat o.e.: 1,75 MWh per fat o.e. og EUR/USD ${nf(V.DEFAULTS.eurusd, 2)}, som i verdimodellen (1 euro/MWh ≈ ${nf(V.MWH_PER_BOE_GAS * V.DEFAULTS.eurusd, 2)} dollar/fat o.e.).`}</p>
       <h3 class="peace-h3 section-gap">${en ? 'Where we start (December 2026)' : 'Utgangspunktet (desember 2026)'}</h3>${pts('start')}
       <p class="muted small section-gap">${en ? 'Sources' : 'Kilder'}: ${P.sources.filter((x) => x.page !== false).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(en && x.orgEn ? x.orgEn : x.org)} – ${esc(en && x.pubEn ? x.pubEn : x.pub)}</a>${x.got ? ` (${en ? 'retrieved' : 'hentet'} ${esc(x.got)})` : ''}`).join(' · ')}. ${en ? 'Market path and scenarios are Feltverdi\'s own estimates built on these sources; not investment advice.' : 'Markedsbane og scenarioer er Feltverdis egne anslag bygget på disse kildene; ikke investeringsråd.'} ${en ? 'Updated' : 'Oppdatert'} ${esc(P.asOf)} · v${P.version}.</p>
     </div>`;
   }
   function drawPeaceCharts(P) {
+    P = peaceUsd(P);
     if (!window.Chart) return;
     const en = state.lang === 'en';
     const mk = (k, color, unit) => {
@@ -1478,7 +1490,7 @@
       } };
     };
     charts.push(new Chart($('#c-peace-oil'), mk('oil', COLORS.oil, 'USD/bbl')));
-    charts.push(new Chart($('#c-peace-gas'), mk('gas', COLORS.gas, 'EUR/MWh')));
+    charts.push(new Chart($('#c-peace-gas'), mk('gas', COLORS.gas, 'USD/boe')));
   }
 
   // The Futures section menu: jump to a section, close on outside click or Escape, and show the section being read.

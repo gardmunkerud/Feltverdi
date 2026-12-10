@@ -4,5 +4,11 @@
   "status": "working",
   "max_versions": 8,
   "target": 9,
-  "versions": []
+  "versions": [
+    {
+      "v": 1,
+      "score": 5,
+      "commit": "760cb96"
+    }
+  ]
 }

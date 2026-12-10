@@ -849,16 +849,29 @@ i.mk.term-mark { width: 10px; height: 10px; }
 /* Peace Scenario card (Futures) */
 .peace-card .peace-lead { margin: 4px 0 14px; line-height: 1.55; max-width: 900px; }
 .peace-kpis { margin-top: 4px; }
+.peace-kpis .neg { white-space: nowrap; }
 .peace-h3 { font-size: 15px; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.01em; }
+.peace-h3.section-gap { margin-top: 26px; }
 .peace-chart { height: 260px; margin-bottom: 10px; }
 .peace-tbl tr.peace-row td { background: color-mix(in srgb, #1f9d55 9%, transparent); }
 .peace-tbl tr.peace-diff td { font-size: 13px; }
-.peace-drv td.small { font-size: 13px; }
+.peace-drv td.small, .peace-cases td, .peace-anc td { font-size: 13px; }
+.peace-tbl tr.peace-w td, .peace-cases tr.muted-row td { color: var(--muted); }
+.peace-br tr.peace-row td, .peace-br tr.peace-sum td { background: color-mix(in srgb, #1f9d55 9%, transparent); }
+.peace-br tr.peace-sum td { border-top: 1px solid var(--hairline); }
+.peace-br td:first-child { min-width: 180px; }
+.peace-br .peace-how { font-size: 12px; line-height: 1.4; margin-top: 2px; max-width: 360px; }
+.peace-br td.r { white-space: nowrap; }
 @media (max-width: 767px) {
   .peace-chart { height: 230px; }
-  /* driver tables as stacked rows on phones: name + effect on one line, the explanation below */
+  /* driver and history tables as stacked rows on phones */
   .peace-drv thead { display: none; }
-  .peace-drv tr { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .peace-drv tr { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
   .peace-drv td { border: 0 !important; padding: 0 !important; }
-  .peace-drv td.small { grid-column: 1 / -1; grid-row: 2; }
+  /* bridge tables: the label takes a full row, the five years sit below it */
+  .peace-br tr { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--hairline); }
+  .peace-br th, .peace-br td { border: 0 !important; }
+  .peace-br td:first-child, .peace-br th:first-child { grid-column: 1 / -1; min-width: 0; padding-bottom: 0; }
+  .peace-br th:first-child:empty { display: none; }
+  .peace-br .peace-how { max-width: none; }
 }

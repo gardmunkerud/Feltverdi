@@ -1,7 +1,7 @@
 {
   "task": "Peace Scenario oil & gas price analysis on Futures pane",
   "cron_job": "2dca8bd1",
-  "status": "working",
+  "status": "idle",
   "max_versions": 8,
   "target": 9,
   "versions": [
@@ -19,6 +19,11 @@
       "v": 3,
       "score": 7,
       "commit": "6be0812"
+    },
+    {
+      "v": 4,
+      "score": 7.5,
+      "commit": "f630141"
     }
   ]
 }

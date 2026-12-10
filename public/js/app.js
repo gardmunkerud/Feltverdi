@@ -1225,26 +1225,34 @@
     const priceHead = (title, sub) => `<div class="card-head fut-price-head"><div><h2>${t(title)}</h2><span class="muted">${sub}</span></div>
       <div class="seg seg-sm seg-toggle fut-real-toggle" role="group" aria-label="${esc(t('futDollars'))}"><button type="button" data-fut-real="1" class="${FUT.real ? 'on' : ''}">${t('futReal')}</button><button type="button" data-fut-real="0" class="${FUT.real ? '' : 'on'}">${t('futNominal')}</button></div></div>`;
 
-    el.innerHTML = `<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
+    const jumps = [
+      ['fut-oil', t('futJumpOil')], ['fut-gas', t('futJumpGas')], ...(F.peace ? [['peace', peaceL(F.peace.title)]] : []),
+      ['fut-value', t('futJumpValue')], ['fut-demand', t('futJumpDemand')], ...(E ? [['fut-energy', t('futJumpEnergy')]] : []),
+      ...(F.energyOutlook ? [['fut-eo', t('futJumpEO')]] : []), ...(F.eiaCheck ? [['fut-eia', t('futJumpEia')]] : []),
+      ['fut-sources', t('futSources')], ['fut-tables', t('futJumpTables')],
+    ];
+    const jumpNav = `<nav class="fut-jump" aria-label="${esc(t('futJump'))}"><details><summary><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="fut-jump-lbl">${t('futJump')}</span><span class="fut-jump-cur"></span></summary>
+      <ol>${jumps.map(([id, name]) => `<li><button type="button" data-jump="${id}">${esc(name)}</button></li>`).join('')}</ol></details></nav>`;
+    el.innerHTML = `${jumpNav}<div class="title-row"><div><h1>${t('futTitle')}</h1><p class="lead">${t('futLead')}</p></div></div>
       <div class="kpis">
         <div class="kpi"><div class="l">${t('futKpiOil', 2028)}</div><div class="v">$${r1(at(ecbO, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r1(at(ecbO, 2026))}</div></div>
         <div class="kpi"><div class="l">${t('futKpiGas', 2028)}</div><div class="v">$${r0(gasBoe(ecbG, 2028))}</div><div class="s">${t('futKpiSub')} · 2026: $${r0(gasBoe(ecbG, 2026))}</div></div>
         <div class="kpi hl"><div class="l">${t('futKpiRange')}</div><div class="v">$${r0(at(steps, 2035))} / $${r0(at(steps, 2050))}</div><div class="s">${t('futKpiRangeSub')}</div></div>
       </div>
-      <div class="card section-gap">${priceHead('futOilHist', t('futOilHistSub'))}<div class="chart-box fut-price"><canvas id="c-fut-oil"></canvas></div>
+      <div class="card section-gap" id="fut-oil">${priceHead('futOilHist', t('futOilHistSub'))}<div class="chart-box fut-price"><canvas id="c-fut-oil"></canvas></div>
         <ul class="fut-points">${histPoint('b', 'futHistOil')}${t('futOilPoints', [r0(at(ecbO, 2026)), r0(at(ecbO, 2028))], [r0(at(wb, 2026)), r0(at(wb, 2027))])}${t('futOilLong', r0(at(steps, 2035)), r0(at(steps, 2050)), r0(at(byId(oil, 'eia-cb'), 2050)))}${t('futOilDemand', r1(opec2050), r0(ieaDem[0]))}</ul></div>
-      <div class="card section-gap">${priceHead('futGasHist', t('futGasSub', nf(eurusd, 2)))}<div class="chart-box fut-price fut-price-gas"><canvas id="c-fut-gas"></canvas></div>
+      <div class="card section-gap" id="fut-gas">${priceHead('futGasHist', t('futGasSub', nf(eurusd, 2)))}<div class="chart-box fut-price fut-price-gas"><canvas id="c-fut-gas"></canvas></div>
         <ul class="fut-points">${histPoint('g', 'futHistGas')}${t('futGasPoints', [r0(gasBoe(ecbG, 2026)), r0(gasBoe(ecbG, 2028))], [2026, 2028].map((y) => nf((nbG.nokSm3 || []).find((p) => p[0] === y)?.[1] ?? NaN, 1)))}${t('futGasLong', r0(gasBoe(byId(gas, 'iea-steps'), 2035)), r0(gasBoe(byId(gas, 'iea-steps'), 2050)))}${gasScen()}</ul></div>
       <p class="muted small">${t('futPoints')} ${t('futHistNote', FUT.real, H && H.ytd ? H.ytd.months : 0, !!state.prices)}</p>
       ${F.peace ? peaceCard(F.peace) : ''}
-      <div class="card section-gap">
+      <div class="card section-gap" id="fut-value">
         <div class="card-head"><h2>${t('futValue')}</h2><span class="muted">${t('futValueSub')}</span></div>
         <div class="tbl-wrap"><table class="fut-tbl"><thead><tr><th>${t('futColScen')}</th><th class="r">${t('futColOilP')}</th><th class="r">${t('futColGasP')}</th><th class="r">${t('futColShelf')}</th><th class="r">${t('futColVsNow')}</th><th></th></tr></thead><tbody>
           <tr><td><strong>${t('futYours')}</strong>${state.a.gasDecline ? `<div class="muted small">${t('futYoursPath', nf(V.DEFAULTS.gasEndUsdBoe), V.DEFAULTS.gasEndYear)}</div>` : ''}</td><td class="r">${r0(state.a.brent)}</td><td class="r">${r0(gasUsd(state.a.gasEur))}</td><td class="r"><strong>${money(nowNpv)}</strong></td><td class="r">–</td><td></td></tr>
           ${cases.map((c, i) => `<tr><td>${esc(c.name)} <span class="muted small">(${c.y})</span></td><td class="r">${r0(c.brent)}</td><td class="r">${r0(gasUsd(c.gasE))}</td><td class="r">${money(c.npv)}</td><td class="r ${c.npv < nowNpv ? 'neg' : ''}">${c.npv >= nowNpv ? '+' : ''}${pct((c.npv / nowNpv - 1) * 100, 0)}</td><td class="r"><button type="button" class="btn fut-use${inUse(c) ? ' on' : ''}" data-case="${i}">${inUse(c) ? t('futUsed') : t('futUse')}</button></td></tr>`).join('')}
         </tbody></table></div>
       </div>
-      <div class="grid g-2 section-gap">
+      <div class="grid g-2 section-gap" id="fut-demand">
         <div class="card"><div class="card-head"><h2>${t('futDemand')}</h2><span class="muted">${t('futDemandSub')}</span></div>
           <div class="chart-box" style="height:320px"><canvas id="c-fut-dem"></canvas></div>
           <p class="muted small" style="margin-top:10px">${t('futDemandDef', r1(dAt(opecD, 2025)), r0(dAt(ieaD, 2025)))}</p></div>
@@ -1254,13 +1262,13 @@
       ${E ? energyCard(E) : ''}
       ${F.energyOutlook ? energyOutlookCard(F.energyOutlook, E) : ''}
       ${F.eiaCheck ? eiaCheckCard(F.eiaCheck) : ''}
-      <div class="grid g-2 section-gap">
+      <div class="grid g-2 section-gap" id="fut-sources">
         <div class="card"><div class="card-head"><h2>${t('futSources')}</h2></div>
           <ul class="fut-points">${[...new Map([...oil, ...gas, ...dem.rows, ...((F.energyOutlook || {}).series || []), ...(F.eiaCheck ? [F.eiaCheck.projection, F.eiaCheck.actual] : [])].map((s) => [s.url + s.org, s])).values()].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && s.orgEn ? s.orgEn : s.org)}</a> – ${esc(s.pub || (s.scenario[state.lang] || s.scenario.nb))} (${esc(s.date)})</li>`).join('')}</ul>
           <p class="muted small">${t('futNote')}</p></div>
         <div class="card"><div class="card-head"><h2>${t('futEnergySrcTitle')}</h2></div><p class="muted small">${t('futEnergySrc')}</p></div>
       </div>
-      <div class="card section-gap"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div>${table(oil, (v) => r0(v))}</div>
+      <div class="card section-gap" id="fut-tables"><div class="card-head"><h2>${t('futOil')}</h2><span class="muted">${t('futOilSub')}</span></div>${table(oil, (v) => r0(v))}</div>
       <div class="card section-gap"><div class="card-head"><h2>${t('futGas')}</h2><span class="muted">${t('futGasSub', nf(eurusd, 2))}</span></div>${table(gasTableOrder(gas), (v, s) => `${r0(toUsdBoe(v, s.unit, s.fx))}<div class="muted small">${unitText(v, s)}</div>`)}</div>`;
 
     // Charts on a time axis in (fractional) years, so daily, monthly and annual series share one chart: Brent daily,
@@ -1358,6 +1366,7 @@
     $$('.fut-real-toggle', el).forEach((box) => box.addEventListener('click', () => { FUT.real = !FUT.real; route({ keepScroll: true }); }));
 
     // Use a scenario as the model's price assumptions.
+    futJump(el);
     $$('.fut-use', el).forEach((b) => b.addEventListener('click', () => {
       const c = cases[Number(b.dataset.case)];
       state.a = { ...state.a, brent: c.brent, gasEur: c.gasE, gasDecline: false };
@@ -1575,12 +1584,43 @@
     charts.push(new Chart($('#c-peace-gas'), mk('gas', COLORS.gas, 'EUR/MWh')));
   }
 
+  // The Futures section menu: jump to a section, close on outside click or Escape, and show the section being read.
+  function futJump(el) {
+    const nav = $('.fut-jump', el); if (!nav) return;
+    const det = $('details', nav); const cur = $('.fut-jump-cur', nav); const items = $$('[data-jump]', nav);
+    const secs = items.map((b) => document.getElementById(b.dataset.jump)).filter(Boolean);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    items.forEach((b) => b.addEventListener('click', () => {
+      det.open = false;
+      const tgt = document.getElementById(b.dataset.jump);
+      if (tgt) tgt.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }));
+    let raf = 0;
+    const mark = () => {
+      raf = 0;
+      const bar = document.querySelector('.top'); if (bar) document.documentElement.style.setProperty('--fut-top', Math.round(bar.getBoundingClientRect().bottom) + 'px');
+      const line = nav.getBoundingClientRect().bottom + 24;
+      let act = null; for (const sec of secs) if (sec.getBoundingClientRect().top <= line) act = sec;
+      items.forEach((b) => b.classList.toggle('on', !!act && b.dataset.jump === act.id));
+      const on = act && items.find((b) => b.dataset.jump === act.id);
+      cur.textContent = on ? on.textContent : '';
+      nav.classList.toggle('has-cur', !!on);
+    };
+    const onScroll = () => { if (!nav.isConnected) return off(); if (!raf) raf = requestAnimationFrame(mark); };
+    const onClick = (e) => { if (!nav.isConnected) return off(); if (det.open && !nav.contains(e.target)) det.open = false; };
+    const onKey = (e) => { if (!nav.isConnected) return off(); if (e.key === 'Escape' && det.open) { det.open = false; $('summary', nav).focus(); } };
+    function off() { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); }
+    if (state.futJumpOff) state.futJumpOff();
+    state.futJumpOff = off;
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); document.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
+    mark();
+  }
   function energyCard(E) {
     const last = E.years[E.years.length - 1];
     const pick = E.years.filter((y) => y.year % 10 === 5 || y.year === last.year || y.year >= last.year - 4).filter((y, i, a) => a.findIndex((z) => z.year === y.year) === i);
     const tot = energyTotal(last);
     const head = ENERGY_KEYS.map((k) => `<th class="r">${t('en_' + k)}</th>`).join('');
-    return `<div class="card section-gap">
+    return `<div class="card section-gap" id="fut-energy">
       <div class="card-head"><h2>${t('futEnergy')}</h2><span class="muted">${t('futEnergySub', E.years[0].year, last.year)}</span></div>
       <div class="kpis k4 fut-energy-kpis">
         <div class="kpi"><div class="l">${t('futEnergyTotal', last.year)}</div><div class="v">${nf(tot, 0)} EJ</div><div class="s">${t('futEnergyGrowth', pct((tot / energyTotal(E.years[E.years.length - 2]) - 1) * 100, 1))}</div></div>
@@ -1622,7 +1662,7 @@
     const iea = O.series.find((s) => s.org === 'IEA'); const dnv = O.series.find((s) => s.org === 'DNV'); const ry = O.series.find((s) => s.org === 'Rystad Energy');
     const at = (s, y) => (s.points.find((p) => p[0] === y) || [])[1];
     const last = E ? E.years[E.years.length - 1] : null;
-    return `<div class="card section-gap">
+    return `<div class="card section-gap" id="fut-eo">
       <div class="card-head"><h2>${t('futEO')}</h2><span class="muted">${t('futEOSub')}</span></div>
       <div class="chart-box" style="height:360px"><canvas id="c-fut-eo"></canvas></div>
       <ul class="fut-points">${t('futEOPoints', { ie25: at(iea, 2025), ie35: at(iea, 2035), ie50: at(iea, 2050), cps50: C.ieaCps2050, nze50: C.ieaNze2050, ren25: C.ieaRen2025, ren50: C.ieaRen2050,
@@ -1651,7 +1691,7 @@
       gP: grow(D.at(2015), D.at(D.endY), D.endY - 2015), gA: grow(D.act.get(2015), aLast, D.lastY - 2015),
       a19: ej(D.act.get(2019)), a20: ej(D.act.get(2020)), p20: ej(D.at(2020)), raw12: nf(C.projection.points.find((p) => p[0] === 2012)[1], 0), now12: nf(D.act.get(2012), 0),
       rawEnd: ej(C.projection.points.find((p) => p[0] === D.endY)[1]) };
-    return `<div class="card section-gap">
+    return `<div class="card section-gap" id="fut-eia">
       <div class="card-head"><h2>${t('futEia')}</h2><span class="muted">${t('futEiaSub')}</span></div>
       <div class="kpis k3 fut-eia-kpis">
         <div class="kpi"><div class="l">${t('futEiaKP', v.y)}</div><div class="v">${v.pLast} EJ</div><div class="s">${t('futEiaKPs', v.end, v.pEnd)}</div></div>

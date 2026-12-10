@@ -878,3 +878,21 @@ i.mk.term-mark { width: 10px; height: 10px; }
   .peace-br th:first-child:empty { display: none; }
   .peace-br .peace-how { max-width: none; }
 }
+
+/* Futures: section menu, pinned under the top bar in the upper left */
+.fut-jump { position: sticky; top: calc(var(--fut-top, 100px) + 10px); z-index: 60; width: max-content; max-width: 100%; margin: -8px 0 16px; }
+.fut-jump summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 980px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--hairline); max-width: calc(100vw - 32px); }
+.fut-jump summary::-webkit-details-marker { display: none; }
+.fut-jump summary:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--hairline); }
+.fut-jump .fut-jump-cur { color: var(--muted); font-weight: 450; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fut-jump.has-cur .fut-jump-cur::before { content: '·'; margin-right: 8px; }
+.fut-jump ol { list-style: none; margin: 8px 0 0; padding: 6px; position: absolute; left: 0; top: 100%; min-width: 260px; max-height: min(70vh, 520px); overflow-y: auto; background: var(--surface); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--hairline); }
+.fut-jump li button { display: block; width: 100%; text-align: left; appearance: none; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 9px; cursor: pointer; }
+.fut-jump li button:hover, .fut-jump li button:focus-visible { background: var(--surface-2); }
+.fut-jump li button.on { color: var(--accent); font-weight: 600; }
+#fut-oil, #fut-gas, #peace, #fut-value, #fut-demand, #fut-energy, #fut-eo, #fut-eia, #fut-sources, #fut-tables { scroll-margin-top: calc(var(--fut-top, 100px) + 66px); }
+@media (max-width: 560px) {
+  .fut-jump { top: calc(var(--fut-top, 92px) + 8px); margin-top: -4px; }
+  .fut-jump ol { min-width: 0; width: calc(100vw - 32px); }
+  .fut-jump li button { padding: 11px 12px; }
+}
